@@ -440,7 +440,7 @@ for (const button of $$('.project-share')) {
     const url = new URL(siteUrl);
     const view = $('[data-project-filter][aria-pressed="true"]')?.dataset.projectFilter;
     if (view === 'all' || view === 'archive') url.searchParams.set('view', view);
-    url.hash = button.closest('article').id;
+    url.hash = button.closest('.archive-detail-content, article').id;
     const from = location.href;
     copyText(url.href, button, () => location.href === from && button.getClientRects().length > 0);
   });
@@ -493,24 +493,35 @@ function publicCaseText() {
   return ['想讨论的外部公开案例：', ...incomingCases.map(({provider, title, url}) => provider + ' · ' + title + '\n' + url)].join('\n');
 }
 const servicePrompts = new Map($$('.offer [data-service][data-prompt]').map(link => [link.dataset.service, link.dataset.prompt]));
-const projectPrompts = new Map();
+const projectReferences = new Map();
+const referenceGroups = new Map();
 for (const link of $$('.case-inquiry')) {
-  const project = link.closest('.case-showcase');
-  const title = project.querySelector('.case-heading h3').textContent.trim();
-  referenceField.add(new Option(title, project.id));
-  projectPrompts.set(project.id, link.dataset.prompt);
+  const project = link.closest('article');
+  const archived = project.matches('.archive-item');
+  const label = archived ? '过往实践' : '参考作品';
+  const title = project.querySelector('h3').textContent.trim();
+  const url = archived ? siteUrl + '?view=archive#' + project.querySelector('.archive-detail-content').id : siteUrl + '#' + project.id;
+  if (!referenceGroups.has(label)) {
+    const group = document.createElement('optgroup');
+    group.label = label;
+    referenceField.append(group);
+    referenceGroups.set(label, group);
+  }
+  referenceGroups.get(label).append(new Option(title, project.id));
+  projectReferences.set(project.id, { label, title, url, prompt:link.dataset.prompt, linkLabel:archived ? '职责与交付' : '作品链接' });
 }
 $('#reference-field').hidden = false;
 const inquirySources = new Map($$('[data-inquiry-source][data-service]').map(link => [link.dataset.inquirySource, link]));
 const manualInquiryChoices = new Set();
 let currentInquirySource = null;
 function updateInquiryContext(keptChoice = false) {
-  needField.placeholder = projectPrompts.get(referenceField.value) || servicePrompts.get(serviceField.value) || defaultNeedPrompt;
-  const reference = referenceField.value ? `，参考作品为「${referenceField.selectedOptions[0].text}」` : '';
+  const record = projectReferences.get(referenceField.value);
+  needField.placeholder = record?.prompt || servicePrompts.get(serviceField.value) || defaultNeedPrompt;
+  const reference = record ? `，${record.label}为「${record.title}」` : '';
   $('#form-status').textContent = `已选择「${serviceField.value}」${reference}。${keptChoice ? '已保留你在表单中手选的内容。' : ''}`;
 }
 function inquirySourceReference(link) {
-  return link.closest('.case-showcase')?.id || '';
+  return projectReferences.has(link.dataset.inquirySource) ? link.dataset.inquirySource : '';
 }
 function inquiryLocation() {
   const url = new URL(location.href);
@@ -606,7 +617,8 @@ form.addEventListener('submit', event => {
   }
   const data = new FormData(form);
   const name = nameField.value.trim(), service = String(data.get('service'));
-  const referenceLine = referenceField.value ? `参考作品：${referenceField.selectedOptions[0].text}\n作品链接：${siteUrl}#${referenceField.value}` : '';
+  const record = projectReferences.get(referenceField.value);
+  const referenceLine = record ? `${record.label}：${record.title}\n${record.linkLabel}：${record.url}` : '';
   const mode = data.get('mode');
   const timing = String(data.get('timing')).trim();
   const preferences = [mode && `希望的沟通方式：${mode}`, timing && `期望时间：${timing}`].filter(Boolean).join('\n');
@@ -866,7 +878,8 @@ const workReadingIndex = (() => {
   };
 })();
 function projectDeparture(origin) {
-  return { y: scrollY, width: innerWidth, archiveOpen: archivedProjects.open, focusId: origin?.id || null };
+  const expanded = $$('.archive-item .project-details[open]').map(details => details.closest('article').id);
+  return { y: scrollY, width: innerWidth, archiveOpen: archivedProjects.open, expanded, focusId: origin?.id || null };
 }
 function pushProjectLocation(url, departure, arrival) {
   if (url.href === location.href) return;
@@ -902,7 +915,12 @@ setProjectFilter(new URLSearchParams(location.search).get('view') || 'live');
 function revealProject(id) {
   const target = document.getElementById(id);
   if (!target) return null;
-  if (target === archivedProjects || target.matches('.archive-item')) { if (archivedProjects.hidden) setProjectFilter('archive'); archivedProjects.open = true; }
+  if (target === archivedProjects || target.closest('.archive-item')) {
+    if (archivedProjects.hidden) setProjectFilter('archive');
+    archivedProjects.open = true;
+    const details = target.closest('.project-details');
+    if (details) details.open = true;
+  }
   else if (target.matches('.case-row') && target.hidden) setProjectFilter('live');
   return target;
 }
@@ -937,7 +955,7 @@ function restoreProjectHash(initial = false) {
   if (!location.hash.startsWith('#project-')) return;
   const target = document.getElementById(location.hash.slice(1));
   if (!target) return;
-  const wasHidden = target.closest('[hidden]') || (target.matches('.archive-item') && !archivedProjects.open);
+  const wasHidden = target.closest('[hidden], details:not([open])');
   revealProject(target.id);
   if (wasHidden) {
     const url = new URL(location.href);
@@ -955,6 +973,14 @@ function restoreProjectHash(initial = false) {
   workReadingIndex.refresh();
 }
 restoreProjectHash(true);
+// Keep a detail permalink accurate when its reader explicitly folds the section.
+archivedProjects.addEventListener('toggle', event => {
+  const destination = document.getElementById(location.hash.slice(1));
+  if (!destination?.matches('.archive-detail-content') || event.target.open || !event.target.contains(destination)) return;
+  const url = new URL(location.href);
+  url.hash = event.target === archivedProjects ? 'work' : destination.closest('article').id;
+  history.replaceState(history.state, '', url);
+}, true);
 window.addEventListener('hashchange', () => {
   // Traversal has already restored this entry, including a deliberately collapsed archive.
   if (!history.state?.workReturn) restoreProjectHash();
@@ -963,6 +989,11 @@ window.addEventListener('popstate', event => {
   setProjectFilter(new URLSearchParams(location.search).get('view') || 'live');
   restoreProjectHash();
   const saved = event.state?.workReturn;
+  if (Array.isArray(saved?.expanded)) {
+    for (const details of $$('.archive-item .project-details')) {
+      details.open = saved.expanded.includes(details.closest('article').id);
+    }
+  }
   if (typeof saved?.archiveOpen === 'boolean') archivedProjects.open = saved.archiveOpen;
   const entry = event.state;
   if (!entry) return;

@@ -13,6 +13,8 @@ import { checkMotionWork } from './check-motion-work.mjs';
 import { checkViewerZoom } from './check-viewer-zoom.mjs';
 import { checkViewerRecovery } from './check-viewer-recovery.mjs';
 import { checkViewerDetail } from './check-viewer-detail.mjs';
+import { checkArchiveReading } from './check-archive-reading.mjs';
+import { checkArchiveLayout } from './check-archive-layout.mjs';
 
 const origin = new URL(process.argv[2] || 'http://127.0.0.1:8000/');
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
@@ -171,6 +173,8 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1280, 800]])
     ['WeChat contact card', page => checkWechatCard(page, auditRegion, origin)],
     ['clipboard recovery', page => checkContactCopy(page, auditRegion, origin)],
     ['catalog navigation', page => checkCatalogNavigation(page, origin, auditRegion)],
+    ['archive reading', page => checkArchiveReading(page, origin, auditRegion)],
+    ['archive layout', page => checkArchiveLayout(page, origin)],
     ['case sharing', page => checkCaseSharing(page, origin)],
     ['reference discovery', page => checkDiscovery(page, origin, auditRegion)],
     ['shared comparison', page => checkSharedComparison(page, origin)],

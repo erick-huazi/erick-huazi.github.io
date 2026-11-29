@@ -80,15 +80,16 @@ export async function checkCaseSharing(page, origin) {
       const share = card.locator('.project-share');
       const before = page.url();
       await share.press('Enter');
-      const path = (view === 'live' ? '/' : '/?view=' + view) + '#' + id;
+      const detail = archiveIds.includes(id);
+      const path = (view === 'live' ? '/' : '/?view=' + view) + '#' + id + (detail ? '-details' : '');
       assert.equal(await page.evaluate(() => window.sharedCase), 'https://erick-huazi.github.io' + path);
       assert.equal(page.url(), before, 'Copying should preserve the sender’s reading position and history entry');
       await receiver.goto(new URL(path, origin).href);
       if (view === 'archive') await receiver.reload();
-      await receiver.waitForFunction(target => {
-        const rect = document.querySelector('#' + target + ' h3').getBoundingClientRect();
+      await receiver.waitForFunction(selector => {
+        const rect = document.querySelector(selector).getBoundingClientRect();
         return rect.top >= 0 && rect.top < innerHeight && rect.bottom > 0;
-      }, id, { timeout: 4000 });
+      }, detail ? '#' + id + '-details' : '#' + id + ' h3', { timeout: 4000 });
       assert.equal(await receiver.locator('[data-project-filter="' + view + '"]').getAttribute('aria-pressed'), 'true');
       if (view === 'all') {
         await page.evaluate(() => { window.denyCopy = true; });

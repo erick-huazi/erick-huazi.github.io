@@ -121,3 +121,15 @@
 维护时可用同一张截图对比两次构建，记录选中的原图坐标、放大后的可见范围、重试所发出的请求和最后获得焦点的元素。[项目验收步骤](../.agents/skills/portfolio-ui-review/SKILL.md#查看作品实屏细节)
 
 使用相同的 JMSAI 原图与 Chrome 视口测量，320×568 下的整图显示尺寸从 199×213 增至 302×324 CSS 像素，1280×800 下从 369×395 增至 699×748。站内沿用原始图片和原生滚动。窄屏可用作品选择框直达其他实屏，宽屏使用缩略图。从图册标题进入案例后，后退可返回打开图册的作品入口。[缩放及触摸测试](../scripts/check-viewer-zoom.mjs) · [失败恢复测试](../scripts/check-viewer-recovery.mjs) · [图册与案例跳转测试](../scripts/check-viewer-detail.mjs)
+
+## 查阅并引用过往实践的职责
+
+CouponMega、AIMEGApro 与 SEARateGuide 各有一段关于本人参与环节的记录。访客可以把其中一段发给同事，也可以从这次实践出发谈自己的需求。评估以下项目时，考察链接在新浏览器里能否重现同一段内容，以及收件人能否看清张建华当时的职责。
+
+| GitHub 来源 | 场景匹配 | 可验证性 | 接入成本 | 互补性 | 总分 | 本站采用的方法 |
+|---|---:|---:|---:|---:|---:|---|
+| [Web Platform Tests · 折叠内容的片段导航](https://github.com/web-platform-tests/wpt/blob/7430f58d8a3e091f2b152f13b2828078efb5b128/html/semantics/interactive-elements/the-details-element/auto-expand-details-element-fragment.html#L9-L27) | 5 | 5 | 5 | 5 | 20/20 | 从折叠状态导航到具体目标，同时核对展开状态和滚动位置。本站还需要验证作品筛选、外层归档和内层职责三个条件。 |
+| [Impeccable · Clarify skill](https://github.com/pbakaus/impeccable/blob/2b1f36c43e51bb7ce12972b0fa7b25527457b773/plugin/skills/impeccable/reference/clarify.md#L23-L39) | 5 | 4 | 5 | 5 | 19/20 | 沿着归档卡片、咨询入口、来信预览阅读同一项目的名称与身份。让折叠标题说清展开后的内容，让分享入口说明收件人将看到哪段记录。归属与职责以简历为据。 |
+| [AnchorJS · 元素 ID 与段落链接](https://github.com/bryanbraun/anchorjs/blob/8ae6db23ef4f8e3e3fde1c2d1be1bbba0d054a40/anchor.js#L97-L142) | 5 | 5 | 5 | 3 | 18/20 | 沿用既有项目 ID 为职责段建立稳定片段。分享与咨询来信引用同一个目标，在空白标签中核对它指向的案例和正文。 |
+
+WPT 的用例定位到折叠区域内部的子元素。定位到折叠控件自身时，需要另外验证正文是否展开。本站将段落地址与作品筛选联动，使接收链接的访客可以直接读到相应职责。[项目验收步骤](../.agents/skills/portfolio-ui-review/SKILL.md#归档职责的精确链接与咨询)

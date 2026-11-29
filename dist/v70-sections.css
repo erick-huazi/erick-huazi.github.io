@@ -10,6 +10,9 @@
 .project-filter button[aria-pressed="true"] span{color:var(--accent)}
 .work-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(32px,4vw,76px);align-items:start}
 .work-layout .case-row,.work-layout .archive-item{scroll-margin-top:max(0px,calc(var(--work-anchor-offset,96px) - var(--work-scroll-padding,0px)))}
+.archive-detail-content{scroll-margin-top:max(0px,calc(var(--work-anchor-offset,96px) - var(--work-scroll-padding,0px)))}
+.archive-detail-title{display:none}
+.archive-detail-content:target .archive-detail-title{display:block;margin:0 0 12px;font:600 15px/1.5 var(--f-sans)}
 .work-index{position:sticky;top:var(--work-index-top,78px);font-size:13px}
 .work-index-toggle{display:none}
 .work-index-heading{display:flex;justify-content:space-between;padding-bottom:10px;font:500 11px/1.4 var(--f-mono);letter-spacing:.08em;color:var(--dim)}
@@ -95,12 +98,12 @@ a.case-product-preview:hover .case-sheet,a.case-product-preview:focus-visible .c
 .case-footer{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
 .project-share{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 2px;color:var(--dim);font:inherit;font-size:14px}
 .project-share:hover,.project-share:focus-visible{color:var(--bone);text-decoration:underline;text-underline-offset:4px}
-.archive-detail-content .project-share{margin-inline-start:12px}
+.archive-detail-content .project-share{margin-inline-end:8px}
 .offer-toggle-symbol{position:relative;width:14px;height:14px;flex:none}
 .offer-toggle-symbol::before,.offer-toggle-symbol::after{content:"";position:absolute;left:0;top:50%;width:100%;height:1.5px;background:currentColor;transition:transform .45s var(--ease)}
 .offer-toggle-symbol::after{transform:rotate(90deg)}
 [open]>summary .offer-toggle-symbol::after{transform:rotate(0)}
-.archive-facts{display:grid;gap:14px;padding-bottom:18px}
+.archive-facts{display:grid;gap:12px;padding:14px 16px;margin-bottom:8px;background:var(--ink-2);border-inline-start:2px solid var(--fg)}
 .archive-facts dt,.about-facts dt,.knowledge-notes dt{font:500 12px/1.4 var(--f-sans);color:var(--dim);margin-bottom:4px}
 .archive-facts dd{font-size:15px}
 .project-directory{display:flex;flex-wrap:wrap;gap:10px 26px;padding:22px 0;border-top:1px solid var(--rule);font:500 12px/1.6 var(--f-mono)}
@@ -110,6 +113,30 @@ a.case-product-preview:hover .case-sheet,a.case-product-preview:focus-visible .c
 .archive-heading{display:grid;gap:4px;min-width:0}
 .archive-heading strong{font-size:clamp(22px,2vw,28px);line-height:1.25}
 .archive-heading span{color:var(--dim);font-size:14px}
+.work-archive-title,.archive-heading .archive-list-label{display:none}
+/* The archive filter already establishes the reading context. Keep its opening compact. */
+.work-section:has([data-project-filter="archive"][aria-pressed="true"]){
+  padding-block-start:clamp(24px,3.2vw,48px);
+  & .work-heading{margin-bottom:16px}
+  & .work-heading-default,& .work-heading .section-number,& .archive-heading strong,& .archive-intro{display:none}
+  & .work-archive-title,& .archive-heading .archive-list-label{display:inline}
+  & .work-heading h2{font-size:clamp(36px,5.4vw,76px);margin:0;padding:0}
+  & .project-filter{margin-bottom:12px}
+  & .work-layout{row-gap:12px}
+  & .archive-projects>summary{align-items:center;min-height:44px;padding-block:6px}
+  & .archive-count{padding:0}
+}
+html.js .project-directory:has(+.archive-projects[open]){display:none}
+@media (min-width:701px){
+  .work-section:has([data-project-filter="archive"][aria-pressed="true"]){
+    &>.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 24px}
+    & .work-heading,& .project-filter{margin:0}
+    & .work-heading>div{grid-column:1/-1}
+    & .work-layout{grid-column:1/-1}
+  }
+  .archive-facts>div{display:grid;grid-template-columns:5.5em minmax(0,1fr);column-gap:12px}
+}
+
 .archive-count{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px}
 .archive-grid{border-top:2px solid var(--fg)}
 .archive-item{
@@ -124,8 +151,7 @@ a.case-product-preview:hover .case-sheet,a.case-product-preview:focus-visible .c
 .archive-meta{display:flex;align-items:baseline;gap:9px;color:var(--dim);font-size:13px;line-height:1.4}
 .archive-index{border-inline-end:1px solid var(--rule);padding-inline-end:9px;font-variant-numeric:tabular-nums}
 .archive-identity h3{margin-top:6px;font-size:clamp(28px,3vw,44px);line-height:1.12;overflow-wrap:anywhere}
-.archive-deck{font-size:clamp(21px,1.85vw,28px);line-height:1.35}
-.archive-summary{color:var(--dim);font-size:15px;line-height:1.65;margin-top:8px}
+.archive-summary{max-width:34em;color:var(--fg);font-size:clamp(16px,1.4vw,19px);line-height:1.6;text-wrap:pretty}
 .case-deliverables{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin-block:16px;font-size:14px}
 .case-deliverables li{position:relative;padding-inline-start:11px}
 .case-deliverables li::before{content:"";position:absolute;inset-inline-start:0;top:.75em;width:4px;height:4px;border-radius:50%;background:currentColor}
@@ -138,9 +164,13 @@ a.case-product-preview:hover .case-sheet,a.case-product-preview:focus-visible .c
 .project-details[open] .archive-action-close{display:inline}
 .archive-projects summary:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .archive-detail-content{padding-block:8px 4px;font-size:14px}
-.archive-detail-content>a{display:inline-flex;align-items:center;min-height:44px}
+.archive-detail-content>a{display:inline-flex;align-items:center;min-height:44px;margin-inline-end:12px;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:700px){
-  .archive-item{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:24px}
+  .archive-item{grid-template-columns:minmax(0,1fr);gap:9px;padding-block:18px}
+  .archive-identity{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+  .archive-identity h3{order:-1;margin:0}
+  .archive-identity .archive-index{display:none}
+  .archive-item .case-deliverables{margin-block:10px;gap:3px 12px}
   .archive-heading span{font-size:13px}
   .archive-projects>summary{align-items:flex-start;gap:12px}
   .archive-count{padding-top:4px}

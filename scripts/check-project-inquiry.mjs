@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { text } from 'node:stream/consumers';
 
 const ai = 'AI 应用与智能体';
+const operations = '内容、数据与运营';
+const archives = ['project-couponmega', 'project-aimegapro', 'project-searateguide'];
 const sources = new Map([
   ['project-hyaloria', ai], ['project-hyaloria-playground', ai], ['project-jmsai', ai],
   ['project-worldcup', ai], ['project-astrrot', ai], ['service-consultation', '一对一咨询'],
-  ['service-ai', ai], ['service-workflow', '工作流自动化'], ['service-content', '内容、数据与运营']
+  ['service-ai', ai], ['service-workflow', '工作流自动化'], ['service-content', operations],
+  ...archives.map(id => [id, operations])
 ]);
 
 export async function checkProjectInquiry(page, origin) {
@@ -105,6 +108,28 @@ export async function checkProjectInquiry(page, origin) {
   assert.equal(await reference.inputValue(), '', 'Honor a visitor explicitly removing the portfolio reference');
   await generate.click();
   assert.doesNotMatch(await summary.inputValue(), /作品链接/);
+
+  await page.goto(new URL('/?view=archive#project-aimegapro-details', origin).href);
+  await link('project-aimegapro').press('Enter');
+  assert.equal(await reference.inputValue(), 'project-aimegapro');
+  assert.deepEqual(await reference.locator('optgroup[label="过往实践"] option').evaluateAll(options => options.map(o => o.value)), archives);
+  await name.fill('访客');
+  await need.fill('想讨论工具目录。');
+  for (const id of archives) {
+    await reference.selectOption(id);
+    await generate.click();
+    const title = await page.locator('#' + id + ' h3').textContent();
+    const draft = await summary.inputValue();
+    assert.ok(draft.includes('过往实践：' + title + '\n职责与交付：https://erick-huazi.github.io/?view=archive#' + id + '-details'));
+    assert.doesNotMatch(draft, /参考作品：|作品链接：/);
+    assert.equal(new URL(await email.getAttribute('href')).searchParams.get('body'), draft);
+  }
+  const [archiveDownload] = await Promise.all([page.waitForEvent('download'), page.locator('#download-inquiry').click()]);
+  assert.equal((await text(await archiveDownload.createReadStream())).replace(/^\uFEFF/, ''), await summary.inputValue());
+  await page.locator('[data-project-filter="all"]').click();
+  await link('project-hyaloria').press('Enter');
+  assert.equal(await reference.inputValue(), 'project-searateguide', 'Keep the explicitly selected past engagement');
+  assert.equal(await need.inputValue(), '想讨论工具目录。');
 
   for (const query of ['inquiry=unknown', 'inquiry=project-astrrot&inquiry=project-hyaloria']) {
     await page.goto(new URL('/?' + query + '#inquiry-details', origin).href);

@@ -67,3 +67,9 @@ description: Review the Erick Zhang portfolio’s homepage motion and first pain
 3. 在放大状态用鼠标按下、移动、抬起。记录前后滚动值、作品标题和缩放状态，确认图像随拖动移动，松手后仍停在当前作品的原尺寸。用触屏单独测试原尺寸下的平移和适应窗口下的左右切图，注明使用实体设备还是浏览器触摸模拟。
 4. 打开干净的浏览器上下文，在发出原图请求前给该图片设置一次失败响应。观察错误提示、当前标题及可点击的重试按钮。恢复该请求后用键盘重试，等待图片加载完成，核对原图地址、`naturalWidth`、作品标题及活动元素。错误按钮收起后键盘焦点应留在查看器内的可见位置。再在请求尚未结束时切换作品，验证迟到的响应不会覆盖新图。按 Escape 应返回最初打开大图的链接。
 5. 手机端用作品选择框，桌面用缩略图，依次选中四张实屏。核对标题链接与当前作品一致。另开标签阅读时原图册应停在当前作品；同页打开后检查标题焦点，再后退到最初的查看入口。
+
+## 归档职责的精确链接与咨询
+
+1. 依次选 CouponMega、AIMEGApro 和 SEARateGuide。记录项目卡标题、简历所述的参与环节及一项交付。从手机窄屏扫读卡片，再用键盘展开职责，核对标题和操作的可访问名称。检查长项目名和操作在窄屏是否可见、是否出现横向溢出。[Impeccable Clarify 的复核方法](https://github.com/pbakaus/impeccable/blob/2b1f36c43e51bb7ce12972b0fa7b25527457b773/plugin/skills/impeccable/reference/clarify.md#L79-L91)
+2. 从职责区取得可分享地址，在无浏览记录的新标签直接打开。核对项目筛选、外层归档和该项目职责的展开状态，并读取屏幕上的职责文字。检查目标是否落在固定导航下方。再刷新一次，核对同一项目和目标仍可阅读。WPT 的原生参考用例把片段设在折叠正文内部，并分别断言展开与滚动。[WPT 片段导航用例](https://github.com/web-platform-tests/wpt/blob/7430f58d8a3e091f2b152f13b2828078efb5b128/html/semantics/interactive-elements/the-details-element/auto-expand-details-element-fragment.html#L14-L27)
+3. 从一个过往实践进入咨询，观察预选项和草稿中的来源，逐字核对项目名称。复制正文或下载来信，在独立标签打开其中的职责链接，核对与步骤 2 的项目及段落一致。手动切换到另一个来源后重新生成，检查名称和链接同步更新。只有标明为本人独立开发或核心开发的产品才应使用相应职责描述。[AnchorJS 的稳定片段实现](https://github.com/bryanbraun/anchorjs/blob/8ae6db23ef4f8e3e3fde1c2d1be1bbba0d054a40/anchor.js#L97-L142)
