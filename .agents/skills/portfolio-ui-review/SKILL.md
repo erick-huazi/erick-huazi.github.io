@@ -66,7 +66,7 @@ description: Review the Erick Zhang portfolio’s homepage motion and first pain
 2. 在实际显示的图像内选一个偏离中心的细节。以图片绘制边缘为起点，按原图尺寸换算该点的图像坐标。点图放大后，用实际滚动偏移重算同一图像坐标的屏幕位置，检查它靠近阅图区中心。在靠边的位置应按滚动上限调整预期。另用键盘启动「原尺寸」，检查中心细节仍可见。点在图外留白时，应保持原有阅读位置。
 3. 在放大状态用鼠标按下、移动、抬起。记录前后滚动值、作品标题和缩放状态，确认图像随拖动移动，松手后仍停在当前作品的原尺寸。用触屏单独测试原尺寸下的平移和适应窗口下的左右切图，注明使用实体设备还是浏览器触摸模拟。
 4. 打开干净的浏览器上下文，在发出原图请求前给该图片设置一次失败响应。观察错误提示、当前标题及可点击的重试按钮。恢复该请求后用键盘重试，等待图片加载完成，核对原图地址、`naturalWidth`、作品标题及活动元素。错误按钮收起后键盘焦点应留在查看器内的可见位置。再在请求尚未结束时切换作品，验证迟到的响应不会覆盖新图。按 Escape 应返回最初打开大图的链接。
-5. 手机端用作品选择框，桌面用缩略图，依次选中四张实屏。核对标题链接与当前作品一致。另开标签阅读时原图册应停在当前作品；同页打开后检查标题焦点，再后退到最初的查看入口。
+5. 手机端用作品选择框，桌面用缩略图，按作品顺序依次选中所有实屏。核对标题链接与当前作品一致。另开标签阅读时原图册应停在当前作品。同页打开后检查标题焦点，再后退到最初的查看入口。
 
 ## 归档职责的精确链接与咨询
 
@@ -77,6 +77,12 @@ description: Review the Erick Zhang portfolio’s homepage motion and first pain
 ## 按业务词查找服务
 
 1. 从手机的合作入口扫读三个折叠摘要。分别考虑「同事想查产品文档」「初稿需要经过人工审核」「要整理 SEO 内容」三个问题，记录最符合的服务名称及其承诺的交付物。展开对应说明核对一次，留意前后名称、交付范围和预约入口是否一致。[UX Writing & Content Design 的任务审查方法](https://github.com/hueyexe/frontend-agent-skills/blob/2841c079dd8a9c634882227194dc42e25227710d/ux-writing-content-design/SKILL.md#L142-L153)
-2. 打开快速搜索。分别用「文档问答」「人工审核」「SEO」和这三项服务的名称查询，核对具体服务结果的目标片段。阻断可选的模糊搜索模块后重试精确业务词；清空输入，再确认五个产品仍排在前面。[cmdk 的别名示例](https://github.com/pacocoursey/cmdk/blob/dd2250ed608443e8f32bafc5fa2d1d07a3746aa3/README.md#L119-L129)
+2. 打开快速搜索。分别用「文档问答」「人工审核」「SEO」和这三项服务的名称查询，核对具体服务结果的目标片段。阻断可选的模糊搜索模块后重试精确业务词。清空输入，核对产品在结果顶部的顺序与作品目录一致。[cmdk 的别名示例](https://github.com/pacocoursey/cmdk/blob/dd2250ed608443e8f32bafc5fa2d1d07a3746aa3/README.md#L119-L129)
 3. 用键盘选中一个服务并确认，检查详情已展开、焦点落在目标服务内、下一次 Tab 可继续操作。按浏览器后退，观察原入口能否继续使用。再打开一次搜索并按 Escape，核对取消操作返回的焦点。用独立标签打开同一个服务片段并刷新，确认不用重新搜索即可阅读。[W3C APG 的阅读焦点示例](https://github.com/w3c/aria-practices/blob/8b055382087cf39d55fffa275d94b30112471d89/content/patterns/treeview/examples/treeview-navigation.html#L318-L330)
 4. 从每项服务说明进入咨询，核对预选方向和来信中的服务名称。在空白表单和已手动选择方向的表单中分别验证，后者应保留访客的选择。用手机窄屏检查展开操作和咨询入口能否直接点中。
+
+## 查验公开作品资料
+
+1. 从 Amiweave 卡片读取各链接的名称，依次用 Tab 和 Enter 打开。对应材料应能从名称区分，打开新标签的行为应有提示。核对教学指南标题，以及下载帮助链接指向的具体段落。[Link Checker 的卡片与外链检查](https://github.com/Community-Access/accessibility-agents/blob/a538edc9edfb98cdd8bae96d6b79542874b478f7/skills/link-checker/references/validation-checklist.md#L19-L27)
+2. 对照实际月饼活动 PDF 和卡片缩略图，核对纸张规格、页数和显示的文件大小。用键盘停在样张链接，检查可访问名称中包含文件信息。缩略图和标题共同指向这一份文件，应只有一个 Tab 停靠点。[GOV.UK 附件的键盘与文件信息检查](https://github.com/alphagov/govuk-design-guide/blob/feebf0eb0cecd44848056829f5fdb23497844925/docs/components/attachment.md#L168-L198)
+3. 在咨询中选择一个作品并填写需求，再打开所选案例。检查新标签的作品标题，返回后核对原始输入与所选作品。换成一个过往实践，核对新标签定位到该实践的职责段落。[Playwright CLI 多标签示例](https://github.com/microsoft/playwright/blob/80290e838ba588b841e49c0945dc5ac2f2dbc82f/packages/playwright-core/src/tools/skills/playwright-cli/SKILL.md#L441-L450)

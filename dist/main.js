@@ -494,11 +494,23 @@ function publicCaseText() {
 }
 const serviceOffers = new Map($$('.offer [data-service]').map(link => [link.dataset.service, link]));
 const serviceOutline = $('#inquiry-service-outline');
-function updateServiceOutline() {
+const referenceOutline = $('#inquiry-reference-outline');
+function updateInquiryOutlines() {
   const offer = serviceOffers.get(serviceField.value);
   serviceOutline.hidden = !offer;
   if (offer) serviceOutline.href = location.pathname + '#' + offer.closest('.offer-body').id;
   else serviceOutline.removeAttribute('href');
+  const record = projectReferences.get(referenceField.value);
+  referenceOutline.hidden = !record;
+  if (record) {
+    referenceOutline.href = location.pathname + new URL(record.url).hash;
+    const caption = record.label === '过往实践' ? '查看职责与交付' : '查看所选作品';
+    referenceOutline.querySelector('[data-reference-label]').textContent = caption;
+    referenceOutline.setAttribute('aria-label', caption + '，' + record.title + '（新标签页）');
+  } else {
+    referenceOutline.removeAttribute('href');
+    referenceOutline.removeAttribute('aria-label');
+  }
 }
 const projectReferences = new Map();
 const referenceGroups = new Map();
@@ -524,7 +536,7 @@ let currentInquirySource = null;
 function updateInquiryContext(keptChoice = false) {
   const record = projectReferences.get(referenceField.value);
   needField.placeholder = record?.prompt || serviceOffers.get(serviceField.value)?.dataset.prompt || defaultNeedPrompt;
-  updateServiceOutline();
+  updateInquiryOutlines();
   const reference = record ? `，${record.label}为「${record.title}」` : '';
   $('#form-status').textContent = `已选择「${serviceField.value}」${reference}。${keptChoice ? '已保留你在表单中手选的内容。' : ''}`;
 }
@@ -567,7 +579,7 @@ function restoreInquirySource() {
   if (url.href !== location.href) history.replaceState(history.state, '', url);
 }
 restoreInquirySource();
-updateServiceOutline();
+updateInquiryOutlines();
 window.addEventListener('hashchange', restoreInquiryHash);
 window.addEventListener('popstate', restoreInquirySource);
 // A same-hash click does not emit hashchange; open the existing tool before

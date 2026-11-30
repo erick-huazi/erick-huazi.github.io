@@ -145,3 +145,15 @@ WPT 的用例定位到折叠区域内部的子元素。定位到折叠控件自�
 | [W3C APG · 导航到正文后的焦点](https://github.com/w3c/aria-practices/blob/8b055382087cf39d55fffa275d94b30112471d89/content/patterns/treeview/examples/treeview-navigation.html#L318-L330) | 4 | 5 | 4 | 4 | 17/20 | 参考其按后续任务决定焦点位置的方法。从搜索选中服务意味着开始阅读，所以详情展开后检查焦点已到该服务；取消搜索时则检查焦点回到原入口。原例使用树形导航，本站采用已有的搜索框与原生折叠控件。 |
 
 三项服务分别拥有可重开的段落地址。评审从访客输入的问题开始，一直走到咨询表单，核对搜索目标、屏幕上的服务说明与实际预选值。[项目验收步骤](../.agents/skills/portfolio-ui-review/SKILL.md#按业务词查找服务)
+
+## 从 Amiweave 案例查验公开交付物
+
+访客读完「产品设计 · 全链路开发」后，可以读一篇中秋教学指南，打开指南对应的月饼活动样张，再查阅买家如何找回下载文件。三项材料分别展示内容组织、教材成品和交付说明。个人职责另由原项目记录核对。
+
+| GitHub 来源 | 场景匹配 | 可验证性 | 接入成本 | 互补性 | 总分 | 在本站的用法 |
+|---|---:|---:|---:|---:|---:|---|
+| [Community Access · Link Checker skill](https://github.com/Community-Access/accessibility-agents/blob/a538edc9edfb98cdd8bae96d6b79542874b478f7/skills/link-checker/references/validation-checklist.md#L19-L27) | 5 | 5 | 5 | 5 | 20/20 | 给三个入口写出实际材料名称，提示新标签，并让样张链接读出格式与大小。用键盘遍历每个入口，逐项核对。 |
+| [GOV.UK Design Guide · Attachment](https://github.com/alphagov/govuk-design-guide/blob/feebf0eb0cecd44848056829f5fdb23497844925/docs/components/attachment.md#L168-L198) | 5 | 5 | 5 | 4 | 19/20 | 用月饼活动 PDF 原页生成缩略图。整份样张只有一个链接，预览图与文件说明共用这一个入口。 |
+| [Microsoft · Playwright CLI skill](https://github.com/microsoft/playwright/blob/80290e838ba588b841e49c0945dc5ac2f2dbc82f/packages/playwright-core/src/tools/skills/playwright-cli/SKILL.md#L441-L450) | 4 | 5 | 5 | 4 | 18/20 | 借鉴多标签例程，在本站已有的 Playwright 回归中同时核对资料落点和原页状态。咨询中的访客可以另开作品核实细节，回来继续写草稿。 |
+
+附件组件的检查集中在 PDF。浏览器切换标签后可以验证页面和草稿状态，资料内容则要核对实际网页或文件。[项目验收步骤](../.agents/skills/portfolio-ui-review/SKILL.md#查验公开作品资料)
