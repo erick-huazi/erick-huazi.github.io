@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-const liveIds = ['project-hyaloria', 'project-hyaloria-playground', 'project-jmsai', 'project-worldcup', 'project-astrrot'];
+const liveIds = ['project-hyaloria', 'project-hyaloria-playground', 'project-amiweave', 'project-jmsai', 'project-worldcup', 'project-astrrot'];
 const archiveIds = ['project-couponmega', 'project-aimegapro', 'project-searateguide'];
 
 async function expectFocus(locator) {

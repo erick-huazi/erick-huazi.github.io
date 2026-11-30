@@ -5,7 +5,7 @@ const ai = 'AI 应用与智能体';
 const operations = '内容、数据与运营';
 const archives = ['project-couponmega', 'project-aimegapro', 'project-searateguide'];
 const sources = new Map([
-  ['project-hyaloria', ai], ['project-hyaloria-playground', ai], ['project-jmsai', ai],
+  ['project-hyaloria', ai], ['project-hyaloria-playground', ai], ['project-amiweave', operations], ['project-jmsai', ai],
   ['project-worldcup', ai], ['project-astrrot', ai], ['service-consultation', '一对一咨询'],
   ['service-ai', ai], ['service-workflow', '工作流自动化'], ['service-content', operations],
   ...archives.map(id => [id, operations])

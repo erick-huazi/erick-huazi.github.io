@@ -14,6 +14,9 @@ export async function checkHeroEntry(page, origin) {
     return { top: box.top, bottom: box.bottom, opacity: getComputedStyle(el).opacity };
   });
   assert.equal(position.opacity, '1');
+  assert.deepEqual(await page.locator('.hero-shot').evaluateAll(links => links.map(link => link.hash)), [
+    '#project-hyaloria', '#project-hyaloria-playground', '#project-amiweave', '#project-jmsai'
+  ]);
   assert.ok(position.top >= 0 && position.bottom <= page.viewportSize().height, 'Both primary actions fit in the first viewport');
   if (page.viewportSize().width < 1000) {
     const expected = page.viewportSize().width === 320 ? 2 : 4;

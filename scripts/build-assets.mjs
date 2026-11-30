@@ -20,6 +20,7 @@ const cssFiles = [
   'v70-core.css', 'v70-sections.css', 'v70-overlays.css', 'v71-proof.css'
 ];
 const captures = [
+  { id: 'amiweave', source: 'src/project-captures/amiweave.jpg' },
   { id: 'jmsai', source: 'src/project-captures/jmsai.png' },
   { id: 'worldcup', source: 'src/project-captures/worldcup.png' },
   { id: 'hyaloria', source: 'src/project-captures/hyaloria.jpg' },

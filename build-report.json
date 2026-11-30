@@ -1,0 +1,567 @@
+{
+  "version": 42,
+  "baseline": {
+    "source": "src/build-baseline.json",
+    "version": 15,
+    "label": "Published v15 frozen resource baseline",
+    "css": {
+      "requests": 1,
+      "outputBytes": 167886,
+      "outputGzipBytes": 29951
+    },
+    "shareCard": {
+      "path": "assets/share-card.png",
+      "bytes": 256299,
+      "width": 1200,
+      "height": 630
+    },
+    "sculpture": {
+      "variants": [
+        {
+          "width": 640,
+          "bytes": 82544
+        },
+        {
+          "width": 1280,
+          "bytes": 179620
+        }
+      ]
+    },
+    "optionalSearch": {
+      "bytes": 19308
+    },
+    "note": "Frozen from v15 build-report.json and on-disk share-card.png before v16. This file is not rewritten by the build."
+  },
+  "css": {
+    "sourceFiles": [
+      "v70-core.css",
+      "v70-sections.css",
+      "v70-overlays.css",
+      "v71-proof.css"
+    ],
+    "sourceFileCount": 4,
+    "sourceBytes": 86118,
+    "concatenatedSourceBytes": 86122,
+    "concatenatedSourceGzipBytes": 19909,
+    "requests": 1,
+    "outputBytes": 79163,
+    "outputGzipBytes": 17227,
+    "retiredStyles": {
+      "manifest": "src/retired-style-symbols.json",
+      "symbolCount": 43,
+      "groups": [
+        {
+          "id": "retired-sculpture-hero",
+          "symbolCount": 20
+        },
+        {
+          "id": "retired-project-mockups",
+          "symbolCount": 23
+        }
+      ],
+      "runtimeSources": [
+        "dist/index.html",
+        "dist/main.js",
+        "dist/motion.js",
+        "node_modules/fuse.js/dist/fuse.basic.min.mjs",
+        "src/quick-search.mjs",
+        "node_modules/rough-notation/lib/rough-notation.esm.js"
+      ],
+      "policy": "Explicit allowlist only; fail on runtime reuse or an unverified script import. Source CSS is preserved."
+    },
+    "baselineVersion": 15,
+    "deltaBytes": -88723,
+    "deltaGzipBytes": -12724
+  },
+  "projectScreenshots": [
+    {
+      "project": "amiweave",
+      "source": "src/project-captures/amiweave.jpg",
+      "sourceBytes": 340843,
+      "variants": [
+        {
+          "requestedWidth": 700,
+          "format": "webp",
+          "width": 700,
+          "height": 470,
+          "channels": 3,
+          "hasAlpha": false,
+          "path": "dist/assets/amiweave-screen-700.webp",
+          "bytes": 44210,
+          "status": "built"
+        },
+        {
+          "requestedWidth": 1400,
+          "format": "webp",
+          "width": 1400,
+          "height": 940,
+          "channels": 3,
+          "hasAlpha": false,
+          "path": "dist/assets/amiweave-screen-1400.webp",
+          "bytes": 136284,
+          "status": "built"
+        }
+      ]
+    },
+    {
+      "project": "jmsai",
+      "source": "src/project-captures/jmsai.png",
+      "sourceBytes": 160808,
+      "variants": [
+        {
+          "requestedWidth": 700,
+          "format": "webp",
+          "width": 700,
+          "height": 750,
+          "channels": 3,
+          "hasAlpha": false,
+          "path": "dist/assets/jmsai-screen-700.webp",
+          "bytes": 130002,
+          "status": "skipped"
+        },
+        {
+          "requestedWidth": 1400,
+          "format": "webp",
+          "width": 1120,
+          "height": 1200,
+          "channels": 3,
+          "hasAlpha": false,
+          "path": "dist/assets/jmsai-screen-1400.webp",
+          "bytes": 86624,
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "project": "worldcup",
+      "source": "src/project-captures/worldcup.png",
+      "sourceBytes": 106396,
+      "variants": [
+        {
+          "requestedWidth": 700,
+          "format": "webp",
+          "width": 700,
+          "height": 476,
+          "channels": 3,
+          "hasAlpha": false,
+          "path": "dist/assets/worldcup-screen-700.webp",
+          "bytes": 25826,
+          "status": "skipped"
+        },
+        {
+          "requestedWidth": 1400,
+          "format": "webp",
+          "width": 1400,
+          "height": 951,
+          "channels": 3,
+          "hasAlpha": false,
+          "path": "dist/assets/worldcup-screen-1400.webp",
+          "bytes": 62222,
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "project": "hyaloria",
+      "source": "src/project-captures/hyaloria.jpg",
+      "sourceBytes": 62630,
+      "variants": [
+        {
+          "requestedWidth": 700,
+          "format": "webp",
+          "width": 700,
+          "height": 394,
+          "channels": 3,
+          "hasAlpha": false,
+          "path": "dist/assets/hyaloria-screen-700.webp",
+          "bytes": 15988,
+          "status": "skipped"
+        },
+        {
+          "requestedWidth": 1400,
+          "format": "webp",
+          "width": 1270,
+          "height": 714,
+          "channels": 3,
+          "hasAlpha": false,
+          "path": "dist/assets/hyaloria-screen-1400.webp",
+          "bytes": 33098,
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "project": "hyaloria-playground",
+      "source": "src/project-captures/hyaloria-playground.jpg",
+      "sourceBytes": 42133,
+      "variants": [
+        {
+          "requestedWidth": 700,
+          "format": "webp",
+          "width": 700,
+          "height": 583,
+          "channels": 3,
+          "hasAlpha": false,
+          "path": "dist/assets/hyaloria-playground-screen-700.webp",
+          "bytes": 26622,
+          "status": "skipped"
+        },
+        {
+          "requestedWidth": 1400,
+          "format": "webp",
+          "width": 725,
+          "height": 604,
+          "channels": 3,
+          "hasAlpha": false,
+          "path": "dist/assets/hyaloria-playground-screen-1400.webp",
+          "bytes": 28688,
+          "status": "skipped"
+        }
+      ]
+    }
+  ],
+  "projectScreenshotFallbacks": [
+    {
+      "project": "astrrot",
+      "status": "labelled-illustration-retained",
+      "reason": "No verified screenshot supplied for this release."
+    }
+  ],
+  "shareCard": {
+    "format": "png",
+    "width": 1200,
+    "height": 630,
+    "channels": 4,
+    "hasAlpha": true,
+    "bytes": 82375,
+    "baselineBytes": 256299,
+    "deltaBytes": -173924,
+    "losslessEncoding": true
+  },
+  "referenceShareCard": {
+    "format": "png",
+    "width": 1200,
+    "height": 630,
+    "channels": 4,
+    "hasAlpha": true,
+    "path": "dist/assets/reference-share-card.png",
+    "bytes": 83556,
+    "counts": {
+      "cases": 9,
+      "learning": 3,
+      "topics": 5
+    },
+    "template": "src/reference-share-card.svg",
+    "source": "src/reference-library.json",
+    "losslessEncoding": true
+  },
+  "optionalSearch": {
+    "bytes": 19308,
+    "loading": "on first search open; exact matching works without this module"
+  },
+  "build": {
+    "forced": false,
+    "elapsedMs": 268.6,
+    "built": 3,
+    "skipped": 15
+  },
+  "tasks": [
+    {
+      "id": "site-css",
+      "kind": "css",
+      "output": "dist/site.css",
+      "status": "built",
+      "reason": "input-or-options-changed",
+      "written": false,
+      "bytes": 79163,
+      "sha256": "4cb0ddad98550ff9094d574c5cde6cb95090434d2f9358f9067dfff9f5b12ac1",
+      "elapsedMs": 17.4
+    },
+    {
+      "id": "fuse-basic",
+      "kind": "copy",
+      "output": "dist/assets/vendor/fuse.basic.min.mjs",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 19308,
+      "sha256": "8d0ff71fbe94cadc319be0c559c64fe7ce2754afe47c9f0a67579d4112c6b62b",
+      "elapsedMs": 0.3
+    },
+    {
+      "id": "fuse-license",
+      "kind": "copy",
+      "output": "dist/assets/vendor/Fuse-LICENSE.txt",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 11343,
+      "sha256": "cc807e3caa26cdee316bab2ff6fdb508a2f619b74959fe59e513ef6e61635ebe",
+      "elapsedMs": 12.1
+    },
+    {
+      "id": "quick-search",
+      "kind": "copy",
+      "output": "dist/assets/quick-search.mjs",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 1605,
+      "sha256": "93b2b026d3891599b82371b1ff129b2910890cb574ea174ea33832133b33e2bc",
+      "elapsedMs": 0.4
+    },
+    {
+      "id": "amiweave-screen-700",
+      "kind": "image",
+      "output": "dist/assets/amiweave-screen-700.webp",
+      "status": "built",
+      "reason": "no-cache-entry",
+      "written": true,
+      "bytes": 44210,
+      "sha256": "2b7657b6da3cc388e7d31403cb3046380cefdc209068ca7513c20c1d914e1745",
+      "elapsedMs": 67,
+      "image": {
+        "format": "webp",
+        "width": 700,
+        "height": 470,
+        "channels": 3,
+        "hasAlpha": false
+      }
+    },
+    {
+      "id": "amiweave-screen-1400",
+      "kind": "image",
+      "output": "dist/assets/amiweave-screen-1400.webp",
+      "status": "built",
+      "reason": "no-cache-entry",
+      "written": true,
+      "bytes": 136284,
+      "sha256": "4cbd68fb91a2203f4cbe76e4f9c3bbe0713c9cb1b3f76cdd315dc3ed604940d8",
+      "elapsedMs": 100.6,
+      "image": {
+        "format": "webp",
+        "width": 1400,
+        "height": 940,
+        "channels": 3,
+        "hasAlpha": false
+      }
+    },
+    {
+      "id": "jmsai-hero-448",
+      "kind": "image",
+      "output": "dist/assets/jmsai-hero-448.webp",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 23374,
+      "sha256": "172317d54cb92cd4a93fc3134be710435f9e730c08857129fa043b529f5ab189",
+      "elapsedMs": 1.1,
+      "image": {
+        "format": "webp",
+        "width": 448,
+        "height": 290,
+        "channels": 3,
+        "hasAlpha": false
+      }
+    },
+    {
+      "id": "jmsai-hero-1120",
+      "kind": "image",
+      "output": "dist/assets/jmsai-hero-1120.webp",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 66458,
+      "sha256": "6ab48b959f0d68490ac6206ae71ce27cca81a97e6da1926e26fa6e2fa26a6c6b",
+      "elapsedMs": 1.2,
+      "image": {
+        "format": "webp",
+        "width": 1120,
+        "height": 723,
+        "channels": 3,
+        "hasAlpha": false
+      }
+    },
+    {
+      "id": "jmsai-screen-700",
+      "kind": "image",
+      "output": "dist/assets/jmsai-screen-700.webp",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 130002,
+      "sha256": "978098f5b89943d32ff40acaff6fd7226dde0788949363b3fbbe990499bf5328",
+      "elapsedMs": 1.1,
+      "image": {
+        "format": "webp",
+        "width": 700,
+        "height": 750,
+        "channels": 3,
+        "hasAlpha": false
+      }
+    },
+    {
+      "id": "jmsai-screen-1400",
+      "kind": "image",
+      "output": "dist/assets/jmsai-screen-1400.webp",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 86624,
+      "sha256": "aa5f0c5a302942ce152143ce4519c67b219a82fd6b09526afcdf8fd9e73cbdfb",
+      "elapsedMs": 0.8,
+      "image": {
+        "format": "webp",
+        "width": 1120,
+        "height": 1200,
+        "channels": 3,
+        "hasAlpha": false
+      }
+    },
+    {
+      "id": "worldcup-screen-700",
+      "kind": "image",
+      "output": "dist/assets/worldcup-screen-700.webp",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 25826,
+      "sha256": "e932d275d785fd11ea0b3dfcca93e236597d385fb81d86ca31ce7b9309ea8914",
+      "elapsedMs": 0.8,
+      "image": {
+        "format": "webp",
+        "width": 700,
+        "height": 476,
+        "channels": 3,
+        "hasAlpha": false
+      }
+    },
+    {
+      "id": "worldcup-screen-1400",
+      "kind": "image",
+      "output": "dist/assets/worldcup-screen-1400.webp",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 62222,
+      "sha256": "f3e10245913e72b2f905c1c604ff50413ffb060fa8848a6969ed8796eb58609c",
+      "elapsedMs": 0.6,
+      "image": {
+        "format": "webp",
+        "width": 1400,
+        "height": 951,
+        "channels": 3,
+        "hasAlpha": false
+      }
+    },
+    {
+      "id": "hyaloria-screen-700",
+      "kind": "image",
+      "output": "dist/assets/hyaloria-screen-700.webp",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 15988,
+      "sha256": "06bbe7db12a740d3242da6912e84dbc978270e23f7060b6edd6596889f9ce2df",
+      "elapsedMs": 0.6,
+      "image": {
+        "format": "webp",
+        "width": 700,
+        "height": 394,
+        "channels": 3,
+        "hasAlpha": false
+      }
+    },
+    {
+      "id": "hyaloria-screen-1400",
+      "kind": "image",
+      "output": "dist/assets/hyaloria-screen-1400.webp",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 33098,
+      "sha256": "04c7f440ea6953c6d2b0940977ccc1d2b3ac9c2e422045dc9989f43cb983c4de",
+      "elapsedMs": 0.7,
+      "image": {
+        "format": "webp",
+        "width": 1270,
+        "height": 714,
+        "channels": 3,
+        "hasAlpha": false
+      }
+    },
+    {
+      "id": "hyaloria-playground-screen-700",
+      "kind": "image",
+      "output": "dist/assets/hyaloria-playground-screen-700.webp",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 26622,
+      "sha256": "ecda06864cac3cc493fd47e1c2bbd38a3b254575e6fc309abe3a36bea6d403e3",
+      "elapsedMs": 0.7,
+      "image": {
+        "format": "webp",
+        "width": 700,
+        "height": 583,
+        "channels": 3,
+        "hasAlpha": false
+      }
+    },
+    {
+      "id": "hyaloria-playground-screen-1400",
+      "kind": "image",
+      "output": "dist/assets/hyaloria-playground-screen-1400.webp",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 28688,
+      "sha256": "4eaa74de7723c49a8e49a59823766a9744207d776253d3a99d51f6e5ce708e26",
+      "elapsedMs": 0.7,
+      "image": {
+        "format": "webp",
+        "width": 725,
+        "height": 604,
+        "channels": 3,
+        "hasAlpha": false
+      }
+    },
+    {
+      "id": "share-card",
+      "kind": "image",
+      "output": "dist/assets/share-card.png",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 82375,
+      "sha256": "6da09f00bcdba8c475db9cb4e789fe3d0fbd64bb8fcf9d9a38458993a505481a",
+      "elapsedMs": 0.6,
+      "image": {
+        "format": "png",
+        "width": 1200,
+        "height": 630,
+        "channels": 4,
+        "hasAlpha": true
+      }
+    },
+    {
+      "id": "reference-share-card",
+      "kind": "image",
+      "output": "dist/assets/reference-share-card.png",
+      "status": "skipped",
+      "reason": "verified-cache-hit",
+      "written": false,
+      "bytes": 83556,
+      "sha256": "762dc0be5bcce6fe0296e96930b0820344a3ff11c0d84aac09dbd425812a6e70",
+      "elapsedMs": 0.6,
+      "image": {
+        "format": "png",
+        "width": 1200,
+        "height": 630,
+        "channels": 4,
+        "hasAlpha": true
+      }
+    }
+  ],
+  "note": "Byte counts and local build timings only, not measured network speed or LCP. CSS comparison uses the frozen published v15 baseline and all ordered source files, with only the explicitly retired and runtime-checked class names pruned. The retirement manifest, checker and runtime sources participate in the CSS cache fingerprint. Screenshot filenames show requested widths; use reported actual dimensions for srcset. Cache stays outside dist and verifies output SHA-256 before skipping."
+}

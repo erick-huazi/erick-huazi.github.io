@@ -23,11 +23,12 @@ const records = [...dialog.matchAll(/<button\b([^>]*\bclass="quick-item"[^>]*)>(
   }
   return { id: target || href, title: text(label[1]), description: text(label[2]), aliases: attributes['data-search-alias'] || '' };
 });
-assert.equal(records.length, 19, 'Keep the existing destinations and all three service scenarios.');
+assert.equal(records.length, 20, 'Keep all six public projects and the other search destinations.');
 assert.equal(new Set(records.map(record => record.id)).size, records.length, 'Quick destinations must be unique.');
 const search = createQuickSearch(records, Fuse);
 const ids = query => search(query).map(result => result.id);
 assert.deepEqual(ids('世界杯'), ['project-worldcup']);
+assert.deepEqual(ids('Amiweave'), ['project-amiweave']);
 for (const query of ['JMSAI', '选股', '股票', '策略']) assert.deepEqual(ids(query), ['project-jmsai']);
 assert.deepEqual(ids('hyaloria'), ['project-hyaloria', 'project-hyaloria-playground']);
 for (const query of ['HYALORIA API', 'api', 'gateway', '多模型', '网关']) assert.deepEqual(ids(query), ['project-hyaloria'], `HYALORIA API query: ${query}`);
@@ -51,8 +52,8 @@ assert.ok(ids('知识库').includes('references.html#all-in-rag'), 'Keep the tut
 assert.equal(search('没有这个项目').length, 0);
 assert.equal(search('xyzq').length, 0);
 assert.equal(search('世').length, 1);
-assert.deepEqual(search('').slice(0, 5).map(item => item.id), [
-  'project-hyaloria', 'project-hyaloria-playground', 'project-jmsai', 'project-worldcup', 'project-astrrot'
+assert.deepEqual(search('').slice(0, 6).map(item => item.id), [
+  'project-hyaloria', 'project-hyaloria-playground', 'project-amiweave', 'project-jmsai', 'project-worldcup', 'project-astrrot'
 ]);
 assert.deepEqual(ids('AI'), ['project-worldcup','project-astrrot','project-aimegapro','service-ai-details','services']);
 assert.deepEqual(ids('需求'), ['inquiry-details']);

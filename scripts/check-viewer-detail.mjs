@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 export async function checkViewerDetail(page, origin) {
-  const projects = ['project-hyaloria', 'project-hyaloria-playground', 'project-jmsai', 'project-worldcup'];
+  const projects = ['project-hyaloria', 'project-hyaloria-playground', 'project-amiweave', 'project-jmsai', 'project-worldcup'];
   const entry = page.locator('#project-jmsai [data-open-project-viewer]');
   const viewer = page.locator('#project-viewer');
   const titleLink = viewer.locator('#project-viewer-case');
@@ -39,7 +39,7 @@ export async function checkViewerDetail(page, origin) {
     assert.equal(await thumbs.locator('[aria-pressed=true]').getAttribute('data-viewer-index'), String(index));
   }
   await viewer.locator('#project-viewer-prev').click();
-  if (compact) assert.equal(await choice.inputValue(), '2');
+  if (compact) assert.equal(await choice.inputValue(), String(projects.length - 2));
   await viewer.locator('#project-viewer-next').click();
   const [separate] = await Promise.all([
     page.context().waitForEvent('page'),

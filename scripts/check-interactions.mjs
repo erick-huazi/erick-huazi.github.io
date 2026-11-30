@@ -96,7 +96,8 @@ async function checkQuickSearch(page) {
   }
   const selected = dialog.locator('[role="option"][aria-selected="true"]');
   for (const [query, destination] of [
-    ['HYALORIA工作台', 'project-hyaloria-playground'], ['多模型API', 'project-hyaloria'], ['JMSAI选股', 'project-jmsai']
+    ['HYALORIA工作台', 'project-hyaloria-playground'], ['多模型API', 'project-hyaloria'],
+    ['Amiweave', 'project-amiweave'], ['JMSAI选股', 'project-jmsai']
   ]) {
     await input.fill(query);
     assert.equal(await dialog.getByRole('option').count(), 1, query);
