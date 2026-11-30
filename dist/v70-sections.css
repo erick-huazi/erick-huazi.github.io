@@ -351,6 +351,7 @@ html.js .project-directory:has(+.archive-projects[open]){display:none}
 .resume-jobs h4{margin:4px 0 6px;font-size:clamp(20px,1.8vw,27px);line-height:1.35}
 .resume-jobs p,.resume-skills dd,.resume-education p{margin:0;font-size:15px;line-height:1.65;text-wrap:pretty}
 .resume-jobs p{max-width:48em}
+.resume-jobs p+p{margin-top:6px}
 .resume-project-links{gap:0 14px}
 .resume-project-links a{font-size:13px}
 .resume-skill-proof{display:flex;align-items:center;gap:4px;width:fit-content;min-height:44px;font-size:13px;text-decoration:underline;text-underline-offset:4px}

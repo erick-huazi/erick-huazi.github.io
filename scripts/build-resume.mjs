@@ -1,13 +1,16 @@
-import { rename, rm } from 'node:fs/promises';
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { chromium } from 'playwright-core';
+import { renderResumePage } from './render-resume-page.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const origin = 'http://127.0.0.1';
 const output = resolve(dist, 'assets/erick-zhang-resume.pdf');
 const temporary = resolve(dirname(output), '.resume-' + randomUUID() + '.pdf');
+const readerOutput = resolve(dist, 'resume/index.html');
+const readerTemporary = readerOutput + '.' + randomUUID() + '.tmp';
 const browser = await chromium.launch({ channel: process.env.PORTFOLIO_BROWSER_CHANNEL || 'chrome' });
 try {
   const page = await browser.newPage({ javaScriptEnabled: false, reducedMotion: 'reduce', serviceWorkers: 'block' });
@@ -23,10 +26,14 @@ try {
   await page.emulateMedia({ media: 'print' });
   await page.goto(origin + '/');
   await page.evaluate(() => document.fonts.ready);
+  const html = await renderResumePage(page);
+  await mkdir(dirname(readerOutput), { recursive: true });
+  await writeFile(readerTemporary, html, 'utf8');
   await page.pdf({ path: temporary, preferCSSPageSize: true, printBackground: true, tagged: true });
   await rename(temporary, output);
-  console.log('Generated ' + output);
+  await rename(readerTemporary, readerOutput);
+  console.log('Generated ' + readerOutput + ' and ' + output);
 } finally {
   await browser.close();
-  await rm(temporary, { force: true });
+  await Promise.all([rm(temporary, { force: true }), rm(readerTemporary, { force: true })]);
 }

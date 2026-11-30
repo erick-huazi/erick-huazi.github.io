@@ -41,6 +41,13 @@ export async function checkResume(page, origin) {
   assert.equal(mail.pathname, 'zjh_fxh@163.com');
   assert.equal(mail.searchParams.get('subject'), 'AI 应用与 Agent 开发岗位沟通');
 
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async text => { window.copiedResumeUrl = text; }
+    } });
+  });
+  await resume.getByRole('button', { name: '复制简历链接' }).press('Enter');
+  assert.equal(await page.evaluate(() => window.copiedResumeUrl), 'https://erick-huazi.github.io/resume/');
   const downloadLink = page.locator('.hero-actions a[download]');
   assert.equal(new URL(await downloadLink.getAttribute('href'), origin).pathname, '/assets/erick-zhang-resume.pdf');
   const [download] = await Promise.all([page.waitForEvent('download'), downloadLink.click()]);

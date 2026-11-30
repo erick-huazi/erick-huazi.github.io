@@ -9,6 +9,7 @@ export async function checkHeroEntry(page, origin) {
   assert.equal(await page.locator('html').evaluate(el => el.classList.contains('motion')), false,
     'Blocked motion must leave the document immediately readable');
   const actions = page.locator('.hero-actions');
+  assert.equal(await actions.getByRole('link', {name:'阅读完整简历'}).getAttribute('href'), 'resume/');
   const position = await actions.evaluate(el => {
     const box = el.getBoundingClientRect();
     return { top: box.top, bottom: box.bottom, opacity: getComputedStyle(el).opacity };

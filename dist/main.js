@@ -434,6 +434,9 @@ wechatDialog.addEventListener('click', event => { if (event.target === wechatDia
 })();
 $('#share-page').addEventListener('click', event => copyText(siteUrl, event.currentTarget));
 $('#share-page').hidden = false;
+const shareResume = $('#share-resume');
+shareResume.addEventListener('click', () => copyText(new URL('resume/', siteUrl).href, shareResume));
+shareResume.hidden = false;
 for (const button of $$('.project-share')) {
   button.hidden = false;
   button.addEventListener('click', () => {
@@ -1272,7 +1275,7 @@ if (printResume) {
     // Chromium turns same-document links into internal PDF destinations.
     const printBase = location.origin + location.pathname + location.search === siteUrl
       ? siteUrl + '?view=live' : siteUrl;
-    for (const link of $$('.resume-case-link, .resume-print-contact a[href^="https:"]')) {
+    for (const link of $$('.resume-case-link')) {
       link.href = printBase + link.hash;
     }
   });

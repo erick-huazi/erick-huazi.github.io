@@ -21,7 +21,7 @@ class Document(HTMLParser):
             if attrs.get(name): self.refs.append(attrs[name])
         for item in attrs.get('srcset','').split(','):
             if item.strip(): self.refs.append(item.strip().split()[0])
-for name in ['index.html','references.html','404.html','references/index.html']:
+for name in ['index.html','references.html','404.html','references/index.html','resume/index.html']:
     source=(dist/name).read_text(encoding='utf-8')
     assert 'huazi-ai-studio.erickzhang09.chatgpt.site' not in source
     page=Document();page.feed(source)

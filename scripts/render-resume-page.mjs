@@ -1,0 +1,140 @@
+// Render from the published homepage so career dates, project order and responsibilities
+// stay identical across the portfolio, the standalone résumé and the downloadable PDF.
+export async function renderResumePage(page) {
+  const html = await page.evaluate(() => {
+    const result = document.implementation.createHTMLDocument();
+    result.documentElement.lang = 'zh-CN';
+    const select = (selector, scope = document) => {
+      const item = scope.querySelector(selector);
+      if (!item) throw new Error(`Résumé source is missing "${selector}"`);
+      return item;
+    };
+    const all = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+    const value = element => element.textContent.trim();
+    const read = (selector, scope) => value(select(selector, scope));
+    function element(tag, attributes = {}, ...children) {
+      const item = result.createElement(tag);
+      for (const [key, val] of Object.entries(attributes)) item.setAttribute(key, val);
+      item.append(...children);
+      return item;
+    }
+    const group = (tag, className, ...children) => element(tag, { class: className }, ...children);
+    const link = (href, label, attributes) => element('a', { href, ...attributes }, label);
+    function textWithout(source, selector) {
+      const copy = source.cloneNode(true);
+      all(selector, copy).forEach(child => child.remove());
+      return value(copy);
+    }
+    function evidence(source) {
+      const href = source.getAttribute('href');
+      if (!/^#[-\w]+$/.test(href) || !document.getElementById(href.slice(1))) {
+        throw new Error(`Résumé evidence link is missing its portfolio target: ${href}`);
+      }
+      return link(`../${href}`, textWithout(source, '[aria-hidden="true"]'));
+    }
+    function section(id, title, content) {
+      return element('section', { id, 'aria-labelledby': `${id}-title` },
+        element('h2', { id: `${id}-title` }, title), content);
+    }
+
+    const nameBlock = select('.hero-title');
+    const name = textWithout(nameBlock, 'span, small');
+    const englishName = read('span[lang="en"]', nameBlock);
+    const role = [...select('.hero-lead').childNodes]
+      .map(node => node.nodeName === 'BR' ? ' ' : node.textContent).join('').trim();
+    const city = read('.hero-facts > div:last-child b');
+    const recruiter = select('.resume-recruit-mail');
+    const address = read('.resume-print-contact a[href^="mailto:"]');
+    const phone = select('#contact a[href^="tel:"]');
+    const pdf = select('.hero-actions a[download]');
+    const title = `${name} ${englishName}｜${role} · 在线简历`;
+    const description = select('meta[name="description"]').content;
+    const canonical = new URL('resume/', select('link[rel="canonical"]').href).href;
+    result.title = title;
+    result.head.prepend(element('meta', { charset: 'utf-8' }));
+    result.head.append(
+      element('meta', { name: 'viewport', content: 'width=device-width, initial-scale=1' }),
+      element('meta', { name: 'description', content: description }),
+      element('meta', { name: 'theme-color', content: '#f9f8f3' }),
+      element('link', { rel: 'canonical', href: canonical }),
+      element('meta', { property: 'og:title', content: title }),
+      element('meta', { property: 'og:description', content: description }),
+      element('meta', { property: 'og:url', content: canonical }),
+      element('meta', { name: 'twitter:title', content: title }),
+      element('meta', { name: 'twitter:description', content: description }),
+      element('link', { rel: 'icon', href: '../assets/favicon.ico' }),
+      element('link', { rel: 'stylesheet', href: '../resume.css' })
+    );
+    all('meta[property^="og:image"], meta[property="og:locale"], meta[property="og:type"], meta[name="twitter:card"], meta[name^="twitter:image"]')
+      .forEach(source => result.head.append(source.cloneNode()));
+
+    const jobs = all('#resume-experience .resume-jobs > li').map(job => {
+      const meta = select('.resume-job-meta', job);
+      const dates = all('time', meta).map(time =>
+        element('time', { datetime: time.dateTime }, value(time)));
+      const proofs = all('.resume-project-links a', job).map(evidence);
+      return element('li', {},
+        group('div', 'job-line',
+          element('h3', {}, read('h4', job)),
+          group('p', 'dates', dates[0], ' – ', dates[1])),
+        group('p', 'job-role', read('span', meta)),
+        ...all(':scope > p', job).map(p => group('p', 'job-description', value(p))),
+        ...(proofs.length ? [group('div', 'proof-links', ...proofs)] : []));
+    });
+    const skills = all('#resume-skills .resume-skills > div').map(skill => {
+      const detail = select('dd', skill);
+      return element('div', {}, element('dt', {}, read('dt', skill)),
+        element('dd', {}, textWithout(detail, 'a'),
+          group('div', 'proof-links', ...all('a', detail).map(evidence))));
+    });
+    const schools = all('#resume-education li').map(school =>
+      element('li', {}, element('h3', {}, read('strong', school)),
+        element('p', {}, read('p', school)), group('small', 'dates', read('small', school))));
+    const projects = all('#work .case-showcase').map(project => {
+      const facts = all('.case-facts > div', project);
+      // Amiweave's four separately labelled delivery stages are all personal responsibilities.
+      const responsibilities = project.id === 'project-amiweave'
+        ? facts : facts.filter(item => item.classList.contains('resume-project-role'));
+      if (!responsibilities.length) throw new Error(`No résumé responsibility for ${project.id}`);
+      const detail = responsibilities.length === 1
+        ? element('p', {}, read('dd', responsibilities[0]))
+        : group('dl', 'stages', ...responsibilities.map(fact => element('div', {},
+          element('dt', {}, read('dt', fact)), element('dd', {}, read('dd', fact)))));
+      return element('li', {},
+        group('div', 'project-heading', element('h3', {},
+          link(`../#${project.id}`, read('h3', project))),
+        group('p', 'project-role', read('.live-badge', project))),
+        group('div', 'project-detail', group('p', 'project-purpose', read('.case-deck', project)), detail));
+    });
+
+    const navItems = [
+      ['experience', read('#experience-heading')], ['skills', read('#skills-heading')],
+      ['education', read('#education-heading')], ['projects', '项目经历']
+    ];
+    const masthead = element('header', { class: 'masthead' },
+      group('div', 'utility', element('span', {}, '个人简历'),
+        link('../#work', '查看作品集')),
+      group('div', 'intro',
+        group('div', 'identity', element('h1', {}, name + ' ', element('span', { lang: 'en' }, englishName)),
+          group('p', 'profession', role),
+          group('p', 'profile', read('.hero-description'))),
+        group('address', 'contact',
+          group('p', 'city', city), link(recruiter.getAttribute('href'), address, { class: 'email' }),
+          link('../assets/erick-zhang-resume.pdf', '下载简历 PDF',
+            { class: 'download', download: pdf.getAttribute('download') }))));
+    const directory = element('nav', { 'aria-label': '简历目录', class: 'directory' },
+      ...navItems.map(([id, label]) => link(`#${id}`, label)));
+    result.body.append(link('#main', '跳到简历正文', { class: 'skip' }),
+      group('div', 'sheet', masthead, directory,
+        element('main', { id: 'main', tabindex: '-1' },
+          group('div', 'career-layout',
+            section('experience', navItems[0][1], group('ol', 'jobs', ...jobs)),
+            group('div', 'background',
+              section('skills', navItems[1][1], group('dl', 'skills', ...skills)),
+              section('education', navItems[2][1], group('ul', 'education', ...schools)))),
+          section('projects', navItems[3][1], group('ol', 'projects', ...projects))),
+        group('footer', 'footer', link(phone.getAttribute('href'), '电话 ' + value(phone)), link(recruiter.getAttribute('href'), '邮件联系'))));
+    return result.documentElement.outerHTML;
+  });
+  return `<!doctype html>\n${html}\n`;
+}
