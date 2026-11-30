@@ -15,6 +15,9 @@ import { checkViewerRecovery } from './check-viewer-recovery.mjs';
 import { checkViewerDetail } from './check-viewer-detail.mjs';
 import { checkArchiveReading } from './check-archive-reading.mjs';
 import { checkArchiveLayout } from './check-archive-layout.mjs';
+import { checkServiceLinks } from './check-service-links.mjs';
+import { checkServiceSearch } from './check-service-search.mjs';
+import { checkServiceLayout } from './check-service-layout.mjs';
 
 const origin = new URL(process.argv[2] || 'http://127.0.0.1:8000/');
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
@@ -175,6 +178,9 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1280, 800]])
     ['catalog navigation', page => checkCatalogNavigation(page, origin, auditRegion)],
     ['archive reading', page => checkArchiveReading(page, origin, auditRegion)],
     ['archive layout', page => checkArchiveLayout(page, origin)],
+    ['service links', page => checkServiceLinks(page, origin, auditRegion)],
+    ['service search', page => checkServiceSearch(page, origin)],
+    ['service layout', page => checkServiceLayout(page, origin)],
     ['case sharing', page => checkCaseSharing(page, origin)],
     ['reference discovery', page => checkDiscovery(page, origin, auditRegion)],
     ['shared comparison', page => checkSharedComparison(page, origin)],

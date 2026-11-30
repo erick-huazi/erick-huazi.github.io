@@ -133,3 +133,15 @@ CouponMega、AIMEGApro 与 SEARateGuide 各有一段关于本人参与环节的�
 | [AnchorJS · 元素 ID 与段落链接](https://github.com/bryanbraun/anchorjs/blob/8ae6db23ef4f8e3e3fde1c2d1be1bbba0d054a40/anchor.js#L97-L142) | 5 | 5 | 5 | 3 | 18/20 | 沿用既有项目 ID 为职责段建立稳定片段。分享与咨询来信引用同一个目标，在空白标签中核对它指向的案例和正文。 |
 
 WPT 的用例定位到折叠区域内部的子元素。定位到折叠控件自身时，需要另外验证正文是否展开。本站将段落地址与作品筛选联动，使接收链接的访客可以直接读到相应职责。[项目验收步骤](../.agents/skills/portfolio-ui-review/SKILL.md#归档职责的精确链接与咨询)
+
+## 按业务问题找到合作服务
+
+访客可能知道「想让同事查产品文档」，却不知道这项服务叫「AI 应用与智能体」。服务摘要用业务问题和交付物帮助选择；搜索结果保留服务名称，让访客能在详情和咨询表单中认出刚才选的方向。
+
+| GitHub 来源 | 场景匹配 | 可验证性 | 接入成本 | 互补性 | 总分 | 本站采用的方法 |
+|---|---:|---:|---:|---:|---:|---|
+| [UX Writing & Content Design skill](https://github.com/hueyexe/frontend-agent-skills/blob/2841c079dd8a9c634882227194dc42e25227710d/ux-writing-content-design/SKILL.md#L142-L153) | 5 | 4 | 5 | 5 | 19/20 | 先写访客想完成的工作，再写能交付什么。分别以查文档、串接审核步骤、整理运营内容为情境，检查三项摘要能否帮助访客选到对应服务。实际理解程度需要访客测试。 |
+| [cmdk · 搜索别名](https://github.com/pacocoursey/cmdk/blob/dd2250ed608443e8f32bafc5fa2d1d07a3746aa3/README.md#L119-L129) | 5 | 5 | 4 | 4 | 18/20 | 一项服务可有多个可检索的业务词，仍指向同一详情。沿用本站的搜索索引，通过输入业务词和正式名称分别核对结果。 |
+| [W3C APG · 导航到正文后的焦点](https://github.com/w3c/aria-practices/blob/8b055382087cf39d55fffa275d94b30112471d89/content/patterns/treeview/examples/treeview-navigation.html#L318-L330) | 4 | 5 | 4 | 4 | 17/20 | 参考其按后续任务决定焦点位置的方法。从搜索选中服务意味着开始阅读，所以详情展开后检查焦点已到该服务；取消搜索时则检查焦点回到原入口。原例使用树形导航，本站采用已有的搜索框与原生折叠控件。 |
+
+三项服务分别拥有可重开的段落地址。评审从访客输入的问题开始，一直走到咨询表单，核对搜索目标、屏幕上的服务说明与实际预选值。[项目验收步骤](../.agents/skills/portfolio-ui-review/SKILL.md#按业务词查找服务)

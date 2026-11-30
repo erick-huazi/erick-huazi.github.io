@@ -23,7 +23,7 @@ const records = [...dialog.matchAll(/<button\b([^>]*\bclass="quick-item"[^>]*)>(
   }
   return { id: target || href, title: text(label[1]), description: text(label[2]), aliases: attributes['data-search-alias'] || '' };
 });
-assert.equal(records.length, 16, 'Keep all existing results and both HYALORIA entries.');
+assert.equal(records.length, 19, 'Keep the existing destinations and all three service scenarios.');
 assert.equal(new Set(records.map(record => record.id)).size, records.length, 'Quick destinations must be unique.');
 const search = createQuickSearch(records, Fuse);
 const ids = query => search(query).map(result => result.id);
@@ -37,14 +37,24 @@ assert.deepEqual(ids(' ＡＩ  赛事 '), ['project-worldcup']);
 assert.equal(search('worlcup')[0].id, 'project-worldcup');
 assert.equal(search('worlcup')[0].approximate, true);
 assert.equal(search('astrrt')[0].id, 'project-astrrot');
-assert.equal(search('workflw')[0].id, 'services');
+assert.equal(search('workflw')[0].id, 'service-workflow-details');
+for (const [query, first] of [
+  ['知识库', 'service-ai-details'], ['文档问答', 'service-ai-details'],
+  ['工具调用', 'service-ai-details'], ['人工审核', 'service-workflow-details'],
+  ['流程自动化', 'service-workflow-details'], ['周报', 'service-content-details'],
+  ['ＳＥＯ', 'service-content-details'], ['指标口径', 'service-content-details']
+]) {
+  assert.equal(search(query)[0].id, first, query);
+  assert.equal(search(query)[0].approximate, false, query);
+}
+assert.ok(ids('知识库').includes('references.html#all-in-rag'), 'Keep the tutorial available alongside the service.');
 assert.equal(search('没有这个项目').length, 0);
 assert.equal(search('xyzq').length, 0);
 assert.equal(search('世').length, 1);
 assert.deepEqual(search('').slice(0, 5).map(item => item.id), [
   'project-hyaloria', 'project-hyaloria-playground', 'project-jmsai', 'project-worldcup', 'project-astrrot'
 ]);
-assert.deepEqual(ids('AI'), ['project-worldcup','project-astrrot','project-aimegapro','services']);
+assert.deepEqual(ids('AI'), ['project-worldcup','project-astrrot','project-aimegapro','service-ai-details','services']);
 assert.deepEqual(ids('需求'), ['inquiry-details']);
 assert.deepEqual(ids('整理'), ['inquiry-details']);
 for (const query of ['email', 'phone', 'wechat', 'contact']) assert.deepEqual(ids(query), ['contact'], `Actual contact aliases: ${query}`);

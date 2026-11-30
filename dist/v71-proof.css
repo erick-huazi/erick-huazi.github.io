@@ -10,7 +10,7 @@ html,body{background:#fbfbf9}
 @view-transition{navigation:auto}
 
 /* ---- display type: one drawn face for every headline and numeral ---- */
-h1,h2,h3,h4,.hero-lead,.footer-cta,.footer-wordmark,.archive-heading strong,.archive-deck,.qr-person,.qr-account strong,.offer-num,.hero-facts b,.delivery-strip li b,.ref-stats b,.ref-steps b,.ref-intro,.channel-wechat strong,.channel-phone>a,.channel-email>a,.inquiry-details>summary strong,.ref-template-note p:last-child,.about-statement,.case-deck{font-family:var(--f-display);font-weight:400;font-stretch:normal;font-synthesis:none;letter-spacing:0}
+h1,h2,h3,h4,.hero-lead,.footer-cta,.footer-wordmark,.archive-heading strong,.archive-deck,.qr-person,.qr-account strong,.hero-facts b,.delivery-strip li b,.ref-stats b,.ref-steps b,.ref-intro,.channel-wechat strong,.channel-phone>a,.channel-email>a,.inquiry-details>summary strong,.ref-template-note p:last-child,.about-statement,.case-deck{font-family:var(--f-display);font-weight:400;font-stretch:normal;font-synthesis:none;letter-spacing:0}
 h2{font-size:clamp(44px,7.2vw,116px);line-height:1.08}
 .offer h3{font-size:clamp(26px,3vw,42px)}
 .about-statement{font-size:clamp(26px,3.3vw,48px);line-height:1.32}
@@ -20,7 +20,7 @@ h2{font-size:clamp(44px,7.2vw,116px);line-height:1.08}
 .section-number::before,.reference-teaser-label::before,.eyebrow::before,.ref-kicker::before{width:22px;height:9px;background:var(--hl);transform:skewX(-14deg)}
 html.motion .section-number::before,html.motion .reference-teaser-label::before,html.motion .eyebrow::before{transform:skewX(-14deg) scaleX(0);transform-origin:left;transition:transform .7s var(--ease) .1s}
 html.motion .section-number.in::before,html.motion .reference-teaser-label.in::before,html.motion .eyebrow.in::before{transform:skewX(-14deg)}
-.work-index-heading,.archive-index,.hero-facts dt,.shelf-meta,.contact-channel h3,.contact-tools-label,.offer-preview,.offer-toggle,.offer-example-label,.automation-map p,.offer-deliverables-title,.about-role,.letter-kicker,.inquiry-step,.quick-title-stack small,.qr-dialog-head p,.copy-dialog-heading p,.qr-account span,.project-viewer-header p,.viewer-gallery-heading,.ref-index-label,.ref-card-top,.ref-type,.ref-facts dt,.ref-search-label,.ref-reading-label,.ref-compare-identity,.ref-compare-type,.ref-compare-fact dt,.footer-inner{letter-spacing:.02em;text-transform:none}
+.work-index-heading,.archive-index,.hero-facts dt,.shelf-meta,.contact-channel h3,.contact-tools-label,.offer-example-label,.automation-map p,.offer-deliverables-title,.about-role,.letter-kicker,.inquiry-step,.quick-title-stack small,.qr-dialog-head p,.copy-dialog-heading p,.qr-account span,.project-viewer-header p,.viewer-gallery-heading,.ref-index-label,.ref-card-top,.ref-type,.ref-facts dt,.ref-search-label,.ref-reading-label,.ref-compare-identity,.ref-compare-type,.ref-compare-fact dt,.footer-inner{letter-spacing:.02em;text-transform:none}
 .ref-learning-word{display:none}
 
 /* ---- navigation and controls ---- */
@@ -171,7 +171,6 @@ html.motion .case-product-preview.in .proof-tag{opacity:1;transform:rotate(-2.5d
 #services{--label:var(--hl);--btn-bg:var(--hl);--btn-fg:#141414;--btn-hover-bg:#fbfbf9;--btn-hover-fg:#141414}
 #services .section-number{color:var(--fg)}
 .service-heading h2 em{font-style:normal;color:var(--hl)}
-.offer-num{color:var(--hl);font-size:clamp(44px,4.8vw,66px)}
 .offer summary:hover .offer-toggle-symbol{background:var(--hl);color:#141414;border-color:var(--hl)}
 .offer-toggle-symbol{border-radius:50%}
 .offer-example{background:rgba(251,251,249,.07);border-left-color:var(--hl)}

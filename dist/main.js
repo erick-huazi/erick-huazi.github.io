@@ -492,7 +492,14 @@ function publicCaseText() {
   if (!incomingCases.length || !includePublicCases.checked) return '';
   return ['想讨论的外部公开案例：', ...incomingCases.map(({provider, title, url}) => provider + ' · ' + title + '\n' + url)].join('\n');
 }
-const servicePrompts = new Map($$('.offer [data-service][data-prompt]').map(link => [link.dataset.service, link.dataset.prompt]));
+const serviceOffers = new Map($$('.offer [data-service]').map(link => [link.dataset.service, link]));
+const serviceOutline = $('#inquiry-service-outline');
+function updateServiceOutline() {
+  const offer = serviceOffers.get(serviceField.value);
+  serviceOutline.hidden = !offer;
+  if (offer) serviceOutline.href = location.pathname + '#' + offer.closest('.offer-body').id;
+  else serviceOutline.removeAttribute('href');
+}
 const projectReferences = new Map();
 const referenceGroups = new Map();
 for (const link of $$('.case-inquiry')) {
@@ -516,7 +523,8 @@ const manualInquiryChoices = new Set();
 let currentInquirySource = null;
 function updateInquiryContext(keptChoice = false) {
   const record = projectReferences.get(referenceField.value);
-  needField.placeholder = record?.prompt || servicePrompts.get(serviceField.value) || defaultNeedPrompt;
+  needField.placeholder = record?.prompt || serviceOffers.get(serviceField.value)?.dataset.prompt || defaultNeedPrompt;
+  updateServiceOutline();
   const reference = record ? `，${record.label}为「${record.title}」` : '';
   $('#form-status').textContent = `已选择「${serviceField.value}」${reference}。${keptChoice ? '已保留你在表单中手选的内容。' : ''}`;
 }
@@ -559,6 +567,7 @@ function restoreInquirySource() {
   if (url.href !== location.href) history.replaceState(history.state, '', url);
 }
 restoreInquirySource();
+updateServiceOutline();
 window.addEventListener('hashchange', restoreInquiryHash);
 window.addEventListener('popstate', restoreInquirySource);
 // A same-hash click does not emit hashchange; open the existing tool before
@@ -879,7 +888,8 @@ const workReadingIndex = (() => {
 })();
 function projectDeparture(origin) {
   const expanded = $$('.archive-item .project-details[open]').map(details => details.closest('article').id);
-  return { y: scrollY, width: innerWidth, archiveOpen: archivedProjects.open, expanded, focusId: origin?.id || null };
+  const services = $$('.service-card[open] .offer-body').map(body => body.id);
+  return { y: scrollY, width: innerWidth, archiveOpen: archivedProjects.open, expanded, services, focusId: origin?.id || null };
 }
 function pushProjectLocation(url, departure, arrival) {
   if (url.href === location.href) return;
@@ -915,6 +925,7 @@ setProjectFilter(new URLSearchParams(location.search).get('view') || 'live');
 function revealProject(id) {
   const target = document.getElementById(id);
   if (!target) return null;
+  if (target.matches('.offer-body')) target.closest('details').open = true;
   if (target === archivedProjects || target.closest('.archive-item')) {
     if (archivedProjects.hidden) setProjectFilter('archive');
     archivedProjects.open = true;
@@ -924,7 +935,15 @@ function revealProject(id) {
   else if (target.matches('.case-row') && target.hidden) setProjectFilter('live');
   return target;
 }
+function sectionStart(target) {
+  return target.matches('.offer-body') ? target.closest('details').querySelector('summary') : target;
+}
 function focusProjectTarget(target) {
+  target = sectionStart(target);
+  if (target.matches('summary')) {
+    target.focus({ preventScroll: true });
+    return;
+  }
   const heading = target.matches('details') ? target.querySelector('summary') : target.querySelector('h2,h3') || target;
   if (!heading.matches('summary')) heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
@@ -938,7 +957,7 @@ function navigateToSection(id, moveFocus = false, origin = document.activeElemen
   if (filter === 'live') url.searchParams.delete('view'); else url.searchParams.set('view', filter);
   url.hash = id;
   pushProjectLocation(url, departure, moveFocus ? { workTarget: id } : null);
-  target.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  sectionStart(target).scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   workReadingIndex.refresh();
   if (moveFocus) focusProjectTarget(target);
 }
@@ -951,8 +970,26 @@ $$('a[href^="#project-"]').forEach((link, index) => {
     navigateToSection(link.hash.slice(1), moveFocus, link);
   });
 });
-function restoreProjectHash(initial = false) {
-  if (!location.hash.startsWith('#project-')) return;
+function settleInitialServiceAnchor(target) {
+  const cancel = new AbortController();
+  const options = {signal:cancel.signal, passive:true, capture:true};
+  for (const event of ['pointerdown','touchstart','wheel','keydown','hashchange','popstate','pagehide']) {
+    window.addEventListener(event, () => cancel.abort(), options);
+  }
+  async function align() {
+    // The work section above may shed its estimated card heights after the first anchor jump.
+    await document.fonts?.ready;
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+    if (!cancel.signal.aborted && location.hash === '#' + target.id) {
+      sectionStart(target).scrollIntoView({behavior:'instant', block:'start'});
+    }
+    cancel.abort();
+  }
+  if (document.readyState === 'complete') align();
+  else window.addEventListener('load', align, {signal:cancel.signal, once:true});
+}
+function restoreSectionHash(initial = false) {
+  if (location.hash !== '#services' && !location.hash.startsWith('#project-') && !location.hash.startsWith('#service-')) return;
   const target = document.getElementById(location.hash.slice(1));
   if (!target) return;
   const wasHidden = target.closest('[hidden], details:not([open])');
@@ -966,13 +1003,30 @@ function restoreProjectHash(initial = false) {
   workReadingIndex.prepareNavigation();
   // On traversal the browser restores the reader's exact position in the case.
   // Only align a fresh deep link or a fragment the browser could not see.
-  if (initial) requestAnimationFrame(() => {
-    if (location.hash === '#' + target.id) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+  if (initial && (target.id === 'services' || target.matches('.offer-body'))) settleInitialServiceAnchor(target);
+  else if (initial) requestAnimationFrame(() => {
+    if (location.hash === '#' + target.id) sectionStart(target).scrollIntoView({ behavior: 'instant', block: 'start' });
   });
-  else if (wasHidden) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+  else if (wasHidden) sectionStart(target).scrollIntoView({ behavior: 'instant', block: 'start' });
   workReadingIndex.refresh();
 }
-restoreProjectHash(true);
+restoreSectionHash(true);
+for (const button of $$('.service-share')) {
+  const body = button.closest('.offer-body');
+  const card = body.closest('details');
+  button.setAttribute('aria-label', '复制服务链接，' + body.querySelector('[data-service]').dataset.service);
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const from = location.href;
+    copyText(siteUrl + '#' + body.id, button, () => card.open && location.href === from);
+  });
+  card.addEventListener('toggle', () => {
+    if (card.open || location.hash !== '#' + body.id) return;
+    const url = new URL(location.href);
+    url.hash = 'services';
+    history.replaceState(history.state, '', url);
+  });
+}
 // Keep a detail permalink accurate when its reader explicitly folds the section.
 archivedProjects.addEventListener('toggle', event => {
   const destination = document.getElementById(location.hash.slice(1));
@@ -983,12 +1037,15 @@ archivedProjects.addEventListener('toggle', event => {
 }, true);
 window.addEventListener('hashchange', () => {
   // Traversal has already restored this entry, including a deliberately collapsed archive.
-  if (!history.state?.workReturn) restoreProjectHash();
+  if (!history.state?.workReturn) restoreSectionHash();
 });
 window.addEventListener('popstate', event => {
   setProjectFilter(new URLSearchParams(location.search).get('view') || 'live');
-  restoreProjectHash();
+  restoreSectionHash();
   const saved = event.state?.workReturn;
+  if (Array.isArray(saved?.services)) {
+    for (const body of $$('.service-card .offer-body')) body.closest('details').open = saved.services.includes(body.id);
+  }
   if (Array.isArray(saved?.expanded)) {
     for (const details of $$('.archive-item .project-details')) {
       details.open = saved.expanded.includes(details.closest('article').id);
@@ -1142,14 +1199,38 @@ quickTrigger.setAttribute('aria-label', `快速前往 ${shortcutLabel.textConten
 }));
 document.addEventListener('focusin', event => { if (menu.getAttribute('aria-expanded') === 'true' && !event.target.closest('.nav')) closeMenu(); });
 if ('IntersectionObserver' in window) {
-  const navLinks = $$('#nav-links a');
-  const activeSections = new Set();
-  const sectionObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => { if (entry.isIntersecting) activeSections.add(entry.target); else activeSections.delete(entry.target); });
-    const current = [...activeSections].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
-    navLinks.forEach(link => { if (current?.id && link.hash === '#' + current.id) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current'); });
-  }, { rootMargin: '-20% 0px -60% 0px' });
-  ['#spatial-intro','.hero','#work','#services','#about','#contact'].forEach(selector => { const section = $(selector); if (section) sectionObserver.observe(section); });
+  const sectionLinks = $$('#nav-links a[href^="#"]').map(link => ({ link, section:document.getElementById(link.hash.slice(1)) }))
+    .filter(item => item.section);
+  const header = nav.closest('.nav');
+  let sectionObserver;
+  function observeReadingLine() {
+    const height = document.documentElement.clientHeight;
+    if (!height) return;
+    const headerHeight = header.offsetHeight;
+    const line = Math.min(height - 1, Math.round(headerHeight + Math.max(0, height - headerHeight) / 4));
+    const rootMargin = `-${line}px 0px -${height - line - 1}px 0px`;
+    if (sectionObserver?.rootMargin === rootMargin) return;
+    sectionObserver?.disconnect();
+    const intersecting = new Set();
+    sectionObserver = new IntersectionObserver((entries, observer) => {
+      if (observer !== sectionObserver) return;
+      for (const entry of entries) {
+        if (entry.isIntersecting) intersecting.add(entry.target);
+        else intersecting.delete(entry.target);
+      }
+      // Adjacent sections can touch the same one-pixel strip; prefer the section starting there.
+      let current;
+      for (const item of sectionLinks) if (intersecting.has(item.section)) current = item.link;
+      for (const {link} of sectionLinks) {
+        if (link === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }, {rootMargin});
+    for (const {section} of sectionLinks) sectionObserver.observe(section);
+  }
+  observeReadingLine();
+  window.addEventListener('resize', observeReadingLine);
+  if ('ResizeObserver' in window) new ResizeObserver(observeReadingLine).observe(header);
   const mobileBar = $('.mobile-contact');
   const heroRegions = [$('#spatial-intro'), $('.hero')].filter(Boolean);
   const heroVisibility = new Map(heroRegions.map(region => [region, true]));

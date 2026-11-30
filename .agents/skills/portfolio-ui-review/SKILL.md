@@ -73,3 +73,10 @@ description: Review the Erick Zhang portfolio’s homepage motion and first pain
 1. 依次选 CouponMega、AIMEGApro 和 SEARateGuide。记录项目卡标题、简历所述的参与环节及一项交付。从手机窄屏扫读卡片，再用键盘展开职责，核对标题和操作的可访问名称。检查长项目名和操作在窄屏是否可见、是否出现横向溢出。[Impeccable Clarify 的复核方法](https://github.com/pbakaus/impeccable/blob/2b1f36c43e51bb7ce12972b0fa7b25527457b773/plugin/skills/impeccable/reference/clarify.md#L79-L91)
 2. 从职责区取得可分享地址，在无浏览记录的新标签直接打开。核对项目筛选、外层归档和该项目职责的展开状态，并读取屏幕上的职责文字。检查目标是否落在固定导航下方。再刷新一次，核对同一项目和目标仍可阅读。WPT 的原生参考用例把片段设在折叠正文内部，并分别断言展开与滚动。[WPT 片段导航用例](https://github.com/web-platform-tests/wpt/blob/7430f58d8a3e091f2b152f13b2828078efb5b128/html/semantics/interactive-elements/the-details-element/auto-expand-details-element-fragment.html#L14-L27)
 3. 从一个过往实践进入咨询，观察预选项和草稿中的来源，逐字核对项目名称。复制正文或下载来信，在独立标签打开其中的职责链接，核对与步骤 2 的项目及段落一致。手动切换到另一个来源后重新生成，检查名称和链接同步更新。只有标明为本人独立开发或核心开发的产品才应使用相应职责描述。[AnchorJS 的稳定片段实现](https://github.com/bryanbraun/anchorjs/blob/8ae6db23ef4f8e3e3fde1c2d1be1bbba0d054a40/anchor.js#L97-L142)
+
+## 按业务词查找服务
+
+1. 从手机的合作入口扫读三个折叠摘要。分别考虑「同事想查产品文档」「初稿需要经过人工审核」「要整理 SEO 内容」三个问题，记录最符合的服务名称及其承诺的交付物。展开对应说明核对一次，留意前后名称、交付范围和预约入口是否一致。[UX Writing & Content Design 的任务审查方法](https://github.com/hueyexe/frontend-agent-skills/blob/2841c079dd8a9c634882227194dc42e25227710d/ux-writing-content-design/SKILL.md#L142-L153)
+2. 打开快速搜索。分别用「文档问答」「人工审核」「SEO」和这三项服务的名称查询，核对具体服务结果的目标片段。阻断可选的模糊搜索模块后重试精确业务词；清空输入，再确认五个产品仍排在前面。[cmdk 的别名示例](https://github.com/pacocoursey/cmdk/blob/dd2250ed608443e8f32bafc5fa2d1d07a3746aa3/README.md#L119-L129)
+3. 用键盘选中一个服务并确认，检查详情已展开、焦点落在目标服务内、下一次 Tab 可继续操作。按浏览器后退，观察原入口能否继续使用。再打开一次搜索并按 Escape，核对取消操作返回的焦点。用独立标签打开同一个服务片段并刷新，确认不用重新搜索即可阅读。[W3C APG 的阅读焦点示例](https://github.com/w3c/aria-practices/blob/8b055382087cf39d55fffa275d94b30112471d89/content/patterns/treeview/examples/treeview-navigation.html#L318-L330)
+4. 从每项服务说明进入咨询，核对预选方向和来信中的服务名称。在空白表单和已手动选择方向的表单中分别验证，后者应保留访客的选择。用手机窄屏检查展开操作和咨询入口能否直接点中。
