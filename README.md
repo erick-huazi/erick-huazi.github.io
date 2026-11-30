@@ -1,5 +1,8 @@
 # Erick 张建华 · FDE 个人主页
 
+更新履历后运行 `npm run build`，再运行 `npm run build:resume`（使用本机 Chrome）生成可下载的两页公开简历。发布时一起提交 `dist/assets/erick-zhang-resume.pdf`。
+
+
 公开访问：https://erick-huazi.github.io/  
 参考库：https://erick-huazi.github.io/references.html
 

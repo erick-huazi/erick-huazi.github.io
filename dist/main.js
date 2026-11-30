@@ -979,7 +979,18 @@ $$('a[href^="#project-"]').forEach((link, index) => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
     const moveFocus = event.detail === 0 || !link.closest('#work-index') || matchMedia('(max-width:1279px)').matches;
-    navigateToSection(link.hash.slice(1), moveFocus, link);
+    const id = link.hash.slice(1);
+    const target = document.getElementById(id);
+    const keyboardReveal = event.detail === 0 && link.closest('#about') && target?.closest('[hidden]');
+    navigateToSection(id, moveFocus, link);
+    if (keyboardReveal) {
+      // Chrome can drop focus on the first paint after an archived filter reveals a card.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (location.hash === link.hash && document.activeElement === document.body && document.hasFocus()) {
+          focusProjectTarget(target);
+        }
+      }));
+    }
   });
 });
 function settleInitialServiceAnchor(target) {
@@ -1160,6 +1171,7 @@ function openQuick() {
 $$('[data-open-quick]').forEach(button => { button.hidden = false; button.addEventListener('click', openQuick); });
 $('#close-quick').addEventListener('click', () => quickDialog.close());
 quickDialog.addEventListener('close', () => {
+  if (quickDialog.open) return; // A queued close may follow a new search.
   quickComposing = false;
   quickInput.setAttribute('aria-expanded', 'false'); quickInput.removeAttribute('aria-activedescendant');
   if (restoreQuickFocus) (quickOrigin?.getClientRects().length ? quickOrigin : quickTrigger).focus();
@@ -1256,4 +1268,12 @@ const printResume = document.querySelector('[data-print-resume]');
 if (printResume) {
   printResume.hidden = false;
   printResume.addEventListener('click', () => window.print());
+  window.addEventListener('beforeprint', () => {
+    // Chromium turns same-document links into internal PDF destinations.
+    const printBase = location.origin + location.pathname + location.search === siteUrl
+      ? siteUrl + '?view=live' : siteUrl;
+    for (const link of $$('.resume-case-link, .resume-print-contact a[href^="https:"]')) {
+      link.href = printBase + link.hash;
+    }
+  });
 }

@@ -32,7 +32,8 @@ export async function checkHeroEntry(page, origin) {
   assert.match(await preview.evaluate(img => img.currentSrc), /jmsai-hero-448\.webp/);
   const original = page.locator('#project-jmsai [data-open-project-viewer]');
   assert.match(await original.getAttribute('href'), /jmsai-screen-1400\.webp/);
-  await actions.locator('[href="#work"]').press('Enter');
+  assert.ok(await actions.getByRole('link', {name:'下载简历 PDF'}).isVisible());
+  await page.locator('.hero-facts [href="#work"]').press('Enter');
   assert.equal(new URL(page.url()).hash, '#work');
 }
 

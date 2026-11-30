@@ -6,6 +6,7 @@
   "description": "Static personal portfolio with optional local fuzzy search and development accessibility checks",
   "scripts": {
     "build": "node scripts/build-assets.mjs",
+    "build:resume": "node scripts/build-resume.mjs",
     "check:search": "node scripts/check-search.mjs",
     "qa:prepare": "node scripts/prepare-a11y.mjs",
     "build:references": "node scripts/build-references.mjs",

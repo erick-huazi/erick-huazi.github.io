@@ -92,6 +92,16 @@ async function checkQuickSearch(page) {
       && help.height > 0 && help.top >= box.top && help.bottom <= box.bottom + 1;
   }), 'Keep the quick dialog and its keyboard hints inside the viewport');
   await auditRegion(page, '#quick-dialog');
+  // The close event can arrive after the visitor has already reopened search.
+  await dialog.evaluate(async el => {
+    el.close();
+    document.getElementById('quick-trigger').click();
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  assert.equal(await input.getAttribute('aria-expanded'), 'true');
+  assert.ok(await input.evaluate(el => el === document.activeElement));
+  assert.equal(await input.getAttribute('aria-activedescendant'),
+    await dialog.locator('[role="option"][aria-selected="true"]').getAttribute('id'));
   if (!exactOnly) {
     await input.fill('worlcup');
     await dialog.locator('[data-quick-target="project-worldcup"][data-approximate="true"]:visible').waitFor();
@@ -106,6 +116,20 @@ async function checkQuickSearch(page) {
     assert.equal(await selected.getAttribute('data-quick-target'), destination);
   }
   if (exactOnly) assert.ok(blockedFuse, 'Exercise exact matching when Fuse cannot load');
+
+  for (const [query, section] of [
+    ['上海筑魂', 'resume-experience'], ['Ｐｙｔｈｏｎ', 'resume-skills'], ['苏州科技大学', 'resume-education']
+  ]) {
+    await input.fill(query);
+    assert.equal(await selected.getAttribute('data-quick-target'), section);
+    await input.press('Enter');
+    await page.locator('#' + section + ' h3:focus').waitFor();
+    assert.equal(new URL(page.url()).hash, '#' + section);
+    await page.goBack();
+    await page.locator('#quick-trigger:focus').waitFor();
+    await page.keyboard.press('Control+k');
+  }
+
 
   await input.fill('HYALORIA');
   await input.press('ArrowDown');
