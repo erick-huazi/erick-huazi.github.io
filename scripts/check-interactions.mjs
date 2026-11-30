@@ -9,6 +9,7 @@ import { checkCaseEvidence } from './check-case-evidence.mjs';
 import { checkWechatCard, checkContactCopy } from './check-contact.mjs';
 import { checkCatalogNavigation, checkCaseSharing } from './check-catalog.mjs';
 import { checkDiscovery, checkSharedComparison } from './check-reference-discovery.mjs';
+import { checkResume } from './check-resume.mjs';
 import { checkHeroEntry, checkMotionSettings } from './check-home-motion.mjs';
 import { checkMotionWork } from './check-motion-work.mjs';
 import { checkViewerZoom } from './check-viewer-zoom.mjs';
@@ -187,6 +188,7 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1280, 800]])
     ['case sharing', page => checkCaseSharing(page, origin)],
     ['reference discovery', page => checkDiscovery(page, origin, auditRegion)],
     ['shared comparison', page => checkSharedComparison(page, origin)],
+    ['resume and print', page => checkResume(page, origin)],
     ['hero entry', page => checkHeroEntry(page, origin)],
     ['motion settings', page => checkMotionSettings(page, origin)]
   ];

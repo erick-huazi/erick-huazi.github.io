@@ -46,9 +46,8 @@
 @media screen and (max-width:760px){
   #services{--resting-height:1640px}
   #references{--resting-height:980px}
-  #about{--resting-height:990px}
   #contact{--resting-height:1050px}
-  :is(#services,#references,#about,#contact):not(:target):not(:has(:target)){
+  :is(#services,#references,#contact):not(:target):not(:has(:target)){
     content-visibility:auto;
     contain-intrinsic-block-size:auto var(--resting-height);
   }
@@ -326,32 +325,38 @@ html.js .project-directory:has(+.archive-projects[open]){display:none}
   .shelf-bottom{grid-column:1/-1;justify-content:space-between}
 }
 
-/* ---------- about ---------- */
+/* ---------- resume ---------- */
 .about{border-top:1px solid var(--line)}
-.about-compact{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,100px);align-items:start}
-.about-compact>div:first-child{position:sticky;top:calc(var(--nav-h) + 36px)}
-.about-role{font:500 12px/1.4 var(--f-mono);letter-spacing:.08em;color:var(--accent);margin-bottom:20px}
-.about-statement{font-size:clamp(23px,3vw,44px);font-weight:700;line-height:1.36;letter-spacing:-.012em;margin-bottom:clamp(28px,3.4vw,48px)}
-.about-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule)}
-.about-facts div{padding:18px 16px 18px 0}
-.about-facts dd{font-weight:700;font-size:16px}
-.background{margin-top:clamp(20px,2.4vw,34px);border-top:1px solid var(--fg)}
-.background-label{padding:14px 0 12px;font:500 13px/1.4 var(--f-sans);color:var(--dim)}
-.experience{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--rule)}
-.experience>span{font:500 12px/1.9 var(--f-mono);color:var(--accent)}
-.experience p{font-weight:700}
-.experience small{display:block;color:var(--dim);font-weight:400;font-size:13px;margin-top:2px}
-.experience:last-of-type{border-bottom:1px solid var(--rule)}
-.resume-link{display:inline-block;margin:20px 0 0;font-weight:700}
-@media (max-width:900px){
-  .about-compact{grid-template-columns:minmax(0,1fr)}
-  .about-compact>div:first-child{position:static}
-}
-@media (max-width:560px){
-  .about-facts{grid-template-columns:minmax(0,1fr)}
-  .about-facts div{padding:12px 0;border-bottom:1px solid var(--rule)}
-  .about-facts div:last-child{border:0}
-  .experience{grid-template-columns:minmax(0,1fr);gap:2px}
+#about.section{padding-block:clamp(32px,5vw,72px)}
+.resume-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.resume-heading .about-statement{margin:0;font-size:clamp(42px,5.5vw,84px);line-height:1.1}
+.resume-heading .resume-print{border:1px solid currentColor;padding:8px 16px;min-height:44px;color:var(--fg);font-size:14px}
+.resume-jump,.resume-project-links{display:flex;align-items:center;flex-wrap:wrap;gap:0 18px}
+.resume-jump{margin:12px 0 clamp(20px,3.5vw,44px)}
+.resume-jump a,.resume-project-links a{display:inline-flex;align-items:center;gap:4px;min-height:44px;font:500 14px/1.4 var(--f-sans);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule)}
+.resume-jump a:hover,.resume-project-links a:hover{text-decoration-color:currentColor}
+.resume-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(32px,5vw,90px);align-items:start}
+.resume-layout h3{margin:0;border-top:2px solid var(--fg);padding:12px 0 8px;font-size:clamp(24px,2.3vw,34px);line-height:1.25}
+.resume-jobs,.resume-education{margin:0;padding:0;list-style:none}
+.resume-jobs>li{padding:16px 0;border-bottom:1px solid var(--rule);break-inside:avoid}
+.resume-job-meta{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 12px;font-size:13px;line-height:1.5}
+.resume-job-meta>span:first-child{font-weight:700}
+.resume-job-meta>span:last-child,.resume-education small{color:var(--dim);font-variant-numeric:tabular-nums}
+.resume-jobs h4{margin:4px 0 6px;font-size:clamp(20px,1.8vw,27px);line-height:1.35}
+.resume-jobs p,.resume-skills dd,.resume-education p{margin:0;font-size:15px;line-height:1.65;text-wrap:pretty}
+.resume-jobs p{max-width:48em}
+.resume-project-links{gap:0 14px}
+.resume-project-links a{font-size:13px}
+.resume-aside{display:grid;gap:clamp(24px,3vw,44px);min-width:0}
+.resume-skills{margin:0}
+.resume-skills>div,.resume-education li{padding:12px 0;border-bottom:1px solid var(--rule);break-inside:avoid}
+.resume-skills dt,.resume-education strong{display:block;font-size:16px;font-weight:700;line-height:1.5}
+.resume-skills dd,.resume-education p{margin-top:3px}
+.resume-education small{display:block;margin-top:2px;font-size:13px}
+@media (max-width:760px){
+  .resume-layout{grid-template-columns:minmax(0,1fr)}
+  .resume-jobs>li{padding:14px 0}
+  .resume-heading .resume-print{padding-inline:12px}
 }
 
 /* ---------- contact (accent) ---------- */

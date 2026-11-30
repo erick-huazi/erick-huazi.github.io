@@ -1251,3 +1251,9 @@ if ('IntersectionObserver' in window) {
   const barObserver = new IntersectionObserver(entries => { for (const entry of entries) { if (heroVisibility.has(entry.target)) heroVisibility.set(entry.target, entry.isIntersecting); else contactVisible = entry.isIntersecting; } heroVisible = [...heroVisibility.values()].some(Boolean); updateBar(); }, { threshold: 0 });
   heroRegions.forEach(region => barObserver.observe(region)); barObserver.observe($('#contact'));
 }
+
+const printResume = document.querySelector('[data-print-resume]');
+if (printResume) {
+  printResume.hidden = false;
+  printResume.addEventListener('click', () => window.print());
+}

@@ -1,25 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
   <title id="title">张建华 — Erick Zhang</title>
-  <desc id="desc">技术出身的 FDE，AI 应用、智能体与自动化。常驻上海，7 年互联网与 AI 行业经验，美国贝翰文大学 MBA。</desc>
+  <desc id="desc">张建华的个人简历。AI 应用与 Agent 开发，上海。</desc>
   <rect width="1200" height="630" fill="#fbfbf9"/>
   <g transform="translate(64 46) scale(.5)">
     <rect width="64" height="64" fill="#141414"/>
     <path d="M15 17H43V24L28 39H47V47H15V40L30 25H15Z" fill="#fbfbf9"/>
     <path d="M47 9H55V17Z" fill="#ffe14a"/>
   </g>
-  <text x="112" y="70" fill="#141414" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="22" font-weight="700">张建华 <tspan fill="#6a6a66" font-weight="400">Erick Zhang · 技术出身的 FDE</tspan></text>
+  <text x="112" y="70" fill="#141414" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="22" font-weight="700">张建华 <tspan fill="#6a6a66" font-weight="400">Erick Zhang · 个人简历</tspan></text>
   <text x="1136" y="70" text-anchor="end" fill="#6a6a66" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18">上海</text>
   <line x1="64" y1="104" x2="1136" y2="104" stroke="#141414" stroke-opacity=".14"/>
   <g transform="translate(64 0) skewX(-9)">
     <path d="M254 268 L690 262 L694 396 L250 402 Z" fill="#ffe14a"/>
     <g fill="#141414" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="116" font-weight="700" letter-spacing="-3">
-      <text x="70" y="232">技术出身，</text>
-      <text x="92" y="372">在 业务现场</text>
-      <text x="114" y="512">解决问题。</text>
+      <text x="70" y="232">AI 应用与</text>
+      <text x="92" y="372">Agent 开发</text>
+      <text x="114" y="512">工程师</text>
     </g>
   </g>
   <line x1="64" y1="548" x2="1136" y2="548" stroke="#141414" stroke-opacity=".14"/>
-  <text x="64" y="592" fill="#141414" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="20">7 年互联网与 AI　·　MBA　·　AI 应用 · 智能体 · 自动化</text>
+  <text x="64" y="592" fill="#141414" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="20">多模型接入　·　智能体编排　·　数据运营与出海增长</text>
   <text x="1136" y="592" text-anchor="end" fill="#6a6a66" font-family="Arial, sans-serif" font-size="18">erick-huazi.github.io</text>
   <rect x="0" y="620" width="1200" height="10" fill="#ffe14a"/>
 </svg>
