@@ -1,18 +1,19 @@
 from pathlib import Path
 from html.parser import HTMLParser
-from urllib.parse import urlsplit, unquote
+from urllib.parse import urlsplit, unquote, urljoin
 import hashlib, json
 
 root = Path(__file__).resolve().parents[1]
 dist = root / 'dist'
 class Document(HTMLParser):
     def __init__(self):
-        super().__init__(); self.ids=[]; self.refs=[]
+        super().__init__(); self.ids=[]; self.refs=[]; self.links=[]
         self.work_links = []
         self.work_articles = []
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if attrs.get('id'): self.ids.append(attrs['id'])
+        if tag == 'a' and attrs.get('href'): self.links.append(attrs['href'])
         if tag == 'a' and 'data-work-link' in attrs:
             self.work_links.append(attrs['href'])
         if tag == 'article' and {'case-row', 'archive-item'}.intersection(attrs.get('class', '').split()):
@@ -21,10 +22,12 @@ class Document(HTMLParser):
             if attrs.get(name): self.refs.append(attrs[name])
         for item in attrs.get('srcset','').split(','):
             if item.strip(): self.refs.append(item.strip().split()[0])
+pages = {}
 for name in ['index.html','references.html','404.html','references/index.html','resume/index.html']:
     source=(dist/name).read_text(encoding='utf-8')
     assert 'huazi-ai-studio.erickzhang09.chatgpt.site' not in source
     page=Document();page.feed(source)
+    pages[name] = page
     assert len(page.ids)==len(set(page.ids)), 'Duplicate IDs in '+name
     if name == 'index.html':
         assert page.work_articles and page.work_links == page.work_articles, 'Work index and project articles must match in order'
@@ -35,6 +38,15 @@ for name in ['index.html','references.html','404.html','references/index.html','
         if target.is_dir(): target = target/'index.html'
         assert target.resolve().is_relative_to(dist.resolve()), 'Local asset leaves dist: '+ref
         assert target.is_file(), 'Missing local asset: '+ref
+# Check résumé proof links against the actual published pages, including cross-page fragments.
+for href in pages['resume/index.html'].links:
+    url = urlsplit(urljoin('/resume/', href))
+    if url.scheme or url.netloc or not url.fragment:
+        continue
+    target = unquote(url.path).lstrip('/')
+    if url.path.endswith('/'):
+        target += 'index.html'
+    assert target in pages and unquote(url.fragment) in pages[target].ids, 'Missing résumé link target: '+href
 data=json.loads((root/'src/reference-library.json').read_text(encoding='utf-8'))
 assert len(data['cases'])==9 and len(data['learning'])==3
 template=(dist/'assets/fde-project-brief.txt').read_text(encoding='utf-8')

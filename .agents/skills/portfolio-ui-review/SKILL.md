@@ -1,6 +1,6 @@
 ---
 name: portfolio-ui-review
-description: Review the Erick Zhang portfolio’s homepage motion and first paint, project directory, reference library, shared links, browser history, contact and clipboard flows, WeChat QR card, quick search, inquiry form and screenshot viewer. Replay visitor workflows after changes.
+description: Review the Erick Zhang portfolio’s standalone résumé evidence and plain-text downloads, homepage motion and first paint, project directory, reference library, shared links, browser history, contact and clipboard flows, WeChat QR card, quick search, inquiry form and screenshot viewer. Replay visitor workflows after changes.
 ---
 
 # 作品站交互验收
@@ -86,3 +86,10 @@ description: Review the Erick Zhang portfolio’s homepage motion and first pain
 1. 从 Amiweave 卡片读取各链接的名称，依次用 Tab 和 Enter 打开。对应材料应能从名称区分，打开新标签的行为应有提示。核对教学指南标题，以及下载帮助链接指向的具体段落。[Link Checker 的卡片与外链检查](https://github.com/Community-Access/accessibility-agents/blob/a538edc9edfb98cdd8bae96d6b79542874b478f7/skills/link-checker/references/validation-checklist.md#L19-L27)
 2. 对照实际月饼活动 PDF 和卡片缩略图，核对纸张规格、页数和显示的文件大小。用键盘停在样张链接，检查可访问名称中包含文件信息。缩略图和标题共同指向这一份文件，应只有一个 Tab 停靠点。[GOV.UK 附件的键盘与文件信息检查](https://github.com/alphagov/govuk-design-guide/blob/feebf0eb0cecd44848056829f5fdb23497844925/docs/components/attachment.md#L168-L198)
 3. 在咨询中选择一个作品并填写需求，再打开所选案例。检查新标签的作品标题，返回后核对原始输入与所选作品。换成一个过往实践，核对新标签定位到该实践的职责段落。[Playwright CLI 多标签示例](https://github.com/microsoft/playwright/blob/80290e838ba588b841e49c0945dc5ac2f2dbc82f/packages/playwright-core/src/tools/skills/playwright-cli/SKILL.md#L441-L450)
+
+
+## 招聘简历与投递文本
+
+1. 从简历的岗位或技能进入一项精选项目，读出个人职责。用键盘返回，再把项目地址直接粘贴到新标签。主动访问产品时，核对链接标签、原站地址与登录提示。归档项目的链接仍应定位到完整职责。
+2. 检查实例与其支持的说法。Amiweave 的 SEO 证据应对应主题页和教材交付；世界杯回测应同时报出历史样本和命中率。个人职责、团队交付和产品本身的能力分开核对。
+3. 下载 TXT，按中文标题依次读取工作、技能、教育和项目。与公开网页比对每个条目的归属、日期、技术词和项目链接。分别检查手机窄屏和键盘路径。按坐标抽取多列 PDF 时，检查是否出现左右栏混行。[来源与适配评分](../../../docs/portfolio-ui-skills.md)

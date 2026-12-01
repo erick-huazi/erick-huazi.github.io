@@ -14,7 +14,10 @@ async function portfolioFacts(page, origin) {
   return page.evaluate(html => {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const texts = (root, selector) => [...root.querySelectorAll(selector)].map(el => el.textContent.trim());
+    const hashes = selector => [...doc.querySelectorAll(selector)].map(link => link.hash);
     return {
+      profile: doc.querySelector('.hero-description').textContent.trim(),
+      canonical: doc.querySelector('link[rel="canonical"]').href,
       jobs: [...doc.querySelectorAll('.resume-jobs > li')].map(li =>
         texts(li, 'h4, .resume-job-meta > span:first-child, time, :scope > p')),
       skills: [...doc.querySelectorAll('.resume-skills > div')].map(group => {
@@ -23,9 +26,13 @@ async function portfolioFacts(page, origin) {
         return [group.querySelector('dt').textContent.trim(), description.textContent.trim()];
       }),
       education: [...doc.querySelectorAll('.resume-education > li')].map(li => texts(li, 'strong, p, small')),
+      jobEvidence: hashes('.resume-jobs .resume-project-links a'),
+      skillEvidence: hashes('.resume-skills a'),
       projects: [...doc.querySelectorAll('#work .case-showcase')].map(el => ({
         id: el.id, title: el.querySelector('h3').textContent.trim(),
         role: el.querySelector('.live-badge').textContent.trim(),
+        productUrl: el.querySelector('.case-footer a.btn[href^="https://"]')?.href ?? null,
+        sampleUrl: el.querySelector('a.evidence-sample[href]')?.href ?? null,
         responsibilities: texts(el, el.id === 'project-amiweave' ? '.case-facts dd' : '.resume-project-role dd')
       })),
       targets: [...doc.querySelectorAll('[id]')].map(el => el.id)
@@ -56,8 +63,10 @@ async function checkContent(page, facts) {
   assert.deepEqual(facts.projects.map(p => p.id), caseIds);
   const projects = page.locator('#projects .projects > li');
   assert.equal(await projects.count(), caseIds.length);
+  assert.equal(facts.projects.filter(project => project.productUrl).length, 5);
   for (const [index, project] of facts.projects.entries()) {
     const row = projects.nth(index);
+    assert.equal(await row.getAttribute('id'), project.id);
     const link = row.locator('h3 a');
     assert.ok(await link.isVisible());
     includesFacts(await link.innerText(), [project.title], 'Project title');
@@ -66,13 +75,90 @@ async function checkContent(page, facts) {
     const destination = new URL(await link.getAttribute('href'), page.url());
     assert.equal(destination.origin + destination.pathname + destination.hash,
       new URL('/#' + project.id, page.url()).href);
+    const productLinks = row.locator('a[href^="https://"]').filter({ visible: true });
+    const externalUrls = await productLinks.evaluateAll(links => links
+      .filter(a => a.origin !== location.origin).map(a => a.href));
+    assert.deepEqual(externalUrls.sort(), [project.productUrl, project.sampleUrl].filter(Boolean).sort(),
+      'The reader should expose the verified product and sample for ' + project.title);
   }
+  const playground = facts.projects.find(p => p.id === 'project-hyaloria-playground');
+  const workspace = page.locator('#project-hyaloria-playground a[href="' + playground.productUrl + '"]');
+  const accessId = await workspace.getAttribute('aria-describedby');
+  assert.ok(accessId, 'The Playground product link should announce the sign-in requirement');
+  assert.match(await page.locator('#' + accessId).innerText(), /登录/);
+  const backtest = await page.locator('#project-worldcup').innerText();
+  assert.match(backtest, /103\s*场/);
+  assert.match(backtest, /回测/);
+  assert.match(backtest, /胜平负/);
+  assert.match(backtest, /61\s*%/);
   const destinations = await page.locator('main a[href]').evaluateAll(links =>
     links.map(a => new URL(a.href)).filter(url => url.pathname === '/' && url.hash).map(url => url.hash.slice(1)));
   for (const id of destinations) assert.ok(facts.targets.includes(id), 'Missing portfolio target #' + id);
 }
 
-async function checkNativeActions(page) {
+async function checkEvidenceNavigation(reader, url, facts) {
+  for (const [selector, hashes] of [
+    ['#experience .proof-links a', facts.jobEvidence],
+    ['#skills .proof-links a', facts.skillEvidence]
+  ]) {
+    const destinations = await reader.locator(selector).evaluateAll(links => links.map(a => ({
+      path: a.pathname, hash: a.hash
+    })));
+    assert.deepEqual(destinations, hashes.map(hash => ({
+      path: caseIds.includes(hash.slice(1)) ? url.pathname : '/', hash
+    })), 'Each proof link should lead to the closest supporting description');
+  }
+  await reader.getByRole('navigation', { name: '简历目录' }).locator('[href="#skills"]').press('Enter');
+  const hash = facts.skillEvidence[0];
+  const skill = reader.locator('#skills .proof-links a').first();
+  await skill.press('Enter');
+  const shareUrl = new URL(hash, url).href;
+  await reader.waitForURL(shareUrl);
+  const project = reader.locator('#projects li:target h3');
+  const headingInView = el => {
+    const box = el.getBoundingClientRect();
+    return box.top >= 0 && box.top < innerHeight;
+  };
+  assert.ok(await project.evaluate(headingInView), 'Following skill evidence should scroll the project into view');
+  await reader.goBack();
+  await reader.waitForURL(new URL('#skills', url).href);
+
+  const shared = await reader.context().newPage();
+  try {
+    await shared.goto(shareUrl);
+    const heading = shared.locator('#projects li:target h3');
+    assert.equal(await heading.textContent(), facts.projects.find(p => '#' + p.id === hash).title);
+    assert.ok(await heading.evaluate(headingInView), 'Opening the shared résumé URL should reveal the same project');
+  } finally {
+    await shared.close();
+  }
+}
+
+async function keyboardDownload(page, link) {
+  const [download] = await Promise.all([page.waitForEvent('download'), link.press('Enter')]);
+  assert.equal(download.suggestedFilename(), await link.getAttribute('download'));
+  return buffer(await download.createReadStream());
+}
+
+async function checkTextDownload(page, facts) {
+  const link = page.getByRole('link', { name: /下载纯文本简历/ });
+  assert.equal(new URL(await link.getAttribute('href'), page.url()).pathname, '/assets/erick-zhang-resume.txt');
+  const bytes = await keyboardDownload(page, link);
+  const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/\r\n/g, '\n');
+  const parts = text.split(/^(工作经历|专业技能|教育背景|项目经历)$/m);
+  assert.deepEqual(parts.filter((_, index) => index % 2 === 1), ['工作经历', '专业技能', '教育背景', '项目经历']);
+  includesFacts(parts[0], [facts.profile, 'zjh_fxh@163.com', '+8617621988864'], 'Text profile and contact');
+  const projects = facts.projects.map(project => [
+    project.title, project.role, ...project.responsibilities, new URL('#' + project.id, facts.canonical).href
+  ]);
+  for (const [i, groups] of [facts.jobs, facts.skills, facts.education, projects].entries()) {
+    const entries = parts[2 + i * 2].trim().split(/\n\s*\n/);
+    assert.equal(entries.length, groups.length);
+    groups.forEach((group, index) => includesFacts(entries[index], group, 'Downloaded text, ' + parts[1 + i * 2]));
+  }
+}
+
+async function checkNativeActions(page, facts) {
   const email = page.locator('a[href^="mailto:"]').first();
   assert.ok(await email.isVisible());
   const mailto = new URL(await email.getAttribute('href'));
@@ -80,13 +166,13 @@ async function checkNativeActions(page) {
   assert.equal(mailto.searchParams.get('subject'), 'AI 应用与 Agent 开发岗位沟通');
 
   assert.equal(await page.getByRole('link', {name: /电话/}).getAttribute('href'), 'tel:+8617621988864');
-  const pdf = page.locator('a[download]').first();
+  const pdf = page.getByRole('link', { name: '下载简历 PDF' });
   assert.equal(new URL(await pdf.getAttribute('href'), page.url()).href,
     new URL('/assets/erick-zhang-resume.pdf', page.url()).href);
-  const [download] = await Promise.all([page.waitForEvent('download'), pdf.press('Enter')]);
-  const file = await buffer(await download.createReadStream());
+  const file = await keyboardDownload(page, pdf);
   assert.equal(file.subarray(0, 5).toString('ascii'), '%PDF-');
   assert.match(file.subarray(-24).toString('ascii'), /%%EOF\s*$/);
+  await checkTextDownload(page, facts);
 }
 
 export async function checkResumeReader(page, origin, auditRegion) {
@@ -118,7 +204,8 @@ export async function checkResumeReader(page, origin, auditRegion) {
       await reader.waitForURL(target => target.hash === '#' + id);
       assert.ok(await reader.locator('#' + id).isVisible());
     }
-    await checkNativeActions(reader);
+    await checkEvidenceNavigation(reader, url, facts);
+    await checkNativeActions(reader, facts);
     await reader.locator('#projects h3 a').first().press('Enter');
     await reader.waitForURL(target => target.pathname === '/' && target.hash === '#' + caseIds[0]);
     assert.ok(await reader.locator('#' + caseIds[0] + ' h3').isVisible());

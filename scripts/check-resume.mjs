@@ -65,7 +65,7 @@ export async function checkResume(page, origin) {
   assert.ok(await page.locator('#contact').isHidden());
   assert.ok(await resume.locator('.resume-jump').isHidden());
   await page.emulateMedia({ media: 'screen' });
-  const skillTargets = ['project-jmsai', 'project-hyaloria', 'project-worldcup'];
+  const skillTargets = ['project-jmsai', 'project-hyaloria', 'project-amiweave'];
   const examples = resume.locator('#resume-skills a');
   assert.deepEqual(await examples.evaluateAll(links => links.map(a => a.hash.slice(1))), skillTargets);
   for (const target of skillTargets) {

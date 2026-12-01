@@ -157,3 +157,15 @@ WPT 的用例定位到折叠区域内部的子元素。定位到折叠控件自�
 | [Microsoft · Playwright CLI skill](https://github.com/microsoft/playwright/blob/80290e838ba588b841e49c0945dc5ac2f2dbc82f/packages/playwright-core/src/tools/skills/playwright-cli/SKILL.md#L441-L450) | 4 | 5 | 5 | 4 | 18/20 | 借鉴多标签例程，在本站已有的 Playwright 回归中同时核对资料落点和原页状态。咨询中的访客可以另开作品核实细节，回来继续写草稿。 |
 
 附件组件的检查集中在 PDF。浏览器切换标签后可以验证页面和草稿状态，资料内容则要核对实际网页或文件。[项目验收步骤](../.agents/skills/portfolio-ui-review/SKILL.md#查验公开作品资料)
+
+## 招聘方核对职责与纯文本投递 · 2026-12-01
+
+本轮评分针对阅读中文技术简历、核对个人贡献、将履历贴进招聘表单三个任务。任务匹配占 40 分，事实与归属约束占 30 分，与本静态站的适配占 20 分，复验成本占 10 分。分数由本站维护者评定。
+
+| GitHub skill | 匹配 | 证据 | 适配 | 复验 | 总分 | 本站实现 |
+|---|---:|---:|---:|---:|---:|---|
+| [Evidence-First Resume](https://github.com/Dannyvice/evidence-first-resume-skill/blob/de5407f266c16adf8873625a7ae38b06cbd71b2b/references/quality-gates.md) | 39 | 30 | 18 | 9 | 96/100 | 任职和技能指向对应项目的个人职责。增长技能链接到有内容结构和 SEO 交付说明的 Amiweave。世界杯指标保留历史回测的样本量与命中率口径。 |
+| [Tech Resume](https://github.com/mzupan/tech-resume/blob/c04dde4baed04bc0b475ec60ddb9c5274dadc093/scripts/verify.py) | 37 | 27 | 19 | 9 | 92/100 | 从同一公开来源生成 UTF-8 单栏文本。用中文标题、实际公司、学历和关键技术词核对下载内容与顺序。 |
+| [Repo to Resume](https://github.com/keananwongso/repo-to-resume/blob/de6516525d3987cdae7edd3b7f62c316abb8aeb8/SKILL.md) | 33 | 28 | 14 | 8 | 83/100 | 使用其中的来源追溯方法。项目标题通往案例，原站与公开教材样张提供可访问的交付物；个人贡献来自已确认的简历记录。 |
+
+阅读页面和文本导出沿用项目的本地构建流程。[验收技能](../.agents/skills/portfolio-ui-review/SKILL.md) · [阅读回归](../scripts/check-resume-reader.mjs)

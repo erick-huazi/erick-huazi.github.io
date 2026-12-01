@@ -27,10 +27,12 @@ export async function renderResumePage(page) {
     }
     function evidence(source) {
       const href = source.getAttribute('href');
-      if (!/^#[-\w]+$/.test(href) || !document.getElementById(href.slice(1))) {
+      const target = document.getElementById(href.slice(1));
+      if (!/^#[-\w]+$/.test(href) || !target) {
         throw new Error(`Résumé evidence link is missing its portfolio target: ${href}`);
       }
-      return link(`../${href}`, textWithout(source, '[aria-hidden="true"]'));
+      const destination = target.matches('#work .case-showcase') ? href : `../${href}`;
+      return link(destination, textWithout(source, '[aria-hidden="true"]'));
     }
     function section(id, title, content) {
       return element('section', { id, 'aria-labelledby': `${id}-title` },
@@ -63,7 +65,7 @@ export async function renderResumePage(page) {
       element('meta', { name: 'twitter:title', content: title }),
       element('meta', { name: 'twitter:description', content: description }),
       element('link', { rel: 'icon', href: '../assets/favicon.ico' }),
-      element('link', { rel: 'stylesheet', href: '../resume.css' })
+      element('link', { rel: 'stylesheet', href: '../resume.css?v=92' })
     );
     all('meta[property^="og:image"], meta[property="og:locale"], meta[property="og:type"], meta[name="twitter:card"], meta[name^="twitter:image"]')
       .forEach(source => result.head.append(source.cloneNode()));
@@ -100,11 +102,27 @@ export async function renderResumePage(page) {
         ? element('p', {}, read('dd', responsibilities[0]))
         : group('dl', 'stages', ...responsibilities.map(fact => element('div', {},
           element('dt', {}, read('dt', fact)), element('dd', {}, read('dd', fact)))));
-      return element('li', {},
-        group('div', 'project-heading', element('h3', {},
-          link(`../#${project.id}`, read('h3', project))),
+      const resultFact = facts.find(fact => read('dt', fact) === '模型与回测');
+      const live = project.querySelector('.case-footer a.btn[href]');
+      const sample = project.querySelector('a.evidence-sample[href]');
+      const accessNote = project.querySelector('.case-access-note');
+      const accessId = project.id + '-access';
+      const links = [];
+      if (live) {
+        links.push(link(live.getAttribute('href'), textWithout(live, '.sr-only, svg'),
+          accessNote ? { 'aria-describedby': accessId } : {}));
+        if (accessNote) links.push(element('span', { class: 'access-note', id: accessId }, value(accessNote)));
+      }
+      if (sample) links.push(link(sample.getAttribute('href'), read('strong', sample) + '（PDF）'));
+      const name = read('h3', project);
+      return element('li', { id: project.id, tabindex: '-1', 'aria-labelledby': project.id + '-title' },
+        group('div', 'project-heading', element('h3', { id: project.id + '-title' },
+          link(`../#${project.id}`, name, { 'aria-label': name + '，查看作品集案例' })),
         group('p', 'project-role', read('.live-badge', project))),
-        group('div', 'project-detail', group('p', 'project-purpose', read('.case-deck', project)), detail));
+        group('div', 'project-detail', group('p', 'project-purpose', read('.case-deck', project)), detail,
+          ...(resultFact ? [group('p', 'project-result',
+            element('strong', {}, read('dt', resultFact)), ' ', read('dd', resultFact))] : []),
+          ...(links.length ? [group('div', 'product-links', ...links)] : [])));
     });
 
     const navItems = [
@@ -121,7 +139,9 @@ export async function renderResumePage(page) {
         group('address', 'contact',
           group('p', 'city', city), link(recruiter.getAttribute('href'), address, { class: 'email' }),
           link('../assets/erick-zhang-resume.pdf', '下载简历 PDF',
-            { class: 'download', download: pdf.getAttribute('download') }))));
+            { class: 'download', download: pdf.getAttribute('download') }),
+          link('../assets/erick-zhang-resume.txt', '下载纯文本简历（TXT）',
+            { class: 'download-text', download: pdf.getAttribute('download').replace(/\.pdf$/i, '.txt') }))));
     const directory = element('nav', { 'aria-label': '简历目录', class: 'directory' },
       ...navItems.map(([id, label]) => link(`#${id}`, label)));
     result.body.append(link('#main', '跳到简历正文', { class: 'skip' }),
@@ -133,7 +153,8 @@ export async function renderResumePage(page) {
               section('skills', navItems[1][1], group('dl', 'skills', ...skills)),
               section('education', navItems[2][1], group('ul', 'education', ...schools)))),
           section('projects', navItems[3][1], group('ol', 'projects', ...projects))),
-        group('footer', 'footer', link(phone.getAttribute('href'), '电话 ' + value(phone)), link(recruiter.getAttribute('href'), '邮件联系'))));
+        group('footer', 'footer',
+          link(phone.getAttribute('href'), '电话 ' + value(phone)), link(recruiter.getAttribute('href'), '邮件联系'))));
     return result.documentElement.outerHTML;
   });
   return `<!doctype html>\n${html}\n`;

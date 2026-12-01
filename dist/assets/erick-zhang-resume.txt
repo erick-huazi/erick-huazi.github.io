@@ -1,0 +1,74 @@
+张建华 Erick Zhang
+AI 应用与 Agent 开发工程师
+上海  |  电话 +8617621988864  |  邮箱 zjh_fxh@163.com  |  微信 ErickX1024
+在线简历 https://erick-huazi.github.io/resume/
+
+个人简介
+我为 HYALORIA 开发多模型 API 网关，统一不同模型的调用方式，实现用量统计，并负责数据库维护与 Docker 部署。在 JMSAI，我开发前端和后端接口，接入 A 股行情与 DeepSeek，联调六个智能体的选股分析流程。
+
+工作经历
+2026.05 – 2026.10  |  上海筑魂网络科技有限公司  |  AI 智能体开发
+为 HYALORIA 设计多模型统一调用接口与用量管理，负责 PostgreSQL 建模、Docker 部署与线上排障。
+为 JMSAI 开发前端和 Express.js 接口，接入行情数据与 DeepSeek，联调六 Agent 分析流程。
+
+2024.10 – 2026.05  |  上海马虎科技有限公司  |  数据运营 / 独立站
+负责 CouponMega 与 AIMEGApro 的内容和搜索增长，两站合计获得 6.6 万余次自然搜索展示。CouponMega 发布 1,313 篇博客，AIMEGApro 发布 73 篇工具测评。
+在 Google Search Console 发现约 99% 的展示来自桌面端，据此将移动端体验列为优化重点。
+
+2022.11 – 2024.07  |  上海卓铸网络科技有限公司  |  项目运营
+跟进订单、发票与到账异常，汇总业务数据并编写周报、月报。协助准备招投标资料，带领客服团队改进服务流程。
+
+2020.07 – 2022.10  |  上海知渔信息技术有限公司  |  数据运营
+跟踪每用户平均收入（ARPU）、订单量和收入，分析企业客户行为，为销售跟进和安装包定价提供依据。
+
+专业技能
+AI 应用与 Agent
+多模型 API 接入与用量管理、DeepSeek 集成、六 Agent 流程联调，以及用于信息提取与分析的结构化提示词。
+
+全栈开发与部署
+Python、TypeScript、React、Express.js。使用 PostgreSQL、Redis、Docker、阿里云与 Cloudflare。
+
+产品分析与增长
+需求验证、转化与留存分析、多语种 SEO / GEO，以及 Google Search Console 和 Google Ads。
+
+教育背景
+2026.08 入学  |  美国贝翰文大学  |  国际工商管理 · MBA 在读
+
+2024.03 – 2026.07  |  苏州科技大学  |  计算机科学与技术 · 本科
+
+2016.09 – 2019.06  |  天津渤海职业技术学院  |  机械制造及其自动化 · 专科
+
+项目经历
+HYALORIA API  |  核心开发 · 协作上线
+统一模型入口，连接应用与模型服务。
+设计统一调用接口、接入多个模型并实现用量管理。维护 PostgreSQL 数据模型，用 Docker 部署服务，协作完成上线与排障。
+案例 https://erick-huazi.github.io/#project-hyaloria
+
+HYALORIA Playground  |  HYALORIA · 创作模块
+图片、视频与音乐创作，在一个工作台切换。
+负责工作台前端与模型服务的联调，把素材输入、模式切换与参数设置接入生成流程。
+案例 https://erick-huazi.github.io/#project-hyaloria-playground
+
+Amiweave · Chinese Culture Studio  |  产品设计 · 全链路开发
+把中国文化课做成可以在线试用、购买和下载的数字产品。
+产品与开发 — 规划互动试学、免费样张和付费教材的产品结构，开发课程检索和 PDF 在线预览。
+内容与 SEO — 按教师的备课需求组织主题页，让文化指南链接到对应教材，并为商品页生成结构化数据和站点地图。
+支付与交付 — 接入 Creem 结账，校验支付回调并记录订单。买家验证邮箱后即可下载所购版本的教材。
+部署与上线 — 使用 Cloudflare Workers 部署商店、内容站和结账服务，在 amiweave.com 上串起浏览、付款和下载。
+案例 https://erick-huazi.github.io/#project-amiweave
+
+JMSAI · 选股策略  |  核心开发 · 协作上线
+实时信号、回测验证与智能筛选。
+用 Expo、React Native Web 和 TypeScript 开发前端，编写 Express.js 后端接口。对接腾讯财经行情与新浪股票搜索，为六 Agent 分析流程提供数据。
+案例 https://erick-huazi.github.io/#project-jmsai
+
+World Cup AI Forecast  |  独立开发 · 已上线
+赛程、球队对比与预测复盘。
+独立完成开发与上线，规划英、中、西、法四种语言的页面，开发赛事对比、赛前分析和赛后复盘。
+模型与回测 结合预期进球（xG）与 Dixon–Coles 比分模型生成赛前概率。项目对 103 场历史比赛做回测，胜平负方向命中率为 61%。
+案例 https://erick-huazi.github.io/#project-worldcup
+
+Astrrot 星萝塔罗  |  独立开发 · 已上线
+AI 对话、情绪练习与日记记录。
+独立完成产品开发与上线。
+案例 https://erick-huazi.github.io/#project-astrrot
