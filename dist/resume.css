@@ -62,6 +62,18 @@ h3, dt { font-size: 1.02rem; font-weight: 700; }
   .projects > li:focus-visible { outline: 2px solid var(--green); outline-offset: 6px; }
 }
 .project-heading h3 a { overflow-wrap: anywhere; }
+.reader-share { margin-top: .25rem; color: var(--green); font-size: .88rem; }
+.reader-share summary { width: fit-content; padding: .48rem 0; cursor: pointer; }
+.reader-share summary:focus-visible, .reader-share :is(input, button):focus-visible {
+  outline: 3px solid #ab481f; outline-offset: 3px;
+}
+.share-panel { max-width: 34rem; padding: .75rem 1rem; border-inline-start: 2px solid var(--green); background: #eff2ea; color: var(--ink); }
+.share-panel label { display: block; font-weight: 600; }
+.share-panel input { width: 100%; margin-top: .25rem; padding: .45rem; border: 1px solid var(--muted); background: var(--paper); color: var(--ink); font: inherit; }
+.share-actions { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
+.share-actions :is(a, button) { padding: .55rem 0; }
+.share-actions button { cursor: pointer; border: 0; background: transparent; color: var(--green); font: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: .22em; }
+.share-panel [role=status]:not(:empty) { display: block; margin-top: .2rem; }
 .project-purpose { font-weight: 650; margin-bottom: .24rem; }
 .project-result { margin-top: .65rem; border-inline-start: 2px solid var(--rule); padding-inline-start: .8rem; }
 .project-result strong { margin-inline-end: .35em; }
@@ -89,26 +101,53 @@ h3, dt { font-size: 1.02rem; font-weight: 700; }
   .background, .projects > li { display: block; }
   .background > section + section { margin-top: 2.2rem; }
   .project-detail { margin-top: .5rem; }
-  .proof-links a, .product-links a { min-height: 44px; }
+  .proof-links a, .product-links a, .reader-share summary, .share-actions :is(a, button) { min-height: 44px; }
 }
 @media print {
-  @page { size: A4; margin: 14mm 16mm; }
-  :root { background: white; color: black; font-size: 10pt; }
+  @page {
+    size: A4 portrait;
+    margin: 13mm 15mm 14mm;
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font: 9pt Arial, sans-serif;
+      color: #526158;
+    }
+  }
+
+  :root { background: white; color: #18261f; font-size: 10.5pt; line-height: 1.45; }
   .sheet { width: 100%; }
-  .skip, .directory, .download, .download-text, .utility, .footer, .proof-links, .product-links { display: none; }
-  .masthead { border-top-width: 2pt; }
-  .intro { display: grid; grid-template-columns: 1fr auto; padding: 12pt 0; }
-  h1 { font-size: 30pt; }
-  .contact { display: block; }
-  .profile { max-width: 39em; }
-  .career-layout { display: grid; grid-template-columns: 1.7fr 1fr; gap: 19pt; margin: 13pt 0; }
-  .background { display: block; }
-  .background > section + section { margin-top: 15pt; }
-  .jobs > li + li, .skills > div + div, .education > li + li { padding-top: 7pt; margin-top: 7pt; }
-  .projects > li { display: grid; grid-template-columns: 1fr 1.85fr; gap: 16pt; padding: 8pt 0; }
-  .project-detail { margin-top: 0; }
+  .skip, .directory, .download, .download-text, .reader-share, .utility, .footer,
+  .proof-links, .product-links { display: none; }
+
+  .masthead { border-top-width: 1.5pt; }
+  .intro { display: block; padding: 4pt 0 6pt; }
+  h1 { font-size: 27pt; }
+  .profession { margin-top: 3pt; font-size: 14pt; }
+  .profile { max-width: none; margin-top: 3pt; line-height: 1.45; }
+  .contact { display: block; margin-top: 5pt; font-size: 9.5pt; }
+  .contact .city, .contact .email { display: inline; margin-inline-end: 7pt; font-size: inherit; }
+  .contact .reader-print-contact { display: inline; }
+  .contact a, .project-heading a { color: var(--green); text-decoration: underline; }
+
+  .career-layout, .background { display: block; margin: 0; }
+  #skills, #education { margin-top: 7pt; }
+  section h2 { margin: 0 0 4pt; padding: 4pt 0 2pt; border-top: 1.5pt solid var(--green); border-bottom: 0; font-size: 15pt; }
   h2, h3 { break-after: avoid; }
   .projects > li, .jobs > li, .education > li, .skills > div { break-inside: avoid; }
+  .jobs > li + li, .skills > div + div, .education > li + li { padding-top: 3pt; margin-top: 3pt; }
+  .job-line h3 { font-size: 11.5pt; }
+  .job-role { margin-top: 1pt; font-size: 9.5pt; }
+  .job-description, .skills dd, .education p, .project-detail { margin-top: 2pt; font-size: 11pt; line-height: 1.5; }
+  .skills dt, .skills dd, .education h3, .education p, .education small { display: inline; }
+  .skills dt, .education h3, .education p { margin-inline-end: 5pt; }
+  .dates { font-size: 9.5pt; }
   #projects { break-before: page; }
-  a { color: inherit; text-decoration: none; }
+  .reader-print-byline { display: block; margin-bottom: 3pt; font-size: 10pt; font-weight: 650; }
+  #projects h2 { font-size: 21pt; }
+  .projects > li { display: block; padding: 10pt 0; }
+  .project-heading h3, .project-role { display: inline; }
+  .project-heading h3 { margin-inline-end: 6pt; font-size: 13.5pt; }
+  .project-role { font-size: 9.5pt; }
+  .project-detail { margin-top: 2pt; }
+  .project-result, .stages div + div { margin-top: 2pt; }
 }

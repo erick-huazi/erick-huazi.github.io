@@ -51,8 +51,8 @@
 
   #top .hero-inner { display: block; min-height: 0; }
   #top .hero-title { display: block; font: 700 23pt/1.12 "Microsoft YaHei", sans-serif; }
-  #top .hero-title span { margin-left: 2mm; font: 400 13pt Arial, sans-serif; }
-  #top .hero-title small { margin-left: 3mm; font: 9.5pt "Microsoft YaHei", sans-serif; }
+  #top .hero-title span { margin-left: 2mm; font: 400 23pt/1.12 "Microsoft YaHei", sans-serif; }
+  #top .hero-title small { display: none; }
   #top .hero-lead { position: static; margin: 1.5mm 0 2mm; font: 700 15.5pt/1.25 "Microsoft YaHei", sans-serif; letter-spacing: 0; }
   #top .hero-lead br { display: none; }
   #top .resume-print-suffix { display: inline !important; }
@@ -76,11 +76,12 @@
   #about .resume-jobs p, #about .resume-skills dd, #about .resume-education p {
     max-width: none; margin: 0; font: 10.75pt/1.48 "Microsoft YaHei", sans-serif; text-wrap: wrap;
   }
-  #about .resume-aside { display: grid; grid-template-columns: 1.12fr 1fr; gap: 6mm; margin-top: 2mm; align-items: start; }
+  #about .resume-aside { display: block; margin-top: 2mm; }
   #about .resume-aside section, #about .resume-aside dl, #about .resume-aside ul { margin: 0; padding: 0; }
-  #about .resume-skills > div, #about .resume-education li { padding: 1.6mm 0; border: 0; border-bottom: .45pt solid #ccd3cf; }
-  #about .resume-skills dt, #about .resume-education strong { font: 700 10.5pt/1.35 "Microsoft YaHei", sans-serif; margin: 0 0 .5mm; }
-  #about .resume-education small { font-size: 9pt; margin-top: .5mm; color: #46534d; }
+  #about .resume-skills > div, #about .resume-education li { padding: 1.25mm 0; border: 0; border-bottom: .45pt solid #ccd3cf; }
+  #about .resume-skills dd, #about .resume-education p { display: inline; }
+  #about .resume-skills dt, #about .resume-education strong { display: inline; font: 700 10.5pt/1.35 "Microsoft YaHei", sans-serif; margin: 0 2mm 0 0; }
+  #about .resume-education small { display: inline; font-size: 9.5pt; margin-left: 3mm; color: #46534d; }
 
   #work { break-before: page; }
   #work > .wrap { display: block !important; }
@@ -95,7 +96,7 @@
     content-visibility: visible !important;
     contain: none !important;
     margin: 0;
-    padding: 3.2mm 0;
+    padding: 2.1mm 0;
     break-inside: avoid;
     border-top: .55pt solid #9aaba0;
   }
@@ -116,7 +117,7 @@
   #work .case-summary { max-width: none; margin: 1mm 0; font: 10.75pt/1.48 "Microsoft YaHei", sans-serif; text-wrap: wrap; }
   #work .case-facts, #work .case-facts > div { margin: 0; padding: 0; border: 0; }
   #work .case-facts > div { display: none !important; }
-  #work #project-amiweave .case-facts > div, #work .case-facts > .resume-project-role { display: block !important; }
+  #work #project-amiweave .case-facts > div, #work #project-worldcup .case-facts > div, #work .case-facts > .resume-project-role { display: block !important; }
   #work .case-facts dt, #work .case-facts dd { display: inline; font: 10.75pt/1.48 "Microsoft YaHei", sans-serif; }
   #work .case-facts dt { margin-right: 2mm; font-weight: 700; color: #294439; }
 }

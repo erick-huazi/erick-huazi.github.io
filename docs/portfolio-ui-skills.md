@@ -169,3 +169,15 @@ WPT 的用例定位到折叠区域内部的子元素。定位到折叠控件自�
 | [Repo to Resume](https://github.com/keananwongso/repo-to-resume/blob/de6516525d3987cdae7edd3b7f62c316abb8aeb8/SKILL.md) | 33 | 28 | 14 | 8 | 83/100 | 使用其中的来源追溯方法。项目标题通往案例，原站与公开教材样张提供可访问的交付物；个人贡献来自已确认的简历记录。 |
 
 阅读页面和文本导出沿用项目的本地构建流程。[验收技能](../.agents/skills/portfolio-ui-review/SKILL.md) · [阅读回归](../scripts/check-resume-reader.mjs)
+
+## 简历打印、文字提取与转发 · 2026-12-02
+
+这次选型以已发布文件为基准。按页面位置从旧 PDF 取字会让技能与学历在同一行相遇；单独列出作品链接时，原来六个标题都显示「查看在线案例」。评分由本站维护者针对这两个问题给出，按任务匹配（40）、成品可验（30）、与既有工具适配（20）、维护成本（10）相加。
+
+| GitHub skill | 匹配 | 可验 | 适配 | 成本 | 总分 | 采用的方法 |
+|---|---:|---:|---:|---:|---:|---|
+| [Community Access · PDF Accessibility](https://github.com/Community-Access/accessibility-agents/blob/a538edc9edfb98cdd8bae96d6b79542874b478f7/skills/pdf-accessibility/SKILL.md) | 39 | 29 | 19 | 9 | 96/100 | 从已导出文件读取中文语言标记、文档标题、标签树和实际链接注释；申请者的联系方式及六条案例链接均应与源资料一致。 |
+| [OpenAI · PDF](https://github.com/openai/skills/blob/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/pdf/SKILL.md) | 36 | 29 | 20 | 9 | 94/100 | 分别把下载版和阅读页打印为 A4，逐页渲染后核对中文、段落、页码以及断页位置。 |
+| [Daylon · PDF Accessibility Remediation](https://github.com/Daylon/skill-pdf-accessibility-remediation/blob/6d08cb6f0d743aadd4c00bf718e8b0479d9fecbe/SKILL.md) | 37 | 29 | 16 | 8 | 90/100 | 把实际页面与文本顺序逐段对照。直接调整来源 HTML/CSS，让技能在教育之前完整结束，并将预期写入回归。 |
+
+[PDF 验收脚本](../scripts/check-resume-pdf.py) · [阅读与分享回归](../scripts/check-resume-reader.mjs)

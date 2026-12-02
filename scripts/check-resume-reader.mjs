@@ -75,6 +75,17 @@ async function checkContent(page, facts) {
     const destination = new URL(await link.getAttribute('href'), page.url());
     assert.equal(destination.origin + destination.pathname + destination.hash,
       new URL('/#' + project.id, page.url()).href);
+    const share = row.locator('.reader-share');
+    await share.locator('summary').press('Enter');
+    const permalink = new URL('/resume/#' + project.id, facts.canonical).href;
+    assert.equal(await share.getByRole('textbox').inputValue(), permalink);
+    const draft = new URL(await share.getByRole('link', { name: '用邮件转发' }).getAttribute('href'));
+    assert.equal(draft.protocol, 'mailto:');
+    assert.equal(draft.pathname, '', 'Let the visitor choose the recipient');
+    assert.ok(draft.searchParams.get('subject').includes(project.title));
+    assert.ok(draft.searchParams.get('body').split('\r\n').includes(permalink));
+    assert.ok(await share.locator('button').isHidden(), 'Without JS the selectable URL and mail draft remain available');
+    await share.locator('summary').press('Enter');
     const productLinks = row.locator('a[href^="https://"]').filter({ visible: true });
     const externalUrls = await productLinks.evaluateAll(links => links
       .filter(a => a.origin !== location.origin).map(a => a.href));
@@ -191,6 +202,7 @@ export async function checkResumeReader(page, origin, auditRegion) {
     assert.equal(await reader.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
       'Reader must fit the viewport without horizontal scrolling');
     await checkContent(reader, facts);
+    await reader.reload();
 
     await reader.keyboard.press('Tab');
     assert.equal(await reader.locator(':focus').getAttribute('href'), '#main');
@@ -214,4 +226,32 @@ export async function checkResumeReader(page, origin, auditRegion) {
   }
   await page.goto(url.href);
   await auditRegion(page, 'html');
+}
+
+
+export async function checkResumeSharing(page, origin, auditRegion) {
+  await page.goto(new URL('/resume/?source=internal#projects', origin).href);
+  const share = page.locator('#project-jmsai .reader-share');
+  await share.locator('summary').press('Enter');
+  const url = 'https://erick-huazi.github.io/resume/#project-jmsai';
+  const box = share.getByRole('textbox');
+  assert.equal(await box.inputValue(), url);
+  const button = share.getByRole('button', { name: '复制链接' });
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async text => { window.lastResumeCopy = text; }
+    } });
+  });
+  await button.press('Enter');
+  assert.equal(await page.evaluate(() => window.lastResumeCopy), url);
+  await share.getByText('项目链接已复制。', { exact: true }).waitFor();
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => { throw new Error('denied'); };
+  });
+  await button.press('Enter');
+  await share.getByText('链接已选中，可使用系统复制功能。', { exact: true }).waitFor();
+  assert.ok(await box.evaluate(el => el === document.activeElement && el.value === el.value.slice(el.selectionStart, el.selectionEnd)));
+  await auditRegion(page, '#project-jmsai .reader-share');
+  await page.emulateMedia({ media: 'print' });
+  assert.ok(await share.isHidden(), 'Printing an open sharing panel should omit mail and copy controls');
 }

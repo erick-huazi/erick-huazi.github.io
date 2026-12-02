@@ -65,7 +65,8 @@ export async function renderResumePage(page) {
       element('meta', { name: 'twitter:title', content: title }),
       element('meta', { name: 'twitter:description', content: description }),
       element('link', { rel: 'icon', href: '../assets/favicon.ico' }),
-      element('link', { rel: 'stylesheet', href: '../resume.css?v=92' })
+      element('link', { rel: 'stylesheet', href: '../resume.css?v=93' }),
+      element('script', { src: '../resume-share.js?v=93', defer: '' })
     );
     all('meta[property^="og:image"], meta[property="og:locale"], meta[property="og:type"], meta[name="twitter:card"], meta[name^="twitter:image"]')
       .forEach(source => result.head.append(source.cloneNode()));
@@ -92,6 +93,20 @@ export async function renderResumePage(page) {
     const schools = all('#resume-education li').map(school =>
       element('li', {}, element('h3', {}, read('strong', school)),
         element('p', {}, read('p', school)), group('small', 'dates', read('small', school))));
+    function shareProject(id, projectName) {
+      const url = new URL('#' + id, canonical).href;
+      const subject = name + '的简历 · ' + projectName;
+      const mail = 'mailto:?subject=' + encodeURIComponent(subject)
+        + '&body=' + encodeURIComponent(subject + '\r\n' + url);
+      return element('details', { class: 'reader-share', name: 'share-project' },
+        element('summary', { 'aria-label': '分享此项目，' + projectName }, '分享此项目'),
+        group('div', 'share-panel',
+          element('label', {}, '简历中的项目链接',
+            element('input', { type: 'url', readonly: '', value: url, spellcheck: 'false' })),
+          group('div', 'share-actions', element('button', { type: 'button', hidden: '' }, '复制链接'),
+            link(mail, '用邮件转发')),
+          element('span', { role: 'status' })));
+    }
     const projects = all('#work .case-showcase').map(project => {
       const facts = all('.case-facts > div', project);
       // Amiweave's four separately labelled delivery stages are all personal responsibilities.
@@ -122,7 +137,8 @@ export async function renderResumePage(page) {
         group('div', 'project-detail', group('p', 'project-purpose', read('.case-deck', project)), detail,
           ...(resultFact ? [group('p', 'project-result',
             element('strong', {}, read('dt', resultFact)), ' ', read('dd', resultFact))] : []),
-          ...(links.length ? [group('div', 'product-links', ...links)] : [])));
+          ...(links.length ? [group('div', 'product-links', ...links)] : []),
+          shareProject(project.id, name)));
     });
 
     const navItems = [
@@ -138,6 +154,9 @@ export async function renderResumePage(page) {
           group('p', 'profile', read('.hero-description'))),
         group('address', 'contact',
           group('p', 'city', city), link(recruiter.getAttribute('href'), address, { class: 'email' }),
+          element('span', { class: 'reader-print-contact', hidden: '' },
+            link(phone.getAttribute('href'), '电话 ' + value(phone)), ' · ',
+            link(canonical, canonical.replace(/^https?:\/\//, ''))),
           link('../assets/erick-zhang-resume.pdf', '下载简历 PDF',
             { class: 'download', download: pdf.getAttribute('download') }),
           link('../assets/erick-zhang-resume.txt', '下载纯文本简历（TXT）',
@@ -155,6 +174,8 @@ export async function renderResumePage(page) {
           section('projects', navItems[3][1], group('ol', 'projects', ...projects))),
         group('footer', 'footer',
           link(phone.getAttribute('href'), '电话 ' + value(phone)), link(recruiter.getAttribute('href'), '邮件联系'))));
+    result.getElementById('projects').prepend(element('p', { class: 'reader-print-byline', hidden: '' },
+      name + ' ' + englishName + ' · ' + role));
     return result.documentElement.outerHTML;
   });
   return `<!doctype html>\n${html}\n`;
