@@ -98,6 +98,29 @@ export async function renderEngineeringCases(page, cases) {
             el('li', {}, el('strong', {}, relation.from), ' ', relation.verb, ' ', el('strong', {}, relation.to)))));
       }
 
+      const searchEvidence = record.searchEvidence;
+      let searchSection;
+      if (searchEvidence) {
+        const { seo, geo } = searchEvidence;
+        const sourceList = items => el('ul', { class: 'search-sources' },
+          ...items.map(item => el('li', {}, link(item.url, item.label))));
+        searchSection = el('section', { id: 'seo-geo', tabindex: '-1', 'aria-labelledby': 'seo-geo-heading' },
+          el('h2', { id: 'seo-geo-heading' }, searchEvidence.heading),
+          el('div', { class: 'search-evidence-grid' },
+            el('article', {}, el('h3', {}, seo.title), el('p', {}, seo.pages), el('p', {}, seo.implementation), el('p', {}, seo.query),
+              sourceList(seo.sources)),
+            el('article', {}, el('h3', {}, geo.title),
+              el('div', { class: 'guide-answer' }, el('p', { lang: 'en' }, geo.question),
+                el('time', { datetime: geo.date }, geo.answer), el('p', {}, geo.context)),
+              el('p', {}, geo.implementation), sourceList(geo.sources))),
+          el('h3', { class: 'search-delivery-heading' }, '从一条短答到整站交付'),
+          el('dl', { class: 'search-releases' }, ...searchEvidence.releases.map(item =>
+            el('div', {}, el('dt', {}, item.label),
+              el('dd', {}, item.text, ' ', link(item.url, item.source))))),
+          el('p', { class: 'search-check' }, searchEvidence.extraction),
+          el('p', { class: 'search-scope' }, searchEvidence.scope));
+      }
+
       const delivery = record.delivery;
       const materials = delivery && el('section',
         { id: 'delivery', tabindex: '-1', 'aria-labelledby': 'delivery-heading' },
@@ -241,6 +264,7 @@ export async function renderEngineeringCases(page, cases) {
       const intro = el('header', { class: 'intro' },
         el('h1', {}, title), el('p', { class: 'headline' }, headline), el('p', { class: 'scenario' }, scenario),
         el('nav', { class: 'case-nav', 'aria-label': '项目导航' },
+          ...(searchEvidence ? [link('#seo-geo', 'SEO 与 GEO 实践')] : []),
           link('#implementation', '技术过程'),
           ...(inputs ? [link('#inputs', '对照图片与视频请求')] : []),
           ...(delivery ? [link('#delivery', '查看教材交付')] : []),
@@ -257,8 +281,8 @@ export async function renderEngineeringCases(page, cases) {
           el('span', { class: 'identity' }, fullName),
           link(resumeUrl, '返回个人简历')),
         el('main', { id: 'main', class: 'wrap', tabindex: '-1' }, intro,
-          el('div', { class: ['case-body', coordination && 'has-coordination', delivery && 'has-delivery', evaluation && 'has-evaluation', walkthrough && 'has-walkthrough', inputs && 'has-inputs'].filter(Boolean).join(' ') },
-            duties, process, ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), ...(evaluation ? [evaluation] : []), ...(walkthrough ? [walkthrough] : []), ...(inputs ? [requestExamples] : []), evidence)),
+          el('div', { class: ['case-body', coordination && 'has-coordination', delivery && 'has-delivery', searchEvidence && 'has-search-evidence', evaluation && 'has-evaluation', walkthrough && 'has-walkthrough', inputs && 'has-inputs'].filter(Boolean).join(' ') },
+            ...(searchSection ? [searchSection] : []), duties, process, ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), ...(evaluation ? [evaluation] : []), ...(walkthrough ? [walkthrough] : []), ...(inputs ? [requestExamples] : []), evidence)),
         el('footer', { class: 'wrap' }, link(resumeUrl, '返回简历中的' + title),
           ...(inputs ? [' · ', link('/#' + projectId, '返回作品集')] : [])));
       return { slug, html: '<!doctype html>\n' + doc.documentElement.outerHTML + '\n' };

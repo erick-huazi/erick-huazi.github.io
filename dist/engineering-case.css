@@ -37,6 +37,25 @@ h1 { font-size: clamp(2.65rem, 7.1vw, 5.65rem); line-height: 1.06; letter-spacin
 #coordination { grid-area: coordination; }
 .has-coordination { grid-template: "duty steps" auto "coordination coordination" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
 .has-delivery { grid-template: "duty steps" auto "delivery delivery" auto "evidence evidence" auto / minmax(0, 1fr) minmax(0, 1.1fr); }
+.has-search-evidence { grid-template: "search search" auto "duty steps" auto "delivery delivery" auto "evidence evidence" auto / minmax(0, 1fr) minmax(0, 1.1fr); }
+#seo-geo { grid-area: search; }
+#seo-geo:focus { outline: none; }
+#seo-geo:focus-visible > h2 { text-decoration: underline 2px #ab481f; text-underline-offset: .18em; }
+.search-evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem clamp(2.2rem, 6vw, 4.8rem); }
+.search-evidence-grid article > p { margin: .6rem 0; }
+.guide-answer { margin-top: .7rem; padding: .85rem 1.1rem; background: #eaf0e7; border-inline-start: 3px solid var(--green); }
+.guide-answer p[lang] { color: var(--green); font-family: Georgia, serif; font-size: 1.07rem; }
+.guide-answer time { display: block; margin: .15rem 0 .4rem; font: 650 clamp(1.15rem, 2.5vw, 1.75rem)/1.4 var(--serif); }
+.search-sources { display: flex; flex-wrap: wrap; gap: 0 1rem; list-style: none; margin: 0; padding: 0; }
+.search-sources a, .search-releases a { display: inline-flex; align-items: center; min-height: 44px; }
+.search-delivery-heading { margin-top: 1.5rem; }
+.search-releases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem 1.5rem; margin: .6rem 0; }
+.search-releases > div { border-top: 1px solid var(--rule); padding-top: .5rem; }
+.search-releases dt { font-weight: 650; color: var(--green); }
+.search-releases dd { margin: .2rem 0 0; }
+.search-releases a { display: flex; width: fit-content; }
+.search-check { margin-top: .75rem; }
+.search-scope { margin-top: .25rem; color: var(--muted); font-size: .93rem; }
 .has-evaluation { grid-template: "duty steps" auto "evaluation evaluation" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
 .has-walkthrough { grid-template: "duty steps" auto "walkthrough walkthrough" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
 #walkthrough { grid-area: walkthrough; }
@@ -198,6 +217,8 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
   .case-body { grid-template: "duty" auto "steps" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-coordination { grid-template: "duty" auto "steps" auto "coordination" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-delivery { grid-template: "duty" auto "steps" auto "delivery" auto "evidence" auto / minmax(0, 1fr); }
+  .case-body.has-search-evidence { grid-template: "search" auto "duty" auto "steps" auto "delivery" auto "evidence" auto / minmax(0, 1fr); }
+  .search-evidence-grid, .search-releases { grid-template-columns: minmax(0, 1fr); }
   .case-body.has-evaluation { grid-template: "duty" auto "steps" auto "evaluation" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-walkthrough { grid-template: "duty" auto "steps" auto "walkthrough" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-inputs { grid-template: "duty" auto "steps" auto "inputs" auto "evidence" auto / minmax(0, 1fr); }
@@ -235,6 +256,11 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
   .request-reading a { min-height: 0; }
   .delivery-documents { display: block; }
   .duty-list > div + div { margin-top: 3pt; }
+  .has-search-evidence #delivery { break-before: auto; }
+  .search-evidence-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12pt; }
+  .search-releases { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8pt; }
+  .search-sources a, .search-releases a { min-height: 0; padding: 2pt 0; }
+  .guide-answer, .search-releases > div { break-inside: avoid; }
   .duty-list dt, .duty-list dd { display: inline; }
   .duty-list dt { margin-inline-end: .6em; }
   #delivery { break-before: page; }

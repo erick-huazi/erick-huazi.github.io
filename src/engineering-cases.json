@@ -111,16 +111,46 @@
   {
     "slug": "amiweave",
     "projectId": "project-amiweave",
-    "headline": "把一堂中秋文化课做成可试用、可购买的教材",
-    "scenario": "准备中秋活动的教师，可以先读 20 分钟的纸月饼教案，印一张练习纸，看看它是否适合自己的课堂。我负责把这些内容做成网站，并打通教材选购、支付和领取。",
+    "headline": "从一个英文备课问题，到一套能试用的中秋教材",
+    "scenario": "老师要安排明年的中秋课，先要确定节日日期，再选适合学生的活动。我为 Amiweave 开发英文备课指南，把有出处的短答、可打印的样张和配套教材放在这条路径上，并负责支付与下载交付。",
+    "searchEvidence": {
+      "heading": "中秋备课指南的 SEO 与 GEO",
+      "seo": {
+        "title": "SEO · 让备课和选购各有入口",
+        "pages": "指南回答日期和教学活动等备课问题，链接 A4 与 US Letter 两种免费练习纸。要选整套材料时，老师可以从这篇指南进入商品页，核对七页教材的内容与打印规格。",
+        "implementation": "我用 Article 标记指南，用 Product 标记商品，两类页面都输出 BreadcrumbList。2026 年 11 月 30 日的技术审计核对了两份站点地图，1,280 个页面均可抓取，并各自声明了规范网址。这个数字记录抓取可达性。",
+        "query": "在 Search Console 按查询和网址交叉筛选时，我确认英文搜索词 chinese paper cutting templates 对应剪纸教材页。这样复查的是具体搜索意图和落地页，能据此检查模板、样张及打印说明是否容易找到。",
+        "sources": [
+          { "label": "核对商店站点地图", "url": "https://amiweave.com/store-sitemap.xml" },
+          { "label": "查看中秋教材商品页", "url": "https://amiweave.com/shop/mid-autumn-moon-festival" },
+          { "label": "查看剪纸模板落地页", "url": "https://amiweave.com/shop/chinese-paper-cutting-studio" }
+        ]
+      },
+      "geo": {
+        "title": "GEO · 让答案带着出处被引用",
+        "question": "When is the Mid-Autumn Festival in 2027?",
+        "date": "2027-09-15",
+        "answer": "2027 年 9 月 15 日",
+        "context": "指南直接回答这一天是农历八月十五，并在答案旁列出香港天文台的公历与农历对照表，以及香港教育局的节日资料。",
+        "implementation": "我给这段短答设置了可直接分享的段落链接。在文章的结构化数据中，hasPart 指定同一个段落，citation 保留正文所列的两个来源，方便按地址核对原文。",
+        "sources": [
+          { "label": "查看原站这段答案", "url": "https://amiweave.com/guides/mid-autumn-festival-activities#mid-autumn-2027-date" },
+          { "label": "香港天文台年历（PDF）", "url": "https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2027e.pdf" },
+          { "label": "香港教育局节日资料", "url": "https://www.edb.gov.hk/attachment/en/curriculum-development/kla/eng-edu/Chi_Fest/Mid-AutumnFestival/TimeToThinkA.html" }
+        ]
+      },
+      "releases": [
+        { "label": "指南短答", "text": "v77 在 6 篇文化指南中发布了 12 条带出处的英文短答，每条都有独立段落地址。", "url": "https://amiweave.com/guides#guide-questions-title", "source": "按问题查指南" },
+        { "label": "商品问答", "text": "v78 为 102 个商品页发布了 306 段购买前问答，分别说明能做什么、免费试用什么、完整版交付什么。", "url": "https://amiweave.com/shop/mid-autumn-moon-festival#product-brief", "source": "核对中秋教材问答" },
+        { "label": "机器可读版本", "text": "到 v81，109 个规范网址支持按请求返回 Markdown，普通浏览器仍显示 HTML。", "url": "https://amiweave.com/shop/mid-autumn-moon-festival.md", "source": "阅读商品 Markdown" }
+      ],
+      "extraction": "我用 Mozilla Readability 0.6.0 检查这批指南。相同的 12 条短答，使用普通 div 时只有 1 条能连同来源链接一起保留；改用语义化 section 后，正式页面上 12 条都保留了答案与出处。",
+      "scope": "上述对照衡量阅读器提取正文的完整性。第三方 AI 在实际回答中引用 Amiweave 的次数仍待观测。"
+    },
     "steps": [
       {
-        "label": "让备课问题通向配套教材",
-        "text": "我把教学指南和商品详情做成两种页面。指南讲怎样组织课堂，页内链接指向对应的中秋教材。指南输出 Article，商品页输出 Product，两者都附带面包屑结构化数据，并通过站点地图索引提供发现入口。",
-        "source": {
-          "label": "在商店站点地图中核对指南与商品网址",
-          "url": "https://amiweave.com/store-sitemap.xml"
-        }
+        "label": "以课堂活动组织教学内容",
+        "text": "我把中秋主题拆成教师能直接安排的活动。以设计纸月饼为例，英语指南写明活动时长、材料和步骤，读者可以先判断自己的课堂是否合适。"
       },
       {
         "label": "把试用与购买放在同一项活动里",

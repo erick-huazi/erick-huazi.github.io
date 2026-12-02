@@ -140,7 +140,9 @@ async function checkQuickSearch(page) {
   await input.fill('Amiweave');
   assert.deepEqual(await dialog.getByRole('option').evaluateAll(items =>
     items.map(item => item.dataset.quickTarget || item.dataset.quickHref)),
-    ['project-amiweave', 'cases/amiweave/#delivery']);
+    ['project-amiweave', 'cases/amiweave/#delivery', 'cases/amiweave/#seo-geo']);
+  await input.fill('Amiweave GEO');
+  assert.equal(await selected.getAttribute('data-quick-href'), 'cases/amiweave/#seo-geo');
   await input.fill('Creem 回调');
   assert.equal(await selected.getAttribute('data-quick-href'), 'cases/amiweave/#delivery');
   await input.fill('思维记录');

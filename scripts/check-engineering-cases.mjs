@@ -302,6 +302,34 @@ async function checkAmiweaveDelivery(page, caseUrl, responsibilities) {
   }
 }
 
+async function checkAmiweaveSearchEvidence(page) {
+  const section = page.locator('section#seo-geo:target');
+  const heading = section.getByRole('heading', { level: 2 });
+  assert.ok(await heading.isVisible());
+  assert.ok(await heading.evaluate(el => {
+    const { top, bottom } = el.getBoundingClientRect();
+    return bottom > 0 && top < innerHeight;
+  }), 'A shared link should bring the SEO and GEO evidence into view');
+  const copy = await section.innerText();
+  assert.ok(await section.getByRole('heading', { level: 3, name: /SEO/ }).isVisible());
+  assert.ok(await section.getByRole('heading', { level: 3, name: /GEO/ }).isVisible());
+  assert.match(copy, /Article/);
+  assert.match(copy, /Product/);
+  assert.match(copy, /hasPart/);
+  assert.match(copy, /citation/);
+  assert.ok(await section.locator('time[datetime="2027-09-15"]').isVisible());
+  const sources = await section.getByRole('link').evaluateAll(links => links.map(link => link.href));
+  for (const url of [
+    'https://amiweave.com/store-sitemap.xml',
+    'https://amiweave.com/shop/mid-autumn-moon-festival',
+    'https://amiweave.com/guides/mid-autumn-festival-activities#mid-autumn-2027-date',
+    'https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2027e.pdf',
+    'https://www.edb.gov.hk/attachment/en/curriculum-development/kla/eng-edu/Chi_Fest/Mid-AutumnFestival/TimeToThinkA.html'
+  ]) assert.ok(sources.includes(url), 'The reader should be able to inspect the source: ' + url);
+  assert.ok(await section.evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+    'The research and supporting links should fit the viewport');
+}
+
 async function checkReplayFallback(page) {
   const replay = page.locator('#replay:target');
   assert.ok(await replay.locator('.coordination-example').isVisible(), 'The worked example survives without JavaScript');
@@ -414,6 +442,13 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       const facts = await readCard(card, slug);
       const responsibilities = slug === 'amiweave' ? await card.locator('.case-facts > div').evaluateAll(rows =>
         rows.map(row => ['dt', 'dd'].map(tag => row.querySelector(tag).textContent.trim()))) : [];
+      const seoGeoSelector = 'a[href$="cases/amiweave/#seo-geo"]';
+      if (slug === 'amiweave') {
+        await follow(card.locator(seoGeoSelector), visitor, caseUrl + '#seo-geo');
+        await visitor.reload();
+        await checkAmiweaveSearchEvidence(visitor);
+        await visitor.goBack();
+      }
       if (slug === 'jmsai') {
         await follow(card.locator(replaySelector), visitor, caseUrl + '#replay');
         await checkReplayFallback(visitor);
@@ -437,6 +472,10 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       await follow(visitor.locator('li:target').locator(entrySelector), visitor, caseUrl);
       await visitor.goBack();
       await visitor.waitForURL(readerUrl);
+      if (slug === 'amiweave') {
+        await follow(visitor.locator('li:target').locator(seoGeoSelector), visitor, caseUrl + '#seo-geo');
+        await checkAmiweaveSearchEvidence(visitor);
+      }
       if (slug === 'jmsai') {
         await follow(visitor.locator('li:target').locator(replaySelector), visitor, caseUrl + '#replay');
         await checkReplayFallback(visitor);

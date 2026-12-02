@@ -50,11 +50,11 @@ HYALORIA Playground  |  HYALORIA · 创作模块
 案例 https://erick-huazi.github.io/#project-hyaloria-playground
 
 Amiweave · Chinese Culture Studio  |  产品设计 · 全链路开发
-把中国文化课做成可以在线试用、购买和下载的数字产品。
-产品与开发 — 规划互动试学、免费样张和付费教材的产品结构，开发课程检索和 PDF 在线预览。
-内容与 SEO — 按教师的备课需求组织主题页，让文化指南链接到对应教材，并为商品页生成结构化数据和站点地图。
-支付与交付 — 接入 Creem 结账，校验支付回调并记录订单。买家验证邮箱后即可下载所购版本的教材。
-部署与上线 — 使用 Cloudflare Workers 部署商店、内容站和结账服务，在 amiweave.com 上串起浏览、付款和下载。
+用 SEO 和 GEO 帮教师找到教材、核对答案。
+内容 SEO — 用搜索词核对落地页，为指南和教材分别生成 Article、Product 标记，并接入站点地图。
+生成式搜索 GEO — 首批 6 篇指南制作 12 条带出处的简答，用阅读器逐条核验答案和来源链接。
+产品与开发 — 规划互动试学与付费教材，开发课程检索和 PDF 预览。
+支付与部署 — 接入 Creem，校验支付回调，按订单版本交付教材；用 Cloudflare Workers 部署上线。
 案例 https://erick-huazi.github.io/#project-amiweave
 
 JMSAI · 选股策略  |  核心开发 · 协作上线
