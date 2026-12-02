@@ -5,32 +5,65 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  package:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+    outputs:
+      artifact_name: ${{ env.ARTIFACT_NAME }}
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Validate published files
         run: python3 scripts/check-static.py
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
       - name: Upload static site
+        id: upload
         uses: actions/upload-pages-artifact@v3
         with:
+          name: ${{ env.ARTIFACT_NAME }}
           path: dist
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Wait for the uploaded artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: ${{ needs.package.outputs.artifact_name }}
+          EXPECTED_ID: ${{ needs.package.outputs.artifact_id }}
+        shell: bash
+        run: |
+          for attempt in {1..6}; do
+            if ids=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+                -f name="$ARTIFACT_NAME" --jq '.artifacts[].id') &&
+                [[ -n "$EXPECTED_ID" && "$ids" == "$EXPECTED_ID" ]]; then
+              echo "Confirmed $ARTIFACT_NAME (ID $EXPECTED_ID)"
+              exit 0
+            fi
+            if (( attempt < 6 )); then sleep "$(( 1 << attempt ))"; fi
+          done
+          echo "::error::Could not confirm the uploaded artifact $ARTIFACT_NAME (ID $EXPECTED_ID)"
+          exit 1
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.package.outputs.artifact_name }}
