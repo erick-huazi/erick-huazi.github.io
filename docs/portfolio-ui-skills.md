@@ -217,3 +217,15 @@ WPT 的用例定位到折叠区域内部的子元素。定位到折叠控件自�
 | [Anthropic Write Spec](https://github.com/anthropics/knowledge-work-plugins/blob/7c79abd1e3d642ae1c56c128d65c9e818d121c33/product-management/skills/write-spec/SKILL.md#L194-L220) | 36 | 28 | 18 | 10 | 92/100 | 用动作和可观察结果写验收。无需登录能读什么、样张应是什么规格、付款后买家如何取回哪一版教材，分别给出可检查的材料。 |
 
 [Amiweave 工程案例](https://erick-huazi.github.io/cases/amiweave/) · [四份原站材料](https://erick-huazi.github.io/cases/amiweave/#delivery) · [浏览器回归](../scripts/check-engineering-cases.mjs)
+
+## World Cup AI Forecast · 胜平负与比分怎样计分
+
+评分围绕三个问题：百分比能否追溯到每场记录、读者能否区分方向与精确比分，以及评估是否交代数据缺口和时间范围。本站适配分由任务匹配（40）、证据约束（30）、静态实现适配（20）和复验成本（10）相加。
+
+| GitHub 来源 | 匹配 | 依据 | 适配 | 复验 | 得分 | 本站采用 |
+|---|---:|---:|---:|---:|---:|---|
+| [Model Card Writer skill](https://github.com/SkillMedev/data-science-ml/blob/8943c035d1e5efa4b357e7454bffc494951cee42/skills/model-card-writer/SKILL.md#L26-L42) | 39 | 29 | 19 | 9 | 96/100 | 在命中率旁标明样本、计算方法和核对日期，列出两种结果的交叉计数。下载明细可以逐场追溯到复盘页。 |
+| [scikit-learn · 概率校准](https://github.com/scikit-learn/scikit-learn/blob/be5598c80620ed4e2759cc2455025bd373b6f107/doc/modules/calibration.rst#L17-L53) | 39 | 30 | 17 | 9 | 95/100 | 区分选对胜平负方向与估准概率两个问题。用对照赛例解释方向和具体比分可能不同，说明验证主胜概率时需要按预测概率分组看实际频率。 |
+| [sktime · 时间序列回测](https://github.com/sktime/sktime/blob/d805c9ff38274b1b0c6afe52e5e2d06a957f0b95/sktime/forecasting/model_evaluation/_functions.py#L416-L444) | 36 | 29 | 17 | 9 | 91/100 | 按数据的时间与出处解释指标。表格按原产品赛后发布的方向标签重计；预测 CSV 用于核对概率字段覆盖，赛前冻结和向前验证需要另有带时间的记录。 |
+
+[逐场复盘原始索引](https://worldcupaiforecast.com/blog/matches/reviews.html) · [产品预测表](https://worldcupaiforecast.com/predictions/game_predictions.csv) · [录入的字段与核对日期](../src/worldcup-reviews.json) · [计算与 CSV 导出](../scripts/worldcup-evaluation.mjs) · [公开案例](https://erick-huazi.github.io/cases/worldcup/#evaluation)

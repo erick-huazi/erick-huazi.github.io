@@ -37,8 +37,31 @@ h1 { font-size: clamp(2.65rem, 7.1vw, 5.65rem); line-height: 1.06; letter-spacin
 #coordination { grid-area: coordination; }
 .has-coordination { grid-template: "duty steps" auto "coordination coordination" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
 .has-delivery { grid-template: "duty steps" auto "delivery delivery" auto "evidence evidence" auto / minmax(0, 1fr) minmax(0, 1.1fr); }
-:is(.has-coordination, .has-delivery) figure { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
-:is(.has-coordination, .has-delivery) figcaption { margin: 0; }
+.has-evaluation { grid-template: "duty steps" auto "evaluation evaluation" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
+:is(.has-coordination, .has-delivery, .has-evaluation) figure { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+:is(.has-coordination, .has-delivery, .has-evaluation) figcaption { margin: 0; }
+#evaluation { grid-area: evaluation; }
+#evaluation:focus-visible { outline: 3px solid #ab481f; outline-offset: 3px; }
+.evaluation-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1rem clamp(1.5rem, 4vw, 3.25rem); }
+.evaluation-summary { padding: 1.2rem clamp(1rem, 2.5vw, 1.8rem); border-inline-start: 3px solid var(--green); background: #eaf0e7; }
+.evaluation-summary p:first-child { color: var(--green); font-weight: 700; }
+.evaluation-checked { margin-top: .8rem; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.evaluation-rate { display: block; margin-block: .2rem .7rem; font: 600 clamp(3.2rem, 6.2vw, 5.2rem)/1.05 Georgia, serif; letter-spacing: -.055em; color: #244f3e; }
+.evaluation-counts table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; text-align: end; }
+.evaluation-counts caption { margin-bottom: .45rem; text-align: start; font-weight: 650; }
+.evaluation-counts :is(td, th) { border-block-end: 1px solid var(--rule); padding: .48rem .24rem; }
+.evaluation-counts th:first-child { text-align: start; }
+.evaluation-counts thead th { font-size: .9rem; color: var(--muted); }
+.evaluation-counts tfoot { font-weight: 700; }
+.evaluation-counts p, .evaluation-scope { margin-top: .65rem; font-size: .92rem; color: var(--muted); }
+.evaluation-subtitle { margin-block: 1.75rem .65rem; }
+.evaluation-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2.4rem; }
+.evaluation-examples article { border-block-start: 1px solid var(--rule); padding-top: .55rem; }
+.evaluation-examples h4 { font-family: var(--serif); font-size: 1.12rem; margin: 0; }
+.evaluation-examples a, .evaluation-sources a { display: inline-flex; align-items: center; min-height: 44px; }
+.evaluation-examples .score-line { margin-block-end: .3rem; font-variant-numeric: tabular-nums; }
+.evaluation-scope { max-width: 62em; margin-top: 1.25rem; }
+.evaluation-sources { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 .duty-list { margin: 0; }
 .duty-list > div + div { margin-top: .85rem; }
 .duty-list dt { color: var(--green); font-weight: 650; }
@@ -124,8 +147,10 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
   .case-body { grid-template: "duty" auto "steps" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-coordination { grid-template: "duty" auto "steps" auto "coordination" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-delivery { grid-template: "duty" auto "steps" auto "delivery" auto "evidence" auto / minmax(0, 1fr); }
-  :is(.has-coordination, .has-delivery) figure { display: block; }
-  :is(.has-coordination, .has-delivery) figcaption { margin-top: .75rem; }
+  .case-body.has-evaluation { grid-template: "duty" auto "steps" auto "evaluation" auto "evidence" auto / minmax(0, 1fr); }
+  .evaluation-grid, .evaluation-examples { grid-template-columns: minmax(0, 1fr); }
+  :is(.has-coordination, .has-delivery, .has-evaluation) figure { display: block; }
+  :is(.has-coordination, .has-delivery, .has-evaluation) figcaption { margin-top: .75rem; }
   .delivery-documents { display: block; }
   .delivery-documents .delivery-sample { margin-block: .4rem 1rem; }
   .delivery-sample a { display: flow-root; }
@@ -151,6 +176,10 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
   .duty-list dt, .duty-list dd { display: inline; }
   .duty-list dt { margin-inline-end: .6em; }
   #delivery { break-before: page; }
+  .evaluation-rate { font-size: 29pt; }
+  .evaluation-grid, .evaluation-examples { gap: 10pt; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .evaluation-counts table, .evaluation-examples article { break-inside: avoid; }
+  .evaluation-examples a, .evaluation-sources a { min-height: 0; }
   .delivery-intro { margin-bottom: 4pt; }
   .delivery-documents li { break-inside: avoid; }
   .delivery-documents a { padding: 5pt 0; }

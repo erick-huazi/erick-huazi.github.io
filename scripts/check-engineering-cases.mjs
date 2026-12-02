@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const publicOrigin = 'https://erick-huazi.github.io';
-const projects = ['hyaloria', 'amiweave', 'jmsai'];
+const projects = ['hyaloria', 'amiweave', 'jmsai', 'worldcup'];
 
 async function follow(link, page, destination) {
   assert.ok(await link.isVisible(), 'Entry is visible: ' + destination);
@@ -114,6 +114,27 @@ async function checkCoordination(page, slug, caseUrl) {
   assert.equal(text.trim(), proposal.example.text);
   assert.match(text, /4\/6.*过期\s*1.*超时\s*1.*6\/6/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
+async function checkForecastEvaluation(page, caseUrl) {
+  await follow(page.locator('nav a[href="#evaluation"]'), page, caseUrl + '#evaluation');
+  await page.reload();
+  const section = page.locator('#evaluation:target');
+  assert.equal(await section.locator('.evaluation-rate').innerText(), '61.2%');
+  const table = section.getByRole('table', { name: /交叉结果/ });
+  const cells = await table.locator('tbody tr, tfoot tr').evaluateAll(rows =>
+    rows.map(row => [...row.cells].map(cell => cell.textContent)));
+  assert.deepEqual(cells, [['方向命中', '7', '56', '63'], ['方向未中', '3', '37', '40'], ['合计', '10', '93', '103']]);
+  const examples = section.locator('.evaluation-examples a');
+  assert.deepEqual(await examples.evaluateAll(links => links.map(a => new URL(a.href).pathname)), [
+    '/blog/matches/2026-06-26-egypt-vs-iran.html', '/blog/matches/2026-07-12-argentina-vs-switzerland.html'
+  ]);
+  const csv = section.locator('a[download]');
+  const [download] = await Promise.all([page.waitForEvent('download'), csv.press('Enter')]);
+  assert.equal(download.suggestedFilename(), 'worldcup-reviews.csv');
+  assert.equal(await download.failure(), null);
+  assert.match(await section.locator('.evaluation-scope').innerText(), /85.*18.*NA/);
+  assert.ok(await section.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
 }
 
 async function checkAmiweaveDelivery(page, caseUrl, responsibilities) {
@@ -247,6 +268,7 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       ? route.continue() : route.abort());
     const visitor = await context.newPage();
     visitor.setDefaultTimeout(7000);
+    visitor.setDefaultNavigationTimeout(30000);
     for (const slug of projects) {
       const id = 'project-' + slug;
       const detailPath = '/cases/' + slug + '/';
@@ -268,6 +290,7 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       await checkCaseContent(visitor, slug, facts);
       await checkCoordination(visitor, slug, caseUrl);
       if (slug === 'amiweave') await checkAmiweaveDelivery(visitor, caseUrl, responsibilities);
+      if (slug === 'worldcup') await checkForecastEvaluation(visitor, caseUrl);
       if (slug === 'jmsai') {
         await follow(visitor.locator('nav a[href="#replay"]'), visitor, caseUrl + '#replay');
         await checkReplayFallback(visitor);

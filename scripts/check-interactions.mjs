@@ -125,6 +125,8 @@ async function checkQuickSearch(page) {
     ['project-amiweave', 'cases/amiweave/#delivery']);
   await input.fill('Creem 回调');
   assert.equal(await selected.getAttribute('data-quick-href'), 'cases/amiweave/#delivery');
+  await input.fill('回测口径');
+  assert.equal(await selected.getAttribute('data-quick-href'), 'cases/worldcup/#evaluation');
 
   for (const [query, section] of [
     ['上海筑魂', 'resume-experience'], ['Ｐｙｔｈｏｎ', 'resume-skills'], ['苏州科技大学', 'resume-education']

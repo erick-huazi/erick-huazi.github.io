@@ -6,11 +6,18 @@ import { chromium } from 'playwright-core';
 import { renderResumePage } from './render-resume-page.mjs';
 import { renderEngineeringCases } from './render-engineering-case.mjs';
 import { renderResumeText } from './render-resume-text.mjs';
+import { evaluateReviews } from './worldcup-evaluation.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const origin = 'http://127.0.0.1';
 const output = resolve(dist, 'assets/erick-zhang-resume.pdf');
 const caseData = JSON.parse(await readFile(new URL('../src/engineering-cases.json', import.meta.url), 'utf8'));
+const reviewSource = JSON.parse(await readFile(new URL('../src/worldcup-reviews.json', import.meta.url), 'utf8'));
+const reviewReport = evaluateReviews(reviewSource);
+const forecast = caseData.find(item => item.slug === 'worldcup');
+forecast.evaluation.totals = reviewReport.totals;
+forecast.evaluation.checked = reviewSource.checked;
+if (forecast.evaluation.source.url !== reviewSource.source) throw new Error('World Cup review index mismatch');
 const slugs = caseData.map(item => item.slug);
 if (new Set(slugs).size !== slugs.length || !slugs.every(slug => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))) {
   throw new Error('Engineering case slugs must be unique URL segments');
@@ -43,6 +50,7 @@ try {
   for (const { slug, html: caseHtml } of casePages) {
     await stage(resolve(dist, 'cases', slug, 'index.html'), file => writeFile(file, caseHtml, 'utf8'));
   }
+  await stage(resolve(dist, 'assets/worldcup-reviews.csv'), file => writeFile(file, reviewReport.csv, 'utf8'));
   await stage(resolve(dist, 'resume/index.html'), file => writeFile(file, html, 'utf8'));
   await stage(resolve(dist, 'assets/erick-zhang-resume.txt'), file => writeFile(file, plainText, 'utf8'));
   await stage(output, file => page.pdf({ path: file, preferCSSPageSize: true, printBackground: true, tagged: true }));

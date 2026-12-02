@@ -154,5 +154,54 @@
         "text": "假设六个 Agent 中，四份结果通过校验，一份使用了旧快照，一份超时。页面先显示「有效 4/6 · 过期 1 · 超时 1」，保留四份结果中的分歧。只重跑后两项。新的两份都通过校验后，才更新为「有效 6/6」。这个计数表示结果齐全，结论是否一致另行展示。"
       }
     }
+  },
+  {
+    "slug": "worldcup",
+    "projectId": "project-worldcup",
+    "headline": "从赛前胜平负概率，到赛后逐场复盘",
+    "scenario": "球迷可以先按赛程找到比赛，比较两队的预期进球和胜平负概率，赛后再看模型当时倾向哪一队、具体比分差了多少。我独立完成了产品开发与上线。",
+    "steps": [
+      {
+        "label": "按对阵组织赛事信息",
+        "text": "我把赛程、球队对比和分析入口连到单场比赛页，并规划中、英、西、法四种语言的页面。读者选定一场比赛后，可以在同一对阵下查看双方数据。"
+      },
+      {
+        "label": "把方向和比分分开呈现",
+        "text": "项目结合预期进球（xG）和 Dixon–Coles 比分模型。比赛页同时给出三种赛果的概率、一组预测比分和双方的预期进球，便于读者区分模型看好哪队、预计能进几球。"
+      },
+      {
+        "label": "让每个汇总数字回到比赛",
+        "text": "我开发了赛后复盘功能。复盘列表保留每场的最终比分、方向判断和比分误差，从列表可以回到比赛页，核对模型倾向和原站登记的赛果。"
+      }
+    ],
+    "caption": "赛事首页把赛程、比赛对比和预测面板放在一起。截图记录了当时公开的产品界面。",
+    "evaluation": {
+      "heading": "模型看对了胜负，也猜对了比分吗？",
+      "source": {
+        "label": "核对原站全部已完赛复盘",
+        "url": "https://worldcupaiforecast.com/blog/matches/reviews.html"
+      },
+      "examples": [
+        {
+          "match": "埃及对伊朗",
+          "url": "https://worldcupaiforecast.com/blog/matches/2026-06-26-egypt-vs-iran.html",
+          "projected": "1–1",
+          "actual": "1–1",
+          "reading": "原站给伊朗胜的概率最高，为 41%。双方打平，预测比分恰好吻合，方向判断落空。"
+        },
+        {
+          "match": "阿根廷对瑞士",
+          "url": "https://worldcupaiforecast.com/blog/matches/2026-07-12-argentina-vs-switzerland.html",
+          "projected": "2–1",
+          "actual": "3–1",
+          "reading": "原站给阿根廷胜的概率最高，为 53%。按复盘记录，阿根廷取胜且比预测多进一球，方向命中，比分误差为一球。"
+        }
+      ],
+      "scope": "原站预测表中有 103 场已记录赛果。85 场填有完整胜平负概率，18 场的三项概率均标为 NA。要判断模型给出的主胜概率是否可靠，还需核对赛前存档，把预测概率相近的比赛放在一起，再看主队实际赢了多少场。",
+      "rawSource": {
+        "label": "查看原站预测表（CSV）",
+        "url": "https://worldcupaiforecast.com/predictions/game_predictions.csv"
+      }
+    }
   }
 ]

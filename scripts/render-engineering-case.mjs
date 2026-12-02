@@ -109,6 +109,41 @@ export async function renderEngineeringCases(page, cases) {
           return el('li', item.sample ? { class: 'delivery-sample' } : {}, entry);
         })));
 
+      function renderEvaluation(evaluation) {
+        const { matches, hits, misses, hitExact, hitOther, missExact, missOther, averageScoreError } = evaluation.totals;
+        const percent = (100 * hits / matches).toFixed(1) + '%';
+        function countRow(label, exact, other, total) {
+          return el('tr', {}, el('th', { scope: 'row' }, label),
+            ...[exact, other, total].map(value => el('td', {}, String(value))));
+        }
+        return el('section', { id: 'evaluation', tabindex: '-1', 'aria-labelledby': 'evaluation-heading' },
+          el('h2', { id: 'evaluation-heading' }, evaluation.heading),
+          el('div', { class: 'evaluation-grid' },
+            el('div', { class: 'evaluation-summary' },
+              el('p', {}, '胜平负方向命中率'),
+              el('strong', { class: 'evaluation-rate' }, percent),
+              el('p', {}, '原站以胜、平、负中概率最高的一项作为模型方向。按复盘页逐场统计，' + matches + ' 场里有 ' + hits + ' 场标为方向命中。'),
+              el('p', { class: 'evaluation-checked' }, '复核于 ', el('time', { datetime: evaluation.checked }, evaluation.checked))),
+            el('div', { class: 'evaluation-counts' },
+              el('table', {},
+                el('caption', {}, '胜平负方向与比分的交叉结果（场）'),
+                el('thead', {}, el('tr', {}, ...['判断结果', '比分全中', '比分有误', '合计'].map(label => el('th', { scope: 'col' }, label)))),
+                el('tbody', {}, countRow('方向命中', hitExact, hitOther, hits), countRow('方向未中', missExact, missOther, misses)),
+                el('tfoot', {}, countRow('合计', hitExact + missExact, hitOther + missOther, matches))),
+              el('p', {}, '两队进球数都吻合才算比分全中。比分误差取两队进球预测与实际进球之差的绝对值之和，平均每场 ' + Number(averageScoreError).toFixed(2) + ' 球。'))),
+          el('h3', { class: 'evaluation-subtitle' }, '两场比赛，两个不同的判断'),
+          el('div', { class: 'evaluation-examples' }, ...evaluation.examples.map(game =>
+            el('article', {}, el('h4', {}, link(game.url, game.match)),
+              el('p', { class: 'score-line' }, '预测 ', el('strong', {}, game.projected), ' · 赛果 ', el('strong', {}, game.actual)),
+              el('p', {}, game.reading)))),
+          el('p', { class: 'evaluation-scope' }, evaluation.scope),
+          el('div', { class: 'evaluation-sources' },
+            link(evaluation.source.url, evaluation.source.label),
+            link('/assets/worldcup-reviews.csv', '下载逐场复盘明细（CSV）', { download: 'worldcup-reviews.csv' }),
+            link(evaluation.rawSource.url, evaluation.rawSource.label)));
+      }
+      const evaluation = record.evaluation && renderEvaluation(record.evaluation);
+
       const coordination = record.coordination;
       if (coordination) doc.head.append(el('script', { src: '/coordination-replay.js', defer: '' }));
       const coordinationSection = coordination && el('section',
@@ -156,6 +191,7 @@ export async function renderEngineeringCases(page, cases) {
         el('nav', { class: 'case-nav', 'aria-label': '项目导航' },
           link('#implementation', '技术过程'),
           ...(delivery ? [link('#delivery', '查看教材交付')] : []),
+          ...(evaluation ? [link('#evaluation', '查看回测结果')] : []),
           ...(coordination ? [link('#coordination', '协作问题'), link('#replay', '分步推演')] : []),
           link('#evidence', '产品实屏'),
           link(required('.case-footer a.btn', project).href, '访问产品原站')));
@@ -165,8 +201,8 @@ export async function renderEngineeringCases(page, cases) {
           el('span', { class: 'identity' }, fullName),
           link(resumeUrl, '返回个人简历')),
         el('main', { id: 'main', class: 'wrap', tabindex: '-1' }, intro,
-          el('div', { class: ['case-body', coordination && 'has-coordination', delivery && 'has-delivery'].filter(Boolean).join(' ') },
-            duties, process, ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), evidence)),
+          el('div', { class: ['case-body', coordination && 'has-coordination', delivery && 'has-delivery', evaluation && 'has-evaluation'].filter(Boolean).join(' ') },
+            duties, process, ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), ...(evaluation ? [evaluation] : []), evidence)),
         el('footer', { class: 'wrap' }, link(resumeUrl, '返回简历中的' + title)));
       return { slug, html: '<!doctype html>\n' + doc.documentElement.outerHTML + '\n' };
     });

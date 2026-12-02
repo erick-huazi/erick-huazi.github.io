@@ -29,7 +29,7 @@ const records = [...dialog.matchAll(/<button\b([^>]*\bclass="quick-item"[^>]*)>(
   }
   return { id: target || href, title: text(label[1]), description: text(label[2]), aliases: attributes['data-search-alias'] || '' };
 });
-assert.equal(records.length, 25, 'Keep all six projects, résumé sections, learning links and technical case paths.');
+assert.equal(records.length, 26, 'Keep all six projects, résumé sections, learning links and technical case paths.');
 assert.equal(new Set(records.map(record => record.id)).size, records.length, 'Quick destinations must be unique.');
 const search = createQuickSearch(records, Fuse);
 const ids = query => search(query).map(result => result.id);
@@ -40,7 +40,10 @@ for (const [query, id] of [
   ['MBA 在读', 'resume-education'], ['苏州科技大学', 'resume-education'],
   ['天津渤海', 'resume-education'], ['Erick Zhang', 'about']
 ]) assert.equal(search(query)[0]?.id, id, query);
-assert.deepEqual(ids('世界杯'), ['project-worldcup']);
+assert.deepEqual(ids('世界杯'), ['project-worldcup', 'cases/worldcup/#evaluation']);
+for (const query of ['回测口径', '方向命中', '比分误差', 'World Cup backtest']) {
+  assert.equal(ids(query)[0], 'cases/worldcup/#evaluation', query);
+}
 assert.deepEqual(ids('Amiweave'), ['project-amiweave', 'cases/amiweave/#delivery']);
 for (const query of ['找回下载', 'Creem 回调', '月饼样张', '商品结构化数据']) {
   assert.equal(ids(query)[0], 'cases/amiweave/#delivery', query);
@@ -71,7 +74,7 @@ for (const [query, first] of [
 assert.ok(ids('知识库').includes('references.html#all-in-rag'), 'Keep the tutorial available alongside the service.');
 assert.equal(search('没有这个项目').length, 0);
 assert.equal(search('xyzq').length, 0);
-assert.equal(search('世').length, 1);
+assert.deepEqual(ids('世'), ['project-worldcup', 'cases/worldcup/#evaluation']);
 assert.deepEqual(search('').slice(0, 6).map(item => item.id), [
   'project-hyaloria', 'project-hyaloria-playground', 'project-amiweave', 'project-jmsai', 'project-worldcup', 'project-astrrot'
 ]);

@@ -2,7 +2,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote, urljoin
 from xml.etree import ElementTree
-import hashlib, json
+import csv, hashlib, json
 
 root = Path(__file__).resolve().parents[1]
 dist = root / 'dist'
@@ -50,6 +50,18 @@ case_urls = [f"https://erick-huazi.github.io/cases/{case['slug']}/" for case in 
 assert sorted(url for url in listed_urls if url and '/cases/' in url) == sorted(case_urls), 'Case sitemap and content records disagree'
 for name, url in zip(case_files, case_urls):
     assert pages[name].canonicals == [url], f'Canonical URL mismatch in {name}'
+
+# The public download is the same set of match records used to build the evaluation table.
+snapshot = json.loads((root / 'src/worldcup-reviews.json').read_text(encoding='utf-8'))
+with (dist / 'assets/worldcup-reviews.csv').open(encoding='utf-8-sig', newline='') as stream:
+    published = list(csv.DictReader(stream))
+assert len(published) == len(snapshot['reviews']) > 0, 'World Cup CSV row count has drifted'
+for row, record in zip(published, snapshot['reviews']):
+    assert [row['球队一'], row['球队二']] == [record['home'], record['away']]
+    assert [int(row['球队一进球']), int(row['球队二进球'])] == record['score']
+    assert row['方向判定'] == ('命中' if record['hit'] else '未命中')
+    assert int(row['比分误差（球）']) == record['error'] and row['日期'] == record['match'][:10]
+    assert row['单场复盘'] == urljoin(snapshot['source'], record['match'] + '.html')
 
 # Check résumé proof links against the actual published pages, including cross-page fragments.
 for name in ['resume/index.html', *case_files]:
