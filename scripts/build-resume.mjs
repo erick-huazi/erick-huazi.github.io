@@ -1,19 +1,27 @@
-import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { chromium } from 'playwright-core';
 import { renderResumePage } from './render-resume-page.mjs';
+import { renderEngineeringCases } from './render-engineering-case.mjs';
 import { renderResumeText } from './render-resume-text.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const origin = 'http://127.0.0.1';
 const output = resolve(dist, 'assets/erick-zhang-resume.pdf');
-const temporary = resolve(dirname(output), '.resume-' + randomUUID() + '.pdf');
-const readerOutput = resolve(dist, 'resume/index.html');
-const readerTemporary = readerOutput + '.' + randomUUID() + '.tmp';
-const textOutput = resolve(dist, 'assets/erick-zhang-resume.txt');
-const textTemporary = textOutput + '.' + randomUUID() + '.tmp';
+const caseData = JSON.parse(await readFile(new URL('../src/engineering-cases.json', import.meta.url), 'utf8'));
+const slugs = caseData.map(item => item.slug);
+if (new Set(slugs).size !== slugs.length || !slugs.every(slug => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))) {
+  throw new Error('Engineering case slugs must be unique URL segments');
+}
+const pending = [];
+async function stage(destination, write) {
+  await mkdir(dirname(destination), { recursive: true });
+  const temporary = destination + '.' + randomUUID() + '.tmp';
+  pending.push({ temporary, destination });
+  await write(temporary);
+}
 const browser = await chromium.launch({ channel: process.env.PORTFOLIO_BROWSER_CHANNEL || 'chrome' });
 try {
   const page = await browser.newPage({ javaScriptEnabled: false, reducedMotion: 'reduce', serviceWorkers: 'block' });
@@ -31,15 +39,16 @@ try {
   await page.evaluate(() => document.fonts.ready);
   const html = await renderResumePage(page);
   const plainText = await renderResumeText(page, html);
-  await mkdir(dirname(readerOutput), { recursive: true });
-  await writeFile(readerTemporary, html, 'utf8');
-  await writeFile(textTemporary, plainText, 'utf8');
-  await page.pdf({ path: temporary, preferCSSPageSize: true, printBackground: true, tagged: true });
-  await rename(temporary, output);
-  await rename(readerTemporary, readerOutput);
-  await rename(textTemporary, textOutput);
-  console.log('Generated ' + [readerOutput, output, textOutput].join(', '));
+  const casePages = await renderEngineeringCases(page, caseData);
+  for (const { slug, html: caseHtml } of casePages) {
+    await stage(resolve(dist, 'cases', slug, 'index.html'), file => writeFile(file, caseHtml, 'utf8'));
+  }
+  await stage(resolve(dist, 'resume/index.html'), file => writeFile(file, html, 'utf8'));
+  await stage(resolve(dist, 'assets/erick-zhang-resume.txt'), file => writeFile(file, plainText, 'utf8'));
+  await stage(output, file => page.pdf({ path: file, preferCSSPageSize: true, printBackground: true, tagged: true }));
+  for (const { temporary, destination } of pending) await rename(temporary, destination);
+  console.log('Generated ' + pending.map(item => item.destination).join(', '));
 } finally {
   await browser.close();
-  await Promise.all([temporary, readerTemporary, textTemporary].map(path => rm(path, { force: true })));
+  await Promise.all(pending.map(item => rm(item.temporary, { force: true })));
 }

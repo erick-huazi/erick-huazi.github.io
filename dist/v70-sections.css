@@ -476,3 +476,7 @@ html.js .project-directory:has(+.archive-projects[open]){display:none}
 
 /* comfortable pointer targets for inline utility links */
 .case-image-label a,.project-directory a,.case-facts a,.offer-related a{padding-block:5px 4px}
+
+.engineering-entry{margin:4px 0 12px}
+.engineering-entry a{display:inline-flex;align-items:center;gap:.4em;min-height:40px;color:var(--ink);font-weight:650;text-decoration:underline;text-underline-offset:.25em}
+@media print{#work .engineering-entry{display:none!important}}

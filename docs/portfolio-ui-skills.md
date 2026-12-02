@@ -181,3 +181,15 @@ WPT 的用例定位到折叠区域内部的子元素。定位到折叠控件自�
 | [Daylon · PDF Accessibility Remediation](https://github.com/Daylon/skill-pdf-accessibility-remediation/blob/6d08cb6f0d743aadd4c00bf718e8b0479d9fecbe/SKILL.md) | 37 | 29 | 16 | 8 | 90/100 | 把实际页面与文本顺序逐段对照。直接调整来源 HTML/CSS，让技能在教育之前完整结束，并将预期写入回归。 |
 
 [PDF 验收脚本](../scripts/check-resume-pdf.py) · [阅读与分享回归](../scripts/check-resume-reader.mjs)
+
+## 技术面试中的两个工程案例 · 2026-12-02
+
+选型围绕三个问题展开：面试官能否认出候选人负责的部分，是否能从技术过程找到真实资料，以及协作设计能否转化为可检查的场景。按岗位匹配 40 分、证据约束 30 分、静态站适配 20 分和复验成本 10 分评分。
+
+| GitHub skill | 匹配 | 证据 | 适配 | 复验 | 本站适配分 | 本轮采用 |
+|---|---:|---:|---:|---:|---:|---|
+| [Project Deep Dive Interview](https://github.com/doctCui/project-deep-dive-interview-skill/blob/11c9fad7cdedd44b5517f42888d47ea5cc9dcebf/project-deep-dive-interview/SKILL.md) | 39 | 30 | 19 | 9 | 97/100 | 两个案例引用既有任职和个人职责；六 Agent 的故障场景、建议解法和测试样例在独立小节呈现。 |
+| [Reactive Resume · Interview Prep](https://github.com/reactive-resume/skills/blob/38f48f0d5b37fa8cf78bf7f042fad9fec4c2470a/skills/interview-prep/SKILL.md) | 39 | 28 | 18 | 9 | 94/100 | 从使用场景进入个人动作和交付物。提供产品原图、拍摄日期、原站入口；JMSAI 的每一个建议方案对应一项可复现的验收条件。 |
+| [Microsoft HVE Core · C4 Architecture](https://github.com/microsoft/hve-core/blob/c7a549ff68d2ad96257e36abe0e724cada063002/.github/skills/hve-core/c4-architecture/SKILL.md) | 33 | 29 | 17 | 9 | 88/100 | 采用系统上下文视图的表达方式，写清调用方、动作及目标。HYALORIA 的端点口径链接到公开接口文档，JMSAI 的数据来源及模型接入按已确认履历表述。 |
+
+[案例内容源](../src/engineering-cases.json) · [生成器](../scripts/render-engineering-case.mjs) · [浏览器回归](../scripts/check-engineering-cases.mjs)

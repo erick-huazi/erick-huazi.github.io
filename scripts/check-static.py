@@ -23,7 +23,9 @@ class Document(HTMLParser):
         for item in attrs.get('srcset','').split(','):
             if item.strip(): self.refs.append(item.strip().split()[0])
 pages = {}
-for name in ['index.html','references.html','404.html','references/index.html','resume/index.html']:
+engineering_cases = json.loads((root / 'src/engineering-cases.json').read_text(encoding='utf-8'))
+case_files = [f"cases/{case['slug']}/index.html" for case in engineering_cases]
+for name in ['index.html','references.html','404.html','references/index.html','resume/index.html', *case_files]:
     source=(dist/name).read_text(encoding='utf-8')
     assert 'huazi-ai-studio.erickzhang09.chatgpt.site' not in source
     page=Document();page.feed(source)
@@ -39,14 +41,15 @@ for name in ['index.html','references.html','404.html','references/index.html','
         assert target.resolve().is_relative_to(dist.resolve()), 'Local asset leaves dist: '+ref
         assert target.is_file(), 'Missing local asset: '+ref
 # Check résumé proof links against the actual published pages, including cross-page fragments.
-for href in pages['resume/index.html'].links:
-    url = urlsplit(urljoin('/resume/', href))
-    if url.scheme or url.netloc or not url.fragment:
-        continue
-    target = unquote(url.path).lstrip('/')
-    if url.path.endswith('/'):
-        target += 'index.html'
-    assert target in pages and unquote(url.fragment) in pages[target].ids, 'Missing résumé link target: '+href
+for name in ['resume/index.html', *case_files]:
+    for href in pages[name].links:
+        url = urlsplit(urljoin('/' + name, href))
+        if url.scheme or url.netloc or not url.fragment:
+            continue
+        target = unquote(url.path).lstrip('/')
+        if url.path.endswith('/'):
+            target += 'index.html'
+        assert target in pages and unquote(url.fragment) in pages[target].ids, f'Missing link target in {name}: {href}'
 data=json.loads((root/'src/reference-library.json').read_text(encoding='utf-8'))
 assert len(data['cases'])==9 and len(data['learning'])==3
 template=(dist/'assets/fde-project-brief.txt').read_text(encoding='utf-8')

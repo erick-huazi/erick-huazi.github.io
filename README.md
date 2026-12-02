@@ -3,6 +3,8 @@
 更新履历后运行 `npm run build`，再运行 `npm run build:resume`（使用本机 Chrome）从同一份首页内容生成招聘阅读页、公开 PDF 和适合粘贴到招聘表单的 UTF-8 纯文本简历。发布文件位于 `dist/resume/index.html` 和 `dist/assets/erick-zhang-resume.{pdf,txt}`。
 
 
+同一构建还从 `src/engineering-cases.json` 与首页项目资料生成 `dist/cases/hyaloria/index.html` 和 `dist/cases/jmsai/index.html`，可从作品或简历进入。
+
 导出后运行 `python scripts/check-resume-pdf.py`，核对两种文本顺序、A4 分页和链接。此项本地检查使用 PyMuPDF（`python -m pip install pymupdf`）。
 
 公开访问：https://erick-huazi.github.io/  

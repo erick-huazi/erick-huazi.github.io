@@ -10,6 +10,7 @@ import { checkWechatCard, checkContactCopy } from './check-contact.mjs';
 import { checkCatalogNavigation, checkCaseSharing } from './check-catalog.mjs';
 import { checkDiscovery, checkSharedComparison } from './check-reference-discovery.mjs';
 import { checkResume } from './check-resume.mjs';
+import { checkEngineeringCases } from './check-engineering-cases.mjs';
 import { checkResumeReader, checkResumeSharing } from './check-resume-reader.mjs';
 import { checkHeroEntry, checkMotionSettings } from './check-home-motion.mjs';
 import { checkMotionWork } from './check-motion-work.mjs';
@@ -215,6 +216,7 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1280, 800]])
     ['shared comparison', page => checkSharedComparison(page, origin)],
     ['resume and print', page => checkResume(page, origin)],
     ['resume sharing', page => checkResumeSharing(page, origin, auditRegion)],
+    ['engineering cases', page => checkEngineeringCases(page, origin, auditRegion)],
     ['resume reader', page => checkResumeReader(page, origin, auditRegion)],
     ['hero entry', page => checkHeroEntry(page, origin)],
     ['motion settings', page => checkMotionSettings(page, origin)]
