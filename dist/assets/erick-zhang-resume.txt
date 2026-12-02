@@ -46,7 +46,7 @@ HYALORIA API  |  核心开发 · 协作上线
 
 HYALORIA Playground  |  HYALORIA · 创作模块
 图片、视频与音乐创作，在一个工作台切换。
-负责工作台前端与模型服务的联调，把素材输入、模式切换与参数设置接入生成流程。
+设计并实现工作台的素材输入、创作模式切换和生成参数配置，联调前端与图片、视频模型服务。
 案例 https://erick-huazi.github.io/#project-hyaloria-playground
 
 Amiweave · Chinese Culture Studio  |  产品设计 · 全链路开发

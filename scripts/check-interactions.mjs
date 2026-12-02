@@ -73,6 +73,24 @@ async function checkGallery(page) {
   assert.ok(await trigger.evaluate(a => a === document.activeElement), 'Return focus to the original case');
 }
 
+async function checkGeo(page) {
+  await page.goto(new URL('/#geo', origin).href);
+  const section = page.getByRole('region', { name: /GEO 生成式引擎优化/ });
+  const title = section.getByRole('heading', { level: 2 });
+  assert.ok(await title.isVisible());
+  assert.equal(await page.locator('#nav-links a[href="#geo"]').count(), 1);
+  const toggle = section.locator('summary');
+  await toggle.press('Enter');
+  assert.ok(await section.getByText(/比较两个时间段时/).isVisible());
+  assert.ok(await section.locator('details').evaluate(el => el.open));
+  assert.ok(await section.evaluate(el => el.scrollWidth <= document.documentElement.clientWidth));
+  await auditRegion(page, '#geo');
+  await section.getByRole('link', { name: /核对逐场复盘/ }).press('Enter');
+  await page.waitForURL(new URL('cases/worldcup/#evaluation', origin).href);
+  await page.goBack();
+  await page.waitForURL(new URL('/#geo', origin).href);
+}
+
 async function checkQuickSearch(page) {
   const exactOnly = page.viewportSize().width === 320;
   let blockedFuse = false;
@@ -211,7 +229,7 @@ async function checkComparison(page) {
 
 for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1280, 800]]) {
   const workflows = [
-    ['gallery', checkGallery], ['quick search', checkQuickSearch], ['comparison', checkComparison],
+    ['gallery', checkGallery], ['quick search', checkQuickSearch], ['GEO reading', checkGeo], ['comparison', checkComparison],
     ['viewer zoom', page => checkViewerZoom(page, origin)],
     ['viewer recovery', page => checkViewerRecovery(page, origin, auditRegion)],
     ['viewer case detail', page => checkViewerDetail(page, origin)],

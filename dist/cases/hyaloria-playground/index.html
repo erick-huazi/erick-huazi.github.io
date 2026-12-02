@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>HYALORIA Playground · 工程案例｜张建华 Erick Zhang</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f9f8f3"><meta name="description" content="我负责把创作者在工作台选定的素材、模式和参数接到模型服务。用产品的公开接口作例子，一张图片可以直接取得下载地址，一段视频则需要先领到任务编号。"><link rel="canonical" href="https://erick-huazi.github.io/cases/hyaloria-playground/"><link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/engineering-case.css"><meta property="og:type" content="article"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="HYALORIA Playground · 工程案例｜张建华 Erick Zhang"><meta property="og:description" content="我负责把创作者在工作台选定的素材、模式和参数接到模型服务。用产品的公开接口作例子，一张图片可以直接取得下载地址，一段视频则需要先领到任务编号。"><meta property="og:url" content="https://erick-huazi.github.io/cases/hyaloria-playground/"><meta property="og:image" content="https://erick-huazi.github.io/assets/hyaloria-playground-screen-1400.webp"><meta property="og:image:alt" content="HYALORIA Playground 空白工作台实屏：图片、视频、音乐和智能模式，以及素材输入与生成设置"><meta name="twitter:card" content="summary_large_image"></head><body><a href="#main" class="skip">跳到案例正文</a><header class="masthead wrap"><span class="identity">张建华 Erick Zhang</span><a href="/resume/#project-hyaloria-playground">返回个人简历</a></header><main id="main" class="wrap" tabindex="-1"><header class="intro"><h1>HYALORIA Playground</h1><p class="headline">同一只咖啡杯，怎样做成一张海报和一段短片？</p><p class="scenario">我负责把创作者在工作台选定的素材、模式和参数接到模型服务。用产品的公开接口作例子，一张图片可以直接取得下载地址，一段视频则需要先领到任务编号。</p><nav class="case-nav" aria-label="项目导航"><a href="#implementation">技术过程</a><a href="#inputs">对照图片与视频请求</a><a href="#evidence">产品实屏</a><a href="https://api.hyaloria.cn/playground">访问工作台（需登录）</a></nav></header><div class="case-body has-inputs"><section id="responsibility" aria-labelledby="duty-heading"><h2 id="duty-heading">我的职责</h2><p>设计并实现工作台的素材输入、创作模式切换和生成参数配置，联调前端与图片、视频模型服务。</p><p class="attribution">HYALORIA · 创作模块 · <a href="/#experience-zhuhun">上海筑魂网络科技有限公司</a></p></section><section id="implementation" aria-labelledby="steps-heading"><h2 id="steps-heading">技术过程</h2><ol class="steps"><li><h3>接入素材和模式选择</h3><p>我负责把工作台的素材输入、模式切换和参数设置接到生成流程。图片、视频和音乐共用一个创作入口，创作者可以先选择要交付的内容，再配置这次生成。</p></li><li><h3>把画幅放进正确的字段</h3><p>在公开接口中，同一个画幅选项有两种写法。图片把画幅放在 generationConfig.imageConfig.aspectRatio，视频用顶层的 ratio；视频时长 duration 也是独立字段。</p></li><li><h3>跟踪视频任务直到交付</h3><p>视频接口返回任务编号后，调用方可以用同一个编号查看进度。状态为 completed 时才取视频文件；如果中途断线，已有编号可以继续查询。</p><a href="https://api.hyaloria.cn/docs#video" class="source">核对视频任务状态与下载条件</a></li></ol></section><section id="inputs" tabindex="-1" aria-labelledby="inputs-heading"><h2 id="inputs-heading">同一个创作需求，两种模型请求</h2><p class="request-brief">为一家咖啡店制作新品物料。画面主体是晨光下的一只白瓷咖啡杯，店里想要一张方形海报和一段能看见蒸汽升起的横屏短片。</p><fieldset class="request-picker"><legend>切换请求示例</legend><label><input type="radio" name="request-mode" value="image" aria-controls="request-image" checked="">图片</label><label><input type="radio" name="request-mode" value="video" aria-controls="request-video">视频</label><article id="request-image" aria-labelledby="image-heading"><div class="request-reading"><h3 id="image-heading">一张方形海报</h3><p>选择 1K 分辨率、1:1 画幅，把静态画面写入提示词。</p><h4>提交后怎样取得作品</h4><p>请求指定返回 URL。完成后从 data[0].url 读取这张海报的下载地址。</p><a href="https://api.hyaloria.cn/docs#image">核对图片接口文档</a></div><div class="request-specimen"><p><code>POST /v1/images/generations</code></p><pre><code>{
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "晨光下，一只白瓷咖啡杯放在木桌上，方形新品海报。"
+        }
+      ]
+    }
+  ],
+  "generationConfig": {
+    "responseModalities": [
+      "TEXT",
+      "IMAGE"
+    ],
+    "model": "gpt-image-2.6-flare",
+    "imageConfig": {
+      "aspectRatio": "1:1",
+      "imageSize": "1K"
+    }
+  },
+  "response_format": "url"
+}</code></pre></div></article><article id="request-video" aria-labelledby="video-heading"><div class="request-reading"><h3 id="video-heading">一段五秒横屏短片</h3><p>选择 5 秒、720p、16:9。提示词交代蒸汽的变化，时长、分辨率和画幅分别传给模型。</p><h4>提交后怎样取得作品</h4><p>先保存响应中的 id。用 GET /v1/videos/{id} 查询状态，等到 completed 后，用同一把 API Key 请求 GET /v1/videos/{id}/content 取回视频。</p><a href="https://api.hyaloria.cn/docs#video">核对视频接口文档</a></div><div class="request-specimen"><p><code>POST /v1/videos</code></p><pre><code>{
+  "model": "Seedance 2.0",
+  "prompt": "晨光下，一只白瓷咖啡杯放在木桌上。镜头静止，蒸汽慢慢升起。",
+  "duration": 5,
+  "resolution": "720p",
+  "ratio": "16:9"
+}</code></pre></div></article></fieldset><p class="request-note">作品集静态示例，按公开文档编写。切换示例仅改变本页显示。</p></section><section id="evidence" aria-labelledby="evidence-heading"><h2 id="evidence-heading">产品实屏</h2><figure><a class="screen" href="/assets/hyaloria-playground-screen-1400.webp" aria-label="查看HYALORIA Playground实屏原图"><img src="/assets/hyaloria-playground-screen-1400.webp" width="725" height="604" alt="HYALORIA Playground 空白工作台实屏：图片、视频、音乐和智能模式，以及素材输入与生成设置" decoding="async"></a><figcaption><div class="capture-date">截图于 <time datetime="2026-10-28">2026.10.28</time></div><p>这张实屏记录了工作台的素材入口、模式选择和生成设置。图片与视频的请求示例依据公开接口文档编写。</p></figcaption></figure><div class="companion"><a href="/cases/hyaloria/">阅读同一产品的多模型 API 网关案例</a><a href="/assets/hyaloria-screen-1400.webp">查看HYALORIA API实屏原图</a></div></section></div></main><footer class="wrap"><a href="/resume/#project-hyaloria-playground">返回简历中的HYALORIA Playground</a> · <a href="/#project-hyaloria-playground">返回作品集</a></footer></body></html>

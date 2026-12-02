@@ -25,6 +25,7 @@
     "caption": "首页展示了面向开发者的统一模型入口，以及通往创作工作台的入口。",
     "companion": {
       "projectId": "project-hyaloria-playground",
+      "url": "/cases/hyaloria-playground/",
       "label": "查看同一产品的 Playground 工作台"
     },
     "relations": [
@@ -39,6 +40,73 @@
         "to": "模型服务"
       }
     ]
+  },
+  {
+    "slug": "hyaloria-playground",
+    "projectId": "project-hyaloria-playground",
+    "headline": "同一只咖啡杯，怎样做成一张海报和一段短片？",
+    "scenario": "我负责把创作者在工作台选定的素材、模式和参数接到模型服务。用产品的公开接口作例子，一张图片可以直接取得下载地址，一段视频则需要先领到任务编号。",
+    "steps": [
+      {
+        "label": "接入素材和模式选择",
+        "text": "我负责把工作台的素材输入、模式切换和参数设置接到生成流程。图片、视频和音乐共用一个创作入口，创作者可以先选择要交付的内容，再配置这次生成。"
+      },
+      {
+        "label": "把画幅放进正确的字段",
+        "text": "在公开接口中，同一个画幅选项有两种写法。图片把画幅放在 generationConfig.imageConfig.aspectRatio，视频用顶层的 ratio；视频时长 duration 也是独立字段。"
+      },
+      {
+        "label": "跟踪视频任务直到交付",
+        "text": "视频接口返回任务编号后，调用方可以用同一个编号查看进度。状态为 completed 时才取视频文件；如果中途断线，已有编号可以继续查询。",
+        "source": { "label": "核对视频任务状态与下载条件", "url": "https://api.hyaloria.cn/docs#video" }
+      }
+    ],
+    "caption": "这张实屏记录了工作台的素材入口、模式选择和生成设置。图片与视频的请求示例依据公开接口文档编写。",
+    "companion": {
+      "projectId": "project-hyaloria",
+      "url": "/cases/hyaloria/",
+      "label": "阅读同一产品的多模型 API 网关案例"
+    },
+    "inputs": {
+      "heading": "同一个创作需求，两种模型请求",
+      "brief": "为一家咖啡店制作新品物料。画面主体是晨光下的一只白瓷咖啡杯，店里想要一张方形海报和一段能看见蒸汽升起的横屏短片。",
+      "modes": [
+        {
+          "id": "image",
+          "label": "图片",
+          "title": "一张方形海报",
+          "choices": "选择 1K 分辨率、1:1 画幅，把静态画面写入提示词。",
+          "endpoint": "POST /v1/images/generations",
+          "body": {
+            "contents": [{ "role": "user", "parts": [{ "text": "晨光下，一只白瓷咖啡杯放在木桌上，方形新品海报。" }] }],
+            "generationConfig": {
+              "responseModalities": ["TEXT", "IMAGE"],
+              "model": "gpt-image-2.6-flare",
+              "imageConfig": { "aspectRatio": "1:1", "imageSize": "1K" }
+            },
+            "response_format": "url"
+          },
+          "result": "请求指定返回 URL。完成后从 data[0].url 读取这张海报的下载地址。",
+          "docs": "https://api.hyaloria.cn/docs#image"
+        },
+        {
+          "id": "video",
+          "label": "视频",
+          "title": "一段五秒横屏短片",
+          "choices": "选择 5 秒、720p、16:9。提示词交代蒸汽的变化，时长、分辨率和画幅分别传给模型。",
+          "endpoint": "POST /v1/videos",
+          "body": {
+            "model": "Seedance 2.0",
+            "prompt": "晨光下，一只白瓷咖啡杯放在木桌上。镜头静止，蒸汽慢慢升起。",
+            "duration": 5,
+            "resolution": "720p",
+            "ratio": "16:9"
+          },
+          "result": "先保存响应中的 id。用 GET /v1/videos/{id} 查询状态，等到 completed 后，用同一把 API Key 请求 GET /v1/videos/{id}/content 取回视频。",
+          "docs": "https://api.hyaloria.cn/docs#video"
+        }
+      ]
+    }
   },
   {
     "slug": "amiweave",

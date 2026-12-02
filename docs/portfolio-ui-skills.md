@@ -241,3 +241,14 @@ WPT 的用例定位到折叠区域内部的子元素。定位到折叠控件自�
 | [Dean Peters · User Story Mapping](https://github.com/deanpeters/Product-Manager-Skills/blob/476ae12917b8e77609eb956bcc2203a4e4ec857d/skills/user-story-mapping/SKILL.md#L39-L48) | 38 | 27 | 19 | 9 | 93/100 | 沿同一个场景依次展开事实、想法和行动。用三个具体动作讲清这段体验，版本、功能与个人职责在旁边另有出处。 |
 
 [Astrrot 工程案例](https://erick-huazi.github.io/cases/astrrot/) · [浏览器验收](../scripts/check-engineering-cases.mjs)
+
+## HYALORIA Playground · 从创作选项读懂模型请求
+
+一位招聘方看到工作台实屏后，能否说清楚一张方形海报和一段五秒短片分别要传哪些参数、怎样取回成品？评分按任务匹配（40）、证据约束（30）、静态站适配（20）和可复验性（10）相加。两个 skill 用于设计与检查案例，HYALORIA 字段按产品自己的文档核对。
+
+| GitHub skill | 匹配 | 证据 | 适配 | 复验 | 本站适配分 | 落地与取舍 |
+|---|---:|---:|---:|---:|---:|---|
+| [fal 社区 · genmedia](https://github.com/fal-ai-community/skills/blob/ca79376d624d244e601f9182fa80b5bf66efec9c/skills/genmedia/SKILL.md#L14-L29) | 39 | 29 | 18 | 10 | 96/100 | 采用先核对模型输入、再区分直接返回与轮询任务的方法。切换同一份咖啡杯需求，可以看到哪一方返回作品地址、哪一方返回任务编号，以及何时取回文件。 |
+| [PnP Copilot Prompts · API Docs Generator](https://github.com/pnp/copilot-prompts/blob/cb690b4c0358715ccea5857a78410ca02a476143/samples/skills/api-docs-generator/SKILL.md#L48-L68) | 37 | 30 | 18 | 10 | 95/100 | 把方法、路径、请求体和响应字段放在同一阅读位置。两份代码分别是可解析的 JSON，能按公开示例逐项检查参数名、嵌套层级和字段类型。 |
+
+[查看请求对照](https://erick-huazi.github.io/cases/hyaloria-playground/#inputs) · [HYALORIA 图片接口](https://api.hyaloria.cn/docs#image) · [HYALORIA 视频接口](https://api.hyaloria.cn/docs#video)

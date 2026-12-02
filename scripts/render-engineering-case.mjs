@@ -150,6 +150,29 @@ export async function renderEngineeringCases(page, cases) {
       }
       const evaluation = record.evaluation && renderEvaluation(record.evaluation);
 
+      const inputs = record.inputs;
+      const requestExamples = inputs && el('section', { id: 'inputs', tabindex: '-1', 'aria-labelledby': 'inputs-heading' },
+        el('h2', { id: 'inputs-heading' }, inputs.heading),
+        el('p', { class: 'request-brief' }, inputs.brief),
+        el('fieldset', { class: 'request-picker' },
+          el('legend', {}, '切换请求示例'),
+          ...inputs.modes.map((mode, i) =>
+            el('label', {}, el('input', {
+              type: 'radio', name: 'request-mode', value: mode.id, 'aria-controls': 'request-' + mode.id,
+              ...(i === 0 ? { checked: '' } : {})
+            }), mode.label)),
+          ...inputs.modes.map(mode =>
+            el('article', { id: 'request-' + mode.id, 'aria-labelledby': mode.id + '-heading' },
+              el('div', { class: 'request-reading' },
+                el('h3', { id: mode.id + '-heading' }, mode.title),
+                el('p', {}, mode.choices),
+                el('h4', {}, '提交后怎样取得作品'), el('p', {}, mode.result),
+                link(mode.docs, '核对' + mode.label + '接口文档')),
+              el('div', { class: 'request-specimen' },
+                el('p', {}, el('code', {}, mode.endpoint)),
+                el('pre', {}, el('code', {}, JSON.stringify(mode.body, null, 2))))))),
+        el('p', { class: 'request-note' }, '作品集静态示例，按公开文档编写。切换示例仅改变本页显示。'));
+
       const sample = record.walkthrough;
       const walkthrough = sample && el('section',
         { id: 'walkthrough', tabindex: '-1', 'aria-labelledby': 'walkthrough-heading' },
@@ -211,7 +234,7 @@ export async function renderEngineeringCases(page, cases) {
         const companion = required('#' + CSS.escape(record.companion.projectId));
         const companionShot = capture(companion);
         evidence.append(el('div', { class: 'companion' },
-          link('/#' + companion.id, record.companion.label),
+          link(record.companion.url, record.companion.label),
           link(companionShot.path, '查看' + read('h3', companion) + '实屏原图')));
       }
 
@@ -219,22 +242,25 @@ export async function renderEngineeringCases(page, cases) {
         el('h1', {}, title), el('p', { class: 'headline' }, headline), el('p', { class: 'scenario' }, scenario),
         el('nav', { class: 'case-nav', 'aria-label': '项目导航' },
           link('#implementation', '技术过程'),
+          ...(inputs ? [link('#inputs', '对照图片与视频请求')] : []),
           ...(delivery ? [link('#delivery', '查看教材交付')] : []),
           ...(evaluation ? [link('#evaluation', '查看回测结果')] : []),
           ...(walkthrough ? [link('#walkthrough', '展开思维记录')] : []),
           ...(coordination ? [link('#coordination', '协作问题'), link('#replay', '分步推演')] : []),
           link('#evidence', evidenceTitle),
           illustration ? link('/#' + projectId, '返回作品集') :
-            link(required('.case-footer a.btn', project).href, '访问产品原站')));
+            link(required('.case-footer a.btn', project).href,
+              project.querySelector('.case-access-note') ? '访问工作台（需登录）' : '访问产品原站')));
       doc.body.append(
         link('#main', '跳到案例正文', { class: 'skip' }),
         el('header', { class: 'masthead wrap' },
           el('span', { class: 'identity' }, fullName),
           link(resumeUrl, '返回个人简历')),
         el('main', { id: 'main', class: 'wrap', tabindex: '-1' }, intro,
-          el('div', { class: ['case-body', coordination && 'has-coordination', delivery && 'has-delivery', evaluation && 'has-evaluation', walkthrough && 'has-walkthrough'].filter(Boolean).join(' ') },
-            duties, process, ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), ...(evaluation ? [evaluation] : []), ...(walkthrough ? [walkthrough] : []), evidence)),
-        el('footer', { class: 'wrap' }, link(resumeUrl, '返回简历中的' + title)));
+          el('div', { class: ['case-body', coordination && 'has-coordination', delivery && 'has-delivery', evaluation && 'has-evaluation', walkthrough && 'has-walkthrough', inputs && 'has-inputs'].filter(Boolean).join(' ') },
+            duties, process, ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), ...(evaluation ? [evaluation] : []), ...(walkthrough ? [walkthrough] : []), ...(inputs ? [requestExamples] : []), evidence)),
+        el('footer', { class: 'wrap' }, link(resumeUrl, '返回简历中的' + title),
+          ...(inputs ? [' · ', link('/#' + projectId, '返回作品集')] : [])));
       return { slug, html: '<!doctype html>\n' + doc.documentElement.outerHTML + '\n' };
     });
   }, cases);

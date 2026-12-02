@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const publicOrigin = 'https://erick-huazi.github.io';
-const projects = ['hyaloria', 'amiweave', 'jmsai', 'worldcup', 'astrrot'];
+const projects = ['hyaloria', 'hyaloria-playground', 'amiweave', 'jmsai', 'worldcup', 'astrrot'];
 
 async function follow(link, page, destination) {
   assert.ok(await link.isVisible(), 'Entry is visible: ' + destination);
@@ -219,6 +219,57 @@ async function checkForecastEvaluation(page, caseUrl) {
   assert.ok(await section.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
 }
 
+async function checkPlaygroundInputs(page, caseUrl, card) {
+  assert.match(await page.getByRole('link', { name: /登录/ }).getAttribute('href'), /^https:\/\/api\.hyaloria\.cn\/playground$/);
+  const gateway = page.locator('a[href="/cases/hyaloria/"]').first();
+  await follow(gateway, page, new URL('/cases/hyaloria/', caseUrl).href);
+  await page.goBack();
+  const home = page.locator('a[href="/#project-hyaloria-playground"]').first();
+  await follow(home, page, new URL('/#project-hyaloria-playground', caseUrl).href);
+  assert.equal((await page.locator('article:target h3').innerText()).trim(), card.title);
+  await page.goBack();
+  await follow(page.locator('nav a[href="#inputs"]'), page, caseUrl + '#inputs');
+  await page.reload();
+  const section = page.locator('#inputs:target');
+  const image = section.getByRole('radio', { name: /图片/ });
+  const video = section.getByRole('radio', { name: /视频/ });
+  const panels = section.locator('article');
+  assert.equal(await section.getByRole('radio').count(), 2);
+  assert.equal(await panels.count(), 2);
+  assert.match(await section.innerText(), /公开.*文档|文档.*示例/);
+  const imagePanel = panels.filter({ has: page.locator('a[href="https://api.hyaloria.cn/docs#image"]') });
+  const videoPanel = panels.filter({ has: page.locator('a[href="https://api.hyaloria.cn/docs#video"]') });
+  assert.ok(await image.isChecked());
+  assert.ok(await imagePanel.isVisible() && await videoPanel.isHidden());
+  const imageRequest = JSON.parse(await imagePanel.locator('pre code').innerText());
+  assert.deepEqual(imageRequest.generationConfig.imageConfig, { aspectRatio: '1:1', imageSize: '1K' });
+  assert.equal(imageRequest.response_format, 'url');
+  assert.match(await imagePanel.innerText(), /data\[0\]\.url/);
+  await section.focus();
+  await page.keyboard.press('Tab');
+  assert.ok(await image.evaluate(el => el === document.activeElement), 'The selected mode is in the Tab order');
+  await page.keyboard.press('ArrowRight');
+  assert.ok(await video.isChecked());
+  assert.ok(await video.evaluate(el => el === document.activeElement));
+  assert.ok(await videoPanel.isVisible() && await imagePanel.isHidden());
+  const videoRequest = JSON.parse(await videoPanel.locator('pre code').innerText());
+  assert.deepEqual([videoRequest.duration, videoRequest.resolution, videoRequest.ratio], [5, '720p', '16:9']);
+  const task = await videoPanel.innerText();
+  assert.match(task, /\bid\b/);
+  assert.match(task, /completed/);
+  assert.match(task, /\/v1\/videos\/\{id\}\/content/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    'Long endpoint names and sample requests must fit the page');
+  await page.emulateMedia({ media: 'print' });
+  try {
+    assert.ok(await imagePanel.isVisible() && await videoPanel.isVisible(), 'Print both request examples');
+  } finally {
+    await page.emulateMedia({ media: 'screen' });
+  }
+  await video.press('ArrowLeft');
+  assert.ok(await image.isChecked() && await imagePanel.isVisible() && await videoPanel.isHidden());
+}
+
 async function checkAmiweaveDelivery(page, caseUrl, responsibilities) {
   const duties = page.locator('#responsibility dl');
   assert.deepEqual(await duties.locator('dt').allTextContents(), responsibilities.map(row => row[0]));
@@ -371,6 +422,7 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       await follow(card.locator(entrySelector), visitor, caseUrl);
       await checkCaseContent(visitor, slug, facts);
       await checkCoordination(visitor, slug, caseUrl);
+      if (slug === 'hyaloria-playground') await checkPlaygroundInputs(visitor, caseUrl, facts);
       if (slug === 'amiweave') await checkAmiweaveDelivery(visitor, caseUrl, responsibilities);
       if (slug === 'worldcup') await checkForecastEvaluation(visitor, caseUrl);
       if (slug === 'astrrot') await checkAstrrotWalkthrough(visitor, caseUrl, facts);
