@@ -37,7 +37,13 @@ export async function renderEngineeringCases(page, cases) {
       const project = required('#' + CSS.escape(projectId));
       const title = read('h3', project);
       const employerAnchor = project.querySelector('.resume-case-employer');
-      const shot = capture(project);
+      const illustration = record.illustration;
+      const artwork = illustration && required('.case-shot img', project);
+      const shot = illustration ? {
+        path: assetPath(artwork.getAttribute('src')), width: artwork.getAttribute('width'),
+        height: artwork.getAttribute('height'), alt: artwork.alt
+      } : capture(project);
+      const evidenceTitle = illustration ? '历史资料与插画' : '产品实屏';
       const caseUrl = new URL('cases/' + slug + '/', site).href;
       const resumeUrl = '/resume/#' + projectId;
       const pageTitle = title + ' · 工程案例｜' + fullName;
@@ -144,6 +150,18 @@ export async function renderEngineeringCases(page, cases) {
       }
       const evaluation = record.evaluation && renderEvaluation(record.evaluation);
 
+      const sample = record.walkthrough;
+      const walkthrough = sample && el('section',
+        { id: 'walkthrough', tabindex: '-1', 'aria-labelledby': 'walkthrough-heading' },
+        el('h2', { id: 'walkthrough-heading' }, sample.heading),
+        el('div', { class: 'journal-example' },
+          el('div', { class: 'journal-prompt' },
+            el('blockquote', {}, sample.context), el('p', {}, sample.note)),
+          el('div', { class: 'journal-entries' }, ...sample.entries.map((entry, index) =>
+            el('details', index === 0 ? { open: '' } : {},
+              el('summary', {}, el('strong', {}, entry.label), ' ', entry.question),
+              el('p', {}, entry.answer))))));
+
       const coordination = record.coordination;
       if (coordination) doc.head.append(el('script', { src: '/coordination-replay.js', defer: '' }));
       const coordinationSection = coordination && el('section',
@@ -170,14 +188,25 @@ export async function renderEngineeringCases(page, cases) {
             el('ul', { class: 'replay-agents', 'aria-label': '本步的六份结果' }))));
 
       const evidence = el('section', { id: 'evidence', 'aria-labelledby': 'evidence-heading' },
-        el('h2', { id: 'evidence-heading' }, '产品实屏'),
-        el('figure', {},
+        el('h2', { id: 'evidence-heading' }, evidenceTitle));
+      if (illustration) {
+        evidence.append(el('figure', {},
+          el('div', { class: 'screen' }, el('img',
+            { src: shot.path, width: shot.width, height: shot.height, alt: shot.alt, loading: 'lazy', decoding: 'async' })),
+          el('figcaption', {}, el('p', {}, caption),
+            el('p', { class: 'capture-date' },
+              el('time', { datetime: illustration.checked }, illustration.checked), ' ', illustration.availability),
+            el('ul', { class: 'history-sources' }, ...illustration.sources.map(source =>
+              el('li', {}, link(source.url, source.label)))))));
+      } else {
+        evidence.append(el('figure', {},
           el('a', { class: 'screen', href: shot.path, 'aria-label': '查看' + title + '实屏原图' },
             el('img', { src: shot.path, width: shot.width, height: shot.height, alt: shot.alt, decoding: 'async' })),
           el('figcaption', {},
             el('div', { class: 'capture-date' }, '截图于 ',
               el('time', { datetime: shot.date }, shot.dateLabel)),
             el('p', {}, caption))));
+      }
       if (record.companion) {
         const companion = required('#' + CSS.escape(record.companion.projectId));
         const companionShot = capture(companion);
@@ -192,17 +221,19 @@ export async function renderEngineeringCases(page, cases) {
           link('#implementation', '技术过程'),
           ...(delivery ? [link('#delivery', '查看教材交付')] : []),
           ...(evaluation ? [link('#evaluation', '查看回测结果')] : []),
+          ...(walkthrough ? [link('#walkthrough', '展开思维记录')] : []),
           ...(coordination ? [link('#coordination', '协作问题'), link('#replay', '分步推演')] : []),
-          link('#evidence', '产品实屏'),
-          link(required('.case-footer a.btn', project).href, '访问产品原站')));
+          link('#evidence', evidenceTitle),
+          illustration ? link('/#' + projectId, '返回作品集') :
+            link(required('.case-footer a.btn', project).href, '访问产品原站')));
       doc.body.append(
         link('#main', '跳到案例正文', { class: 'skip' }),
         el('header', { class: 'masthead wrap' },
           el('span', { class: 'identity' }, fullName),
           link(resumeUrl, '返回个人简历')),
         el('main', { id: 'main', class: 'wrap', tabindex: '-1' }, intro,
-          el('div', { class: ['case-body', coordination && 'has-coordination', delivery && 'has-delivery', evaluation && 'has-evaluation'].filter(Boolean).join(' ') },
-            duties, process, ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), ...(evaluation ? [evaluation] : []), evidence)),
+          el('div', { class: ['case-body', coordination && 'has-coordination', delivery && 'has-delivery', evaluation && 'has-evaluation', walkthrough && 'has-walkthrough'].filter(Boolean).join(' ') },
+            duties, process, ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), ...(evaluation ? [evaluation] : []), ...(walkthrough ? [walkthrough] : []), evidence)),
         el('footer', { class: 'wrap' }, link(resumeUrl, '返回简历中的' + title)));
       return { slug, html: '<!doctype html>\n' + doc.documentElement.outerHTML + '\n' };
     });

@@ -68,7 +68,7 @@ World Cup AI Forecast  |  独立开发 · 已上线
 模型与回测 结合预期进球（xG）与 Dixon–Coles 比分模型生成赛前概率。原站 103 场历史赛后复盘中，63 场胜平负方向命中（约 61%），10 场比分完全吻合。
 案例 https://erick-huazi.github.io/#project-worldcup
 
-Astrrot 星萝塔罗  |  独立开发 · 已上线
-AI 对话、情绪练习与日记记录。
-独立完成产品开发与上线。
+Astrrot 星萝塔罗  |  独立开发 · 历史版本
+从一件日常小事，写出一条思维记录。
+独立完成星萝塔罗的开发与上线，将场景文章、思维记录和本地日记串成一条使用路径。
 案例 https://erick-huazi.github.io/#project-astrrot

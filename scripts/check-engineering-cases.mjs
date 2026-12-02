@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const publicOrigin = 'https://erick-huazi.github.io';
-const projects = ['hyaloria', 'amiweave', 'jmsai', 'worldcup'];
+const projects = ['hyaloria', 'amiweave', 'jmsai', 'worldcup', 'astrrot'];
 
 async function follow(link, page, destination) {
   assert.ok(await link.isVisible(), 'Entry is visible: ' + destination);
@@ -11,23 +11,27 @@ async function follow(link, page, destination) {
   await page.waitForURL(destination);
 }
 
-async function readCard(card) {
-  return card.evaluate(el => {
+async function readCard(card, slug) {
+  return card.evaluate((el, slug) => {
     const required = selector => el.querySelector(selector);
     const img = required('.case-product-preview img');
-    const date = required('.case-image-label time');
-    return {
+    const facts = {
       title: required('h3').textContent.trim(),
       role: required('.live-badge').textContent.trim(),
       contribution: required('.resume-project-role dd').textContent.trim(),
+      width: Number(img.getAttribute('width')),
+      height: Number(img.getAttribute('height'))
+    };
+    if (slug === 'astrrot') return { ...facts, imagePath: new URL(img.src).pathname };
+    const date = required('.case-image-label time');
+    return {
+      ...facts,
       product: required('.case-footer a.btn').href,
       imagePath: new URL(required('[data-open-project-viewer]').href).pathname,
-      width: Number(img.getAttribute('width')),
-      height: Number(img.getAttribute('height')),
       date: date.dateTime,
       dateLabel: date.textContent.trim()
     };
-  });
+  }, slug);
 }
 
 async function checkScreenshot(page, card) {
@@ -74,10 +78,63 @@ async function checkCaseContent(page, slug, card) {
     assert.ok(await step.isVisible());
     assert.ok((await step.innerText()).trim().length > 0);
   }
-  assert.ok(await page.locator('a[href="' + card.product + '"]').first().isVisible());
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
     'The case should fit the viewport without horizontal scrolling');
-  await checkScreenshot(page, card);
+  if (slug !== 'astrrot') {
+    assert.ok(await page.locator('a[href="' + card.product + '"]').first().isVisible());
+    await checkScreenshot(page, card);
+  }
+}
+
+async function checkAstrrotWalkthrough(page, caseUrl, card) {
+  await follow(page.locator('nav a[href="#walkthrough"]'), page, caseUrl + '#walkthrough');
+  await page.reload();
+  const walkthrough = page.locator('section#walkthrough:target');
+  const panels = walkthrough.locator('details');
+  assert.equal(await panels.count(), 3);
+  assert.deepEqual(await panels.locator('summary strong').allTextContents(), ['事实', '想法', '行动']);
+  assert.match(await walkthrough.innerText(), /虚构示例/);
+  assert.deepEqual(await panels.evaluateAll(items => items.map(item => item.open)), [true, false, false]);
+  for (const panel of await panels.all()) {
+    const summary = panel.locator(':scope > summary');
+    const content = panel.locator(':scope > :not(summary)').first();
+    assert.ok((await summary.innerText()).trim());
+    const open = await panel.evaluate(item => item.open);
+    await summary.press('Enter');
+    assert.equal(await panel.evaluate(item => item.open), !open);
+    assert.equal(await content.isVisible(), !open);
+    await summary.press('Enter');
+    assert.equal(await panel.evaluate(item => item.open), open);
+    assert.equal(await content.isVisible(), open);
+    assert.ok((await content.textContent()).trim(), 'Each disclosure contains a worked answer');
+  }
+  await follow(page.locator('nav a[href="#evidence"]'), page, caseUrl + '#evidence');
+  const evidence = page.locator('#evidence:target');
+  assert.match(await evidence.locator('figcaption').innerText(), /插画/);
+  const picture = evidence.locator('figure img');
+  assert.match(await picture.getAttribute('alt'), /插画/);
+  const image = await picture.evaluate(async img => {
+    await img.decode();
+    return { src: img.currentSrc, width: img.naturalWidth, height: img.naturalHeight };
+  });
+  assert.equal(image.src, new URL(card.imagePath, caseUrl).href);
+  assert.deepEqual([image.width, image.height], [card.width, card.height]);
+  assert.match(await evidence.innerText(), /525/);
+  assert.deepEqual(await evidence.locator('a[href]').evaluateAll(links => links.map(a => a.href)), [
+    'https://astrrot.com/resources/social-rumination-after-chat/', 'https://astrrot.com/privacy/'
+  ]);
+  const checked = evidence.locator('time[datetime]');
+  assert.match(await checked.getAttribute('datetime'), /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok((await checked.innerText()).trim());
+  assert.deepEqual(await page.locator('main nav a[href]').evaluateAll(links =>
+    links.filter(a => /(^|\.)astrrot\.com$/.test(new URL(a.href).hostname)).map(a => a.href)), [],
+    'An unavailable product should not be the primary navigation action');
+  const homeUrl = new URL('/#project-astrrot', caseUrl).href;
+  const home = page.locator('a[href="/#project-astrrot"], a[href="../../#project-astrrot"]').first();
+  await follow(home, page, homeUrl);
+  assert.equal((await page.locator('#project-astrrot:target h3').innerText()).trim(), card.title);
+  await page.goBack();
+  await page.waitForURL(caseUrl + '#evidence');
 }
 
 async function checkCoordination(page, slug, caseUrl) {
@@ -114,6 +171,31 @@ async function checkCoordination(page, slug, caseUrl) {
   assert.equal(text.trim(), proposal.example.text);
   assert.match(text, /4\/6.*过期\s*1.*超时\s*1.*6\/6/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
+async function checkReadingPrivacy(page, origin) {
+  const requests = [];
+  const record = request => requests.push({ url: request.url(), method: request.method() });
+  page.on('request', record);
+  try {
+    await page.goto(new URL('/cases/astrrot/#walkthrough', origin).href);
+    const example = page.locator('#walkthrough');
+    assert.equal(await example.locator('form, input, textarea, [contenteditable=true]').count(), 0);
+    const browserData = () => page.evaluate(() => [JSON.stringify(localStorage), JSON.stringify(sessionStorage), document.cookie]);
+    const initial = await browserData();
+    for (const summary of await example.locator('summary').all()) {
+      await summary.press('Space');
+    }
+    assert.deepEqual(await browserData(), initial, 'Reading the example must not write visitor data');
+    assert.ok(requests.some(({ url }) => new URL(url).pathname === '/cases/astrrot/'));
+    assert.ok(requests.every(({ url, method }) => {
+      const resource = new URL(url);
+      return resource.origin === origin.origin && !resource.search && method === 'GET';
+    }),
+      'Reading should request only same-origin static assets');
+  } finally {
+    page.off('request', record);
+  }
 }
 
 async function checkForecastEvaluation(page, caseUrl) {
@@ -278,7 +360,7 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       const replaySelector = 'a[href$="cases/jmsai/#replay"]';
       await visitor.goto(new URL('/#' + id, origin).href);
       const card = visitor.locator('#' + id);
-      const facts = await readCard(card);
+      const facts = await readCard(card, slug);
       const responsibilities = slug === 'amiweave' ? await card.locator('.case-facts > div').evaluateAll(rows =>
         rows.map(row => ['dt', 'dd'].map(tag => row.querySelector(tag).textContent.trim()))) : [];
       if (slug === 'jmsai') {
@@ -291,6 +373,7 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       await checkCoordination(visitor, slug, caseUrl);
       if (slug === 'amiweave') await checkAmiweaveDelivery(visitor, caseUrl, responsibilities);
       if (slug === 'worldcup') await checkForecastEvaluation(visitor, caseUrl);
+      if (slug === 'astrrot') await checkAstrrotWalkthrough(visitor, caseUrl, facts);
       if (slug === 'jmsai') {
         await follow(visitor.locator('nav a[href="#replay"]'), visitor, caseUrl + '#replay');
         await checkReplayFallback(visitor);
@@ -311,6 +394,7 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
     await context.close();
   }
 
+  await checkReadingPrivacy(page, origin);
   for (const slug of projects) {
     await page.goto(new URL('/cases/' + slug + '/', origin).href);
     await auditRegion(page, 'html');

@@ -29,7 +29,7 @@ const records = [...dialog.matchAll(/<button\b([^>]*\bclass="quick-item"[^>]*)>(
   }
   return { id: target || href, title: text(label[1]), description: text(label[2]), aliases: attributes['data-search-alias'] || '' };
 });
-assert.equal(records.length, 26, 'Keep all six projects, résumé sections, learning links and technical case paths.');
+assert.equal(records.length, 27, 'Keep all six projects, résumé sections, learning links and technical case paths.');
 assert.equal(new Set(records.map(record => record.id)).size, records.length, 'Quick destinations must be unique.');
 const search = createQuickSearch(records, Fuse);
 const ids = query => search(query).map(result => result.id);
@@ -60,6 +60,9 @@ assert.deepEqual(ids('电话'), ['contact']);
 assert.deepEqual(ids(' ＡＩ  赛事 '), ['project-worldcup']);
 assert.equal(search('worlcup')[0].id, 'project-worldcup');
 assert.equal(search('worlcup')[0].approximate, true);
+for (const query of ['思维记录', '事实与猜测', '本机保存']) {
+  assert.equal(ids(query)[0], 'cases/astrrot/#walkthrough', query);
+}
 assert.equal(search('astrrt')[0].id, 'project-astrrot');
 assert.equal(search('workflw')[0].id, 'service-workflow-details');
 for (const [query, first] of [
@@ -78,7 +81,7 @@ assert.deepEqual(ids('世'), ['project-worldcup', 'cases/worldcup/#evaluation'])
 assert.deepEqual(search('').slice(0, 6).map(item => item.id), [
   'project-hyaloria', 'project-hyaloria-playground', 'project-amiweave', 'project-jmsai', 'project-worldcup', 'project-astrrot'
 ]);
-assert.deepEqual(ids('AI'), ['project-worldcup','project-astrrot','project-aimegapro','service-ai-details','services']);
+assert.deepEqual(ids('AI'), ['project-worldcup','project-aimegapro','service-ai-details','services']);
 assert.deepEqual(ids('需求'), ['inquiry-details']);
 assert.deepEqual(ids('整理'), ['inquiry-details']);
 for (const query of ['email', 'phone', 'wechat', 'contact']) assert.deepEqual(ids(query), ['contact'], `Actual contact aliases: ${query}`);

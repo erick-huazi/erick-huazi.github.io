@@ -229,3 +229,15 @@ WPT 的用例定位到折叠区域内部的子元素。定位到折叠控件自�
 | [sktime · 时间序列回测](https://github.com/sktime/sktime/blob/d805c9ff38274b1b0c6afe52e5e2d06a957f0b95/sktime/forecasting/model_evaluation/_functions.py#L416-L444) | 36 | 29 | 17 | 9 | 91/100 | 按数据的时间与出处解释指标。表格按原产品赛后发布的方向标签重计；预测 CSV 用于核对概率字段覆盖，赛前冻结和向前验证需要另有带时间的记录。 |
 
 [逐场复盘原始索引](https://worldcupaiforecast.com/blog/matches/reviews.html) · [产品预测表](https://worldcupaiforecast.com/predictions/game_predictions.csv) · [录入的字段与核对日期](../src/worldcup-reviews.json) · [计算与 CSV 导出](../scripts/worldcup-evaluation.mjs) · [公开案例](https://erick-huazi.github.io/cases/worldcup/#evaluation)
+
+## Astrrot · 怎样读懂一次反思练习
+
+招聘方能否沿着一次具体体验理解产品、独立开发者的职责和可核对的历史材料？本站按任务匹配（40）、证据约束（30）、静态实现适配（20）和复验成本（10）评定以下三份 GitHub skill。分数表示对本案例的适用程度。
+
+| GitHub skill | 匹配 | 证据 | 适配 | 复验 | 得分 | 案例中的取舍 |
+|---|---:|---:|---:|---:|---:|---|
+| [Browser Use · QA](https://github.com/browser-use/browser-use/blob/211fd14d6db10abbe843c2da8b567274776910f0/skills/qa/SKILL.md#L65-L78) | 39 | 29 | 18 | 10 | 96/100 | 借用它按任务核对入口、结果和证据的做法。把原站可达性与本地阅读分开查，原站暂时打不开时仍可用键盘走完整个示例。 |
+| [Microsoft HVE Core · Privacy by Design](https://github.com/microsoft/hve-core/blob/c7a549ff68d2ad96257e36abe0e724cada063002/.github/skills/project-planning/privacy-by-design/SKILL.md#L37-L46) | 38 | 29 | 19 | 9 | 95/100 | 只评估本站阅读示例的数据流。使用预写的虚构场景，读者直接展开文字即可，省去输入、提交和保存个人经历三个环节。 |
+| [Dean Peters · User Story Mapping](https://github.com/deanpeters/Product-Manager-Skills/blob/476ae12917b8e77609eb956bcc2203a4e4ec857d/skills/user-story-mapping/SKILL.md#L39-L48) | 38 | 27 | 19 | 9 | 93/100 | 沿同一个场景依次展开事实、想法和行动。用三个具体动作讲清这段体验，版本、功能与个人职责在旁边另有出处。 |
+
+[Astrrot 工程案例](https://erick-huazi.github.io/cases/astrrot/) · [浏览器验收](../scripts/check-engineering-cases.mjs)

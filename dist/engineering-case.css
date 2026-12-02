@@ -38,6 +38,29 @@ h1 { font-size: clamp(2.65rem, 7.1vw, 5.65rem); line-height: 1.06; letter-spacin
 .has-coordination { grid-template: "duty steps" auto "coordination coordination" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
 .has-delivery { grid-template: "duty steps" auto "delivery delivery" auto "evidence evidence" auto / minmax(0, 1fr) minmax(0, 1.1fr); }
 .has-evaluation { grid-template: "duty steps" auto "evaluation evaluation" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
+.has-walkthrough { grid-template: "duty steps" auto "walkthrough walkthrough" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
+#walkthrough { grid-area: walkthrough; }
+#walkthrough:focus { outline: none; }
+#walkthrough:focus-visible > h2 { text-decoration: underline 2px #ab481f; text-underline-offset: .18em; }
+.journal-entries summary:focus-visible { outline: 3px solid #ab481f; outline-offset: 3px; }
+.journal-example, .has-walkthrough figure { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 1.2rem clamp(1.4rem, 4vw, 3rem); align-items: start; }
+.journal-prompt { padding: clamp(1.2rem, 3vw, 2rem); border-inline-start: 3px solid #785d7f; background: #efe9ef; }
+.journal-prompt blockquote { margin: 0; color: #47364b; font: 600 clamp(1.17rem, 2.3vw, 1.65rem)/1.65 var(--serif); }
+.journal-prompt p { margin-top: .9rem; font-size: .89rem; color: #5b505d; }
+.journal-entries details { border-top: 1px solid var(--rule); }
+.journal-entries details:last-child { border-bottom: 1px solid var(--rule); }
+.journal-entries summary { min-height: 48px; padding: .72rem .2rem; cursor: pointer; }
+.journal-entries summary::marker, .journal-entries summary strong { color: #67466d; }
+.journal-entries summary strong { margin-inline: .35rem .45rem; }
+.journal-entries details p { margin: 0 .25rem .9rem 1.45rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .journal-entries details[open] p { animation: journal-open .2s ease-out; }
+  @keyframes journal-open { from { opacity: .45; transform: translateY(-3px); } }
+}
+.has-walkthrough figcaption { margin: 0; }
+.has-walkthrough .capture-date { margin-top: 1rem; }
+.history-sources { padding-left: 1.15rem; }
+.history-sources a { display: inline-flex; align-items: center; min-height: 44px; }
 :is(.has-coordination, .has-delivery, .has-evaluation) figure { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
 :is(.has-coordination, .has-delivery, .has-evaluation) figcaption { margin: 0; }
 #evaluation { grid-area: evaluation; }
@@ -148,6 +171,8 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
   .case-body.has-coordination { grid-template: "duty" auto "steps" auto "coordination" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-delivery { grid-template: "duty" auto "steps" auto "delivery" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-evaluation { grid-template: "duty" auto "steps" auto "evaluation" auto "evidence" auto / minmax(0, 1fr); }
+  .case-body.has-walkthrough { grid-template: "duty" auto "steps" auto "walkthrough" auto "evidence" auto / minmax(0, 1fr); }
+  .journal-example, .has-walkthrough figure { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .evaluation-grid, .evaluation-examples { grid-template-columns: minmax(0, 1fr); }
   :is(.has-coordination, .has-delivery, .has-evaluation) figure { display: block; }
   :is(.has-coordination, .has-delivery, .has-evaluation) figcaption { margin-top: .75rem; }
@@ -177,6 +202,13 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
   .duty-list dt { margin-inline-end: .6em; }
   #delivery { break-before: page; }
   .evaluation-rate { font-size: 29pt; }
+  .journal-example { display: block; }
+  .journal-entries details::details-content { content-visibility: visible; }
+  .journal-entries details { break-inside: avoid; }
+  .journal-entries summary { display: block; }
+  .journal-entries summary:focus-visible { outline: none; }
+  #walkthrough:focus-visible > h2 { text-decoration: none; }
+  .journal-entries summary, .history-sources a { min-height: 0; padding-block: 2pt; }
   .evaluation-grid, .evaluation-examples { gap: 10pt; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
   .evaluation-counts table, .evaluation-examples article { break-inside: avoid; }
   .evaluation-examples a, .evaluation-sources a { min-height: 0; }
