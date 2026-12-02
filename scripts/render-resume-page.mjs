@@ -109,9 +109,7 @@ export async function renderResumePage(page) {
     }
     const projects = all('#work .case-showcase').map(project => {
       const facts = all('.case-facts > div', project);
-      // Amiweave's four separately labelled delivery stages are all personal responsibilities.
-      const responsibilities = project.id === 'project-amiweave'
-        ? facts : facts.filter(item => item.classList.contains('resume-project-role'));
+      const responsibilities = facts.filter(item => item.classList.contains('resume-project-role'));
       if (!responsibilities.length) throw new Error(`No résumé responsibility for ${project.id}`);
       const detail = responsibilities.length === 1
         ? element('p', {}, read('dd', responsibilities[0]))

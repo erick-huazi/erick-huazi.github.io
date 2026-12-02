@@ -36,8 +36,25 @@ h1 { font-size: clamp(2.65rem, 7.1vw, 5.65rem); line-height: 1.06; letter-spacin
 #evidence { grid-area: evidence; }
 #coordination { grid-area: coordination; }
 .has-coordination { grid-template: "duty steps" auto "coordination coordination" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
-.has-coordination figure { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
-.has-coordination figcaption { margin: 0; }
+.has-delivery { grid-template: "duty steps" auto "delivery delivery" auto "evidence evidence" auto / minmax(0, 1fr) minmax(0, 1.1fr); }
+:is(.has-coordination, .has-delivery) figure { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+:is(.has-coordination, .has-delivery) figcaption { margin: 0; }
+.duty-list { margin: 0; }
+.duty-list > div + div { margin-top: .85rem; }
+.duty-list dt { color: var(--green); font-weight: 650; }
+.duty-list dd { margin: .12rem 0 0; }
+#delivery { grid-area: delivery; }
+#delivery:focus-visible { outline: 3px solid #ab481f; outline-offset: 3px; }
+.delivery-intro { max-width: 50em; margin-bottom: 1.1rem; }
+.delivery-documents { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 0 2.3rem; margin: 0; padding: 0; list-style: none; }
+.delivery-documents li { border-top: 1px solid var(--rule); }
+.delivery-documents a { display: block; padding: 1.1rem 0; text-decoration: none; }
+.delivery-documents h3 { font-family: var(--serif); font-size: 1.14rem; text-decoration: underline; text-underline-offset: .21em; }
+.delivery-documents a:hover h3 { text-decoration-thickness: 2px; }
+.delivery-documents p { margin-top: .45rem; color: var(--ink); }
+.delivery-documents .delivery-sample { grid-column: 2; grid-row: 1 / span 3; border: 1px solid #cecab8; background: #eeeee3; }
+.delivery-sample a { height: 100%; padding: 1.15rem clamp(1rem, 2.7vw, 2rem); }
+.delivery-sample img { display: block; width: min(100%, 8.2rem); height: auto; margin: 0 auto 1rem; border: 1px solid #cfcebe; box-shadow: 0 3px 9px #34352819; }
 h2 { margin-bottom: 1.1rem; padding-bottom: .65rem; border-bottom: 2px solid var(--ink); font-size: 1.5rem; line-height: 1.3; }
 .case-body p { line-height: 1.75; text-wrap: pretty; }
 .attribution, figcaption, .source, .companion { font-size: .9rem; }
@@ -106,8 +123,13 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
 @media (max-width: 48rem) {
   .case-body { grid-template: "duty" auto "steps" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-coordination { grid-template: "duty" auto "steps" auto "coordination" auto "evidence" auto / minmax(0, 1fr); }
-  .has-coordination figure { display: block; }
-  .has-coordination figcaption { margin-top: .75rem; }
+  .case-body.has-delivery { grid-template: "duty" auto "steps" auto "delivery" auto "evidence" auto / minmax(0, 1fr); }
+  :is(.has-coordination, .has-delivery) figure { display: block; }
+  :is(.has-coordination, .has-delivery) figcaption { margin-top: .75rem; }
+  .delivery-documents { display: block; }
+  .delivery-documents .delivery-sample { margin-block: .4rem 1rem; }
+  .delivery-sample a { display: flow-root; }
+  .delivery-sample img { float: right; width: min(24%, 5.8rem); margin: 0 0 0 .85rem; }
   .issues > li { display: block; }
   .issues dl { margin-top: .6rem; }
   .source, .companion a { min-height: 44px; }
@@ -124,6 +146,18 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
   .headline { font-size: 15pt; margin-top: 5pt; }
   .scenario { max-width: none; }
   .case-body { display: block; padding-block: 0; }
+  .delivery-documents { display: block; }
+  .duty-list > div + div { margin-top: 3pt; }
+  .duty-list dt, .duty-list dd { display: inline; }
+  .duty-list dt { margin-inline-end: .6em; }
+  #delivery { break-before: page; }
+  .delivery-intro { margin-bottom: 4pt; }
+  .delivery-documents li { break-inside: avoid; }
+  .delivery-documents a { padding: 5pt 0; }
+  .delivery-documents p { margin-top: 2pt; }
+  .delivery-documents .delivery-sample { border: 0; border-top: 1px solid var(--rule); margin: 0; background: transparent; }
+  .delivery-sample a { display: flow-root; height: auto; }
+  .delivery-sample img { width: 17mm; float: right; margin: 0 0 0 8pt; box-shadow: none; }
   section { margin-top: 11pt; }
   h2 { font-size: 14pt; margin-bottom: 4pt; padding-bottom: 3pt; }
   h2, h3 { break-after: avoid; }

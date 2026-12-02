@@ -36,8 +36,7 @@ export async function renderEngineeringCases(page, cases) {
       const { slug, projectId, headline, scenario, steps, caption } = record;
       const project = required('#' + CSS.escape(projectId));
       const title = read('h3', project);
-      const employerAnchor = required('.resume-case-employer', project);
-      const employer = read(employerAnchor.getAttribute('href'));
+      const employerAnchor = project.querySelector('.resume-case-employer');
       const shot = capture(project);
       const caseUrl = new URL('cases/' + slug + '/', site).href;
       const resumeUrl = '/resume/#' + projectId;
@@ -69,11 +68,17 @@ export async function renderEngineeringCases(page, cases) {
         el('meta', { name: 'twitter:card', content: 'summary_large_image' })
       );
 
+      const responsibilityRows = [...project.querySelectorAll('.resume-project-role')];
+      if (!responsibilityRows.length) throw new Error('No responsibilities for ' + projectId);
+      const role = el('p', { class: 'attribution' }, read('.live-badge', project));
+      if (employerAnchor) role.append(' · ', link('/' + employerAnchor.hash, read(employerAnchor.hash)));
       const duties = el('section', { id: 'responsibility', 'aria-labelledby': 'duty-heading' },
         el('h2', { id: 'duty-heading' }, '我的职责'),
-        el('p', {}, read('.resume-project-role dd', project)),
-        el('p', { class: 'attribution' },
-          read('.live-badge', project), ' · ', link('/' + employerAnchor.hash, employer)));
+        responsibilityRows.length === 1
+          ? el('p', {}, read('dd', responsibilityRows[0]))
+          : el('dl', { class: 'duty-list' }, ...responsibilityRows.map(row =>
+            el('div', {}, el('dt', {}, read('dt', row)), el('dd', {}, read('dd', row))))),
+        role);
       const process = el('section', { id: 'implementation', 'aria-labelledby': 'steps-heading' },
         el('h2', { id: 'steps-heading' }, '技术过程'),
         el('ol', { class: 'steps' }, ...steps.map(step => {
@@ -86,6 +91,23 @@ export async function renderEngineeringCases(page, cases) {
           el('ul', { class: 'relations' }, ...record.relations.map(relation =>
             el('li', {}, el('strong', {}, relation.from), ' ', relation.verb, ' ', el('strong', {}, relation.to)))));
       }
+
+      const delivery = record.delivery;
+      const materials = delivery && el('section',
+        { id: 'delivery', tabindex: '-1', 'aria-labelledby': 'delivery-heading' },
+        el('h2', { id: 'delivery-heading' }, delivery.heading),
+        el('p', { class: 'delivery-intro' }, delivery.intro),
+        el('ol', { class: 'delivery-documents' }, ...delivery.documents.map(item => {
+          const entry = el('a', { href: item.url },
+            el('h3', {}, item.label), el('p', {}, item.description));
+          if (item.sample) {
+            const image = required('.evidence-sample img', project);
+            entry.prepend(el('img', { src: assetPath(image.getAttribute('src')), alt: '',
+              width: image.getAttribute('width'), height: image.getAttribute('height'),
+              loading: 'lazy', decoding: 'async' }));
+          }
+          return el('li', item.sample ? { class: 'delivery-sample' } : {}, entry);
+        })));
 
       const coordination = record.coordination;
       if (coordination) doc.head.append(el('script', { src: '/coordination-replay.js', defer: '' }));
@@ -133,6 +155,7 @@ export async function renderEngineeringCases(page, cases) {
         el('h1', {}, title), el('p', { class: 'headline' }, headline), el('p', { class: 'scenario' }, scenario),
         el('nav', { class: 'case-nav', 'aria-label': '项目导航' },
           link('#implementation', '技术过程'),
+          ...(delivery ? [link('#delivery', '查看教材交付')] : []),
           ...(coordination ? [link('#coordination', '协作问题'), link('#replay', '分步推演')] : []),
           link('#evidence', '产品实屏'),
           link(required('.case-footer a.btn', project).href, '访问产品原站')));
@@ -142,8 +165,8 @@ export async function renderEngineeringCases(page, cases) {
           el('span', { class: 'identity' }, fullName),
           link(resumeUrl, '返回个人简历')),
         el('main', { id: 'main', class: 'wrap', tabindex: '-1' }, intro,
-          el('div', { class: coordination ? 'case-body has-coordination' : 'case-body' },
-            duties, process, ...(coordination ? [coordinationSection] : []), evidence)),
+          el('div', { class: ['case-body', coordination && 'has-coordination', delivery && 'has-delivery'].filter(Boolean).join(' ') },
+            duties, process, ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), evidence)),
         el('footer', { class: 'wrap' }, link(resumeUrl, '返回简历中的' + title)));
       return { slug, html: '<!doctype html>\n' + doc.documentElement.outerHTML + '\n' };
     });

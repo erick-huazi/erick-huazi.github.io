@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const publicOrigin = 'https://erick-huazi.github.io';
-const projects = ['hyaloria', 'jmsai'];
+const projects = ['hyaloria', 'amiweave', 'jmsai'];
 
 async function follow(link, page, destination) {
   assert.ok(await link.isVisible(), 'Entry is visible: ' + destination);
@@ -116,6 +116,38 @@ async function checkCoordination(page, slug, caseUrl) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
 }
 
+async function checkAmiweaveDelivery(page, caseUrl, responsibilities) {
+  const duties = page.locator('#responsibility dl');
+  assert.deepEqual(await duties.locator('dt').allTextContents(), responsibilities.map(row => row[0]));
+  assert.deepEqual(await duties.locator('dd').allTextContents(), responsibilities.map(row => row[1]));
+  await follow(page.locator('nav a[href="#delivery"]'), page, caseUrl + '#delivery');
+  await page.reload();
+  const section = page.locator('section#delivery:target');
+  const links = section.locator('ol a');
+  assert.deepEqual(await links.evaluateAll(items => items.map(a => a.href)), [
+    'https://amiweave.com/guides/mid-autumn-festival-activities',
+    'https://amiweave.com/shop/mid-autumn-moon-festival',
+    'https://amiweave.com/mid-autumn-mooncake-sample-a4.pdf',
+    'https://amiweave.com/help#find-downloads-title'
+  ]);
+  const sample = links.nth(2);
+  assert.match(await sample.innerText(), /PDF/i);
+  assert.deepEqual(await sample.locator('img').evaluate(async image => {
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  }), [640, 906]);
+  assert.ok(await section.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return box.top < innerHeight && box.bottom > 0 && el.scrollWidth <= el.clientWidth + 1;
+  }), 'A shared link should open the delivery materials without side scrolling');
+  // Tabbing through the evidence must follow the same order as the published materials.
+  await links.first().focus();
+  for (const link of (await links.all()).slice(1)) {
+    await page.keyboard.press('Tab');
+    assert.ok(await link.evaluate(a => a === document.activeElement));
+  }
+}
+
 async function checkReplayFallback(page) {
   const replay = page.locator('#replay:target');
   assert.ok(await replay.locator('.coordination-example').isVisible(), 'The worked example survives without JavaScript');
@@ -225,6 +257,8 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       await visitor.goto(new URL('/#' + id, origin).href);
       const card = visitor.locator('#' + id);
       const facts = await readCard(card);
+      const responsibilities = slug === 'amiweave' ? await card.locator('.case-facts > div').evaluateAll(rows =>
+        rows.map(row => ['dt', 'dd'].map(tag => row.querySelector(tag).textContent.trim()))) : [];
       if (slug === 'jmsai') {
         await follow(card.locator(replaySelector), visitor, caseUrl + '#replay');
         await checkReplayFallback(visitor);
@@ -233,6 +267,7 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       await follow(card.locator(entrySelector), visitor, caseUrl);
       await checkCaseContent(visitor, slug, facts);
       await checkCoordination(visitor, slug, caseUrl);
+      if (slug === 'amiweave') await checkAmiweaveDelivery(visitor, caseUrl, responsibilities);
       if (slug === 'jmsai') {
         await follow(visitor.locator('nav a[href="#replay"]'), visitor, caseUrl + '#replay');
         await checkReplayFallback(visitor);

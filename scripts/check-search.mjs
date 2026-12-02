@@ -5,9 +5,12 @@ import { createQuickSearch } from '../src/quick-search.mjs';
 // Read the shipped navigation entries, so aliases and destinations cannot drift
 // away from a separate test fixture. This parser is scoped to our static buttons.
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+const cases = JSON.parse(await readFile(new URL('../src/engineering-cases.json', import.meta.url), 'utf8'));
 const destinationPages = new Map(await Promise.all(
-  [['references.html', 'references.html'], ['cases/jmsai/', 'cases/jmsai/index.html']].map(async ([path, file]) =>
-    [path, await readFile(new URL('../dist/' + file, import.meta.url), 'utf8')])
+  ['references.html', ...cases.map(item => 'cases/' + item.slug + '/')].map(async path => {
+    const file = path.endsWith('/') ? path + 'index.html' : path;
+    return [path, await readFile(new URL('../dist/' + file, import.meta.url), 'utf8')];
+  })
 ));
 const dialog = html.match(/<dialog\b[^>]*\bid="quick-dialog"[^>]*>([\s\S]*?)<\/dialog>/)?.[1];
 assert.ok(dialog, 'The homepage must include its quick-navigation dialog.');
@@ -26,7 +29,7 @@ const records = [...dialog.matchAll(/<button\b([^>]*\bclass="quick-item"[^>]*)>(
   }
   return { id: target || href, title: text(label[1]), description: text(label[2]), aliases: attributes['data-search-alias'] || '' };
 });
-assert.equal(records.length, 24, 'Keep all six projects, résumé sections, learning links and the coordination replay.');
+assert.equal(records.length, 25, 'Keep all six projects, résumé sections, learning links and technical case paths.');
 assert.equal(new Set(records.map(record => record.id)).size, records.length, 'Quick destinations must be unique.');
 const search = createQuickSearch(records, Fuse);
 const ids = query => search(query).map(result => result.id);
@@ -38,7 +41,10 @@ for (const [query, id] of [
   ['天津渤海', 'resume-education'], ['Erick Zhang', 'about']
 ]) assert.equal(search(query)[0]?.id, id, query);
 assert.deepEqual(ids('世界杯'), ['project-worldcup']);
-assert.deepEqual(ids('Amiweave'), ['project-amiweave']);
+assert.deepEqual(ids('Amiweave'), ['project-amiweave', 'cases/amiweave/#delivery']);
+for (const query of ['找回下载', 'Creem 回调', '月饼样张', '商品结构化数据']) {
+  assert.equal(ids(query)[0], 'cases/amiweave/#delivery', query);
+}
 assert.deepEqual(ids('JMSAI'), ['project-jmsai', 'cases/jmsai/#replay']);
 for (const query of ['选股', '股票', '策略']) assert.deepEqual(ids(query), ['project-jmsai']);
 for (const query of ['超时重试', '六个智能体', '迟到响应', '快照过期', 'JMSAI replay']) {

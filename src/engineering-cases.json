@@ -41,6 +41,58 @@
     ]
   },
   {
+    "slug": "amiweave",
+    "projectId": "project-amiweave",
+    "headline": "把一堂中秋文化课做成可试用、可购买的教材",
+    "scenario": "准备中秋活动的教师，可以先读 20 分钟的纸月饼教案，印一张练习纸，看看它是否适合自己的课堂。我负责把这些内容做成网站，并打通教材选购、支付和领取。",
+    "steps": [
+      {
+        "label": "让备课问题通向配套教材",
+        "text": "我把教学指南和商品详情做成两种页面。指南讲怎样组织课堂，页内链接指向对应的中秋教材。指南输出 Article，商品页输出 Product，两者都附带面包屑结构化数据，并通过站点地图索引提供发现入口。",
+        "source": {
+          "label": "在商店站点地图中核对指南与商品网址",
+          "url": "https://amiweave.com/store-sitemap.xml"
+        }
+      },
+      {
+        "label": "把试用与购买放在同一项活动里",
+        "text": "同一份月饼练习纸既能从教案打开，也能在配套商品页找到。教师可以先核对中英文提示和打印版式，再对照商品页的活动目录决定是否购买。"
+      },
+      {
+        "label": "把支付订单接到教材领取",
+        "text": "我接入 Creem 结账，在服务端校验支付回调，把购买时的教材版本记在订单明细上。回归测试验证了重复收到成功通知时只生成一份下载权限，也验证了商品目录更新后买家仍能领取原版本的 ZIP。"
+      }
+    ],
+    "caption": "首页把免费样张与商店并列展示，也提供按主题浏览文化活动的入口。",
+    "delivery": {
+      "heading": "一堂中秋课的选用与领取",
+      "intro": "教师可以先试一张月饼练习纸，再决定是否选用整套七页教材。商品页提供 A4 与 US Letter 两种打印规格。",
+      "documents": [
+        {
+          "label": "读中秋备课指南",
+          "description": "找出 20 分钟纸月饼活动的做法，以及接下来两晚怎样记录月相。",
+          "url": "https://amiweave.com/guides/mid-autumn-festival-activities"
+        },
+        {
+          "label": "查看配套中秋教材",
+          "description": "对照活动目录、免费样张和打印说明，判断整套教材是否适合课堂。",
+          "url": "https://amiweave.com/shop/mid-autumn-moon-festival"
+        },
+        {
+          "label": "打开月饼设计样张（PDF）",
+          "description": "横线上可写设计思路，图框里可画月饼纹样。A4 单页，约 11 KB。",
+          "url": "https://amiweave.com/mid-autumn-mooncake-sample-a4.pdf",
+          "sample": true
+        },
+        {
+          "label": "阅读已购教材领取说明",
+          "description": "查看买家使用结账邮箱验证身份、找回下载文件的步骤。",
+          "url": "https://amiweave.com/help#find-downloads-title"
+        }
+      ]
+    }
+  },
+  {
     "slug": "jmsai",
     "projectId": "project-jmsai",
     "headline": "A 股行情如何进入六个智能体的分析流程",

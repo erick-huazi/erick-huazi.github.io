@@ -1,6 +1,7 @@
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote, urljoin
+from xml.etree import ElementTree
 import hashlib, json
 
 root = Path(__file__).resolve().parents[1]
@@ -8,12 +9,15 @@ dist = root / 'dist'
 class Document(HTMLParser):
     def __init__(self):
         super().__init__(); self.ids=[]; self.refs=[]; self.links=[]
+        self.canonicals = []
         self.work_links = []
         self.work_articles = []
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if attrs.get('id'): self.ids.append(attrs['id'])
         if tag == 'a' and attrs.get('href'): self.links.append(attrs['href'])
+        if tag == 'link' and 'canonical' in attrs.get('rel', '').split():
+            self.canonicals.append(attrs.get('href'))
         if tag == 'a' and 'data-work-link' in attrs:
             self.work_links.append(attrs['href'])
         if tag == 'article' and {'case-row', 'archive-item'}.intersection(attrs.get('class', '').split()):
@@ -40,6 +44,13 @@ for name in ['index.html','references.html','404.html','references/index.html','
         if target.is_dir(): target = target/'index.html'
         assert target.resolve().is_relative_to(dist.resolve()), 'Local asset leaves dist: '+ref
         assert target.is_file(), 'Missing local asset: '+ref
+# Each case must be reachable under exactly the URL advertised to search engines.
+listed_urls = [item.text for item in ElementTree.parse(dist / 'sitemap.xml').findall('{*}url/{*}loc')]
+case_urls = [f"https://erick-huazi.github.io/cases/{case['slug']}/" for case in engineering_cases]
+assert sorted(url for url in listed_urls if url and '/cases/' in url) == sorted(case_urls), 'Case sitemap and content records disagree'
+for name, url in zip(case_files, case_urls):
+    assert pages[name].canonicals == [url], f'Canonical URL mismatch in {name}'
+
 # Check résumé proof links against the actual published pages, including cross-page fragments.
 for name in ['resume/index.html', *case_files]:
     for href in pages[name].links:

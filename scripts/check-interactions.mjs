@@ -111,13 +111,20 @@ async function checkQuickSearch(page) {
   const selected = dialog.locator('[role="option"][aria-selected="true"]');
   for (const [query, destination] of [
     ['HYALORIA工作台', 'project-hyaloria-playground'], ['多模型API', 'project-hyaloria'],
-    ['Amiweave', 'project-amiweave'], ['JMSAI选股', 'project-jmsai']
+    ['Amiweave双语', 'project-amiweave'], ['JMSAI选股', 'project-jmsai']
   ]) {
     await input.fill(query);
     assert.equal(await dialog.getByRole('option').count(), 1, query);
     assert.equal(await selected.getAttribute('data-quick-target'), destination);
   }
   if (exactOnly) assert.ok(blockedFuse, 'Exercise exact matching when Fuse cannot load');
+
+  await input.fill('Amiweave');
+  assert.deepEqual(await dialog.getByRole('option').evaluateAll(items =>
+    items.map(item => item.dataset.quickTarget || item.dataset.quickHref)),
+    ['project-amiweave', 'cases/amiweave/#delivery']);
+  await input.fill('Creem 回调');
+  assert.equal(await selected.getAttribute('data-quick-href'), 'cases/amiweave/#delivery');
 
   for (const [query, section] of [
     ['上海筑魂', 'resume-experience'], ['Ｐｙｔｈｏｎ', 'resume-skills'], ['苏州科技大学', 'resume-education']
@@ -158,6 +165,11 @@ async function checkQuickSearch(page) {
   await input.press('Enter');
   await dialog.waitFor({ state: 'hidden' });
   assert.equal(new URL(page.url()).hash, '#project-worldcup');
+  await page.keyboard.press('Control+k');
+  await input.fill('找回下载');
+  await input.press('Enter');
+  await page.waitForURL(new URL('cases/amiweave/#delivery', origin).href);
+  assert.ok(await page.locator('#delivery:target').isVisible());
 }
 
 async function checkComparison(page) {

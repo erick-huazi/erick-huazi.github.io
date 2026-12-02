@@ -205,3 +205,15 @@ WPT 的用例定位到折叠区域内部的子元素。定位到折叠控件自�
 | [Temporal · Workflow Replay 测试指南](https://github.com/temporalio/documentation/blob/4910c6df8de1c24195ab85cd2d4e283e54d015a0/docs/develop/typescript/best-practices/testing-suite.mdx#L562-L574) | 35 | 28 | 18 | 10 | 91/100 | 固定输入事件，向前、后退、重置再播放，将每一步六个位置的结果和尝试编号逐项比对。 |
 
 [JMSAI 案例推演](https://erick-huazi.github.io/cases/jmsai/#replay) 仅在浏览器处理样例事件，前两项提供设计与验收方法，第三项提供回放的测试依据。生产项目的个人职责由同页“我的职责”说明。 [浏览器验收代码](../scripts/check-engineering-cases.mjs)
+
+## Amiweave · 一堂中秋课的选用与领取
+
+评分针对招聘方的一个阅读任务：能否沿着同一份教材，核对产品设计、搜索入口、付款后的交付和个人工程职责。下列分数由本站按问题匹配（40）、证据约束（30）、静态站适配（20）、复验成本（10）评定。
+
+| GitHub skill | 匹配 | 证据 | 适配 | 复验 | 得分 | 案例中的使用方式 |
+|---|---:|---:|---:|---:|---:|---|
+| [Creem API](https://github.com/armitage-labs/creem/blob/55674ee109a551b5cf04c5858680625e200cf852/packages/docs/skills/creem-api/skills/creem-api/SKILL.md#L17-L25) | 40 | 30 | 18 | 9 | 97/100 | 区分结账返回、服务端确认订单、买家领取文件。查阅原项目并运行本地模拟订单测试，核对重复成功通知和教材改版后的下载结果。 |
+| [Site Architecture](https://github.com/coreyhaines31/marketingskills/blob/68882ca594fc09dccb6385118df4b06ded66a26e/skills/site-architecture/SKILL.md#L260-L279) | 38 | 28 | 19 | 10 | 95/100 | 从针对教师备课的指南，追到同一节课的商品、样张与领取说明。检查原站的规范网址、商品和指南的结构化数据、商店站点地图，并在本站发布检查中核对工程页的规范网址和站点地图。 |
+| [Anthropic Write Spec](https://github.com/anthropics/knowledge-work-plugins/blob/7c79abd1e3d642ae1c56c128d65c9e818d121c33/product-management/skills/write-spec/SKILL.md#L194-L220) | 36 | 28 | 18 | 10 | 92/100 | 用动作和可观察结果写验收。无需登录能读什么、样张应是什么规格、付款后买家如何取回哪一版教材，分别给出可检查的材料。 |
+
+[Amiweave 工程案例](https://erick-huazi.github.io/cases/amiweave/) · [四份原站材料](https://erick-huazi.github.io/cases/amiweave/#delivery) · [浏览器回归](../scripts/check-engineering-cases.mjs)
