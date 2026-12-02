@@ -116,6 +116,96 @@ async function checkCoordination(page, slug, caseUrl) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
 }
 
+async function checkReplayFallback(page) {
+  const replay = page.locator('#replay:target');
+  assert.ok(await replay.locator('.coordination-example').isVisible(), 'The worked example survives without JavaScript');
+  assert.ok(await replay.locator('[data-replay-player]').isHidden(), 'Show controls only when they work');
+  assert.match(await replay.innerText(), /4\/6[\s\S]*过期[\s\S]*超时[\s\S]*6\/6/);
+  assert.ok(await replay.locator('h3').first().evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < innerHeight;
+  }), 'Opening a shared fragment must bring the example into view');
+}
+
+async function readAgents(replay) {
+  return replay.locator('[data-agent]').evaluateAll(rows => rows.map(row => ({
+    agent: row.dataset.agent,
+    state: row.dataset.state,
+    attempt: Number(row.dataset.attempt),
+    text: row.innerText.trim()
+  })));
+}
+
+async function checkReplay(page, origin, auditRegion) {
+  await page.goto(new URL('/cases/jmsai/#replay', origin).href);
+  const replay = page.locator('#replay:target');
+  const player = replay.locator('[data-replay-player]');
+  await player.waitFor();
+  const next = player.locator('[data-action="next"]');
+  const previous = player.locator('[data-action="previous"]');
+  const reset = player.locator('[data-action="reset"]');
+  const summary = player.locator('[data-replay-summary]');
+  const liveNotice = player.getByRole('status').locator('[data-replay-notice]');
+  const notices = [];
+  async function checkpoint(count, states, attempts) {
+    const rows = await readAgents(player);
+    assert.deepEqual(rows.map(row => row.agent), ['A', 'B', 'C', 'D', 'E', 'F']);
+    assert.deepEqual(rows.map(row => row.state), states);
+    assert.deepEqual(rows.map(row => row.attempt), attempts);
+    assert.match(await summary.innerText(), new RegExp(count + '\\s*/\\s*6'));
+    const notice = (await liveNotice.innerText()).trim();
+    assert.ok(notice, 'Announce the result when the reader advances a step');
+    notices.push(notice);
+    return rows;
+  }
+  const retained = ['valid', 'valid', 'valid', 'valid'];
+  const first = [1, 1, 1, 1, 1, 1];
+  const retried = [1, 1, 1, 1, 2, 2];
+  const initial = await checkpoint(4, [...retained, 'stale', 'timeout'], first);
+  assert.match(await summary.innerText(), /过期\s*1.*超时\s*1/);
+  assert.match(initial[0].text, /延续[\s\S]*依据/);
+  assert.match(initial[1].text, /转弱[\s\S]*依据/);
+  assert.equal(await previous.getAttribute('aria-disabled'), 'true');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+
+  await next.press('Enter');
+  const pending = await checkpoint(4, [...retained, 'pending', 'pending'], retried);
+  assert.deepEqual(await player.locator('.replay-active').evaluateAll(rows => rows.map(row => row.dataset.agent)), ['E', 'F']);
+  assert.deepEqual(pending.slice(0, 4), initial.slice(0, 4), 'A partial retry must preserve every accepted response');
+  await page.keyboard.press('Space');
+  const corrected = await checkpoint(5, [...retained, 'valid', 'pending'], retried);
+  await page.keyboard.press('Enter');
+  const complete = await checkpoint(6, [...retained, 'valid', 'valid'], retried);
+  await page.keyboard.press('Enter');
+  const duplicate = await checkpoint(6, [...retained, 'valid', 'valid'], retried);
+  assert.deepEqual(duplicate, complete, 'Late and duplicate responses must preserve the accepted result and its evidence');
+  assert.equal(new Set(notices).size, 5, 'Each change has its own status announcement');
+  assert.match(notices[4], /迟到|过时|旧/);
+  assert.match(notices[4], /重复/);
+  assert.equal(await next.getAttribute('aria-disabled'), 'true');
+  assert.ok(await next.evaluate(b => document.activeElement === b), 'Finishing keeps the keyboard focus');
+  await auditRegion(page, '#replay');
+
+  await previous.press('Space');
+  assert.equal((await liveNotice.innerText()).trim(), notices[3], 'Going back restores the previous explanation');
+  assert.deepEqual(await readAgents(player), complete);
+  await reset.press('Enter');
+  assert.deepEqual(await readAgents(player), initial, 'Reset restores all six original responses and attempts');
+  assert.equal((await liveNotice.innerText()).trim(), notices[0]);
+  for (const [index, expected] of [pending, corrected, complete, duplicate].entries()) {
+    await next.press('Enter');
+    assert.deepEqual(await readAgents(player), expected, 'Replay must reproduce the same results at step ' + (index + 2));
+    assert.equal((await liveNotice.innerText()).trim(), notices[index + 1]);
+  }
+  await page.emulateMedia({ media: 'print' });
+  try {
+    assert.ok(await player.isHidden());
+    assert.ok(await replay.locator('.coordination-example').isVisible(), 'Print the complete worked example');
+  } finally {
+    await page.emulateMedia({ media: 'screen' });
+  }
+}
+
 export async function checkEngineeringCases(page, origin, auditRegion) {
   const context = await page.context().browser().newContext({
     viewport: page.viewportSize(), javaScriptEnabled: false, reducedMotion: 'reduce', serviceWorkers: 'block'
@@ -130,13 +220,23 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       const detailPath = '/cases/' + slug + '/';
       const caseUrl = new URL(detailPath, origin).href;
       const readerUrl = new URL('/resume/#' + id, origin).href;
-      const entrySelector = 'a[href*="cases/' + slug + '/"]';
+      const entrySelector = 'a[href$="cases/' + slug + '/"]';
+      const replaySelector = 'a[href$="cases/jmsai/#replay"]';
       await visitor.goto(new URL('/#' + id, origin).href);
       const card = visitor.locator('#' + id);
       const facts = await readCard(card);
+      if (slug === 'jmsai') {
+        await follow(card.locator(replaySelector), visitor, caseUrl + '#replay');
+        await checkReplayFallback(visitor);
+        await visitor.goBack();
+      }
       await follow(card.locator(entrySelector), visitor, caseUrl);
       await checkCaseContent(visitor, slug, facts);
       await checkCoordination(visitor, slug, caseUrl);
+      if (slug === 'jmsai') {
+        await follow(visitor.locator('nav a[href="#replay"]'), visitor, caseUrl + '#replay');
+        await checkReplayFallback(visitor);
+      }
 
       const resume = visitor.locator('a[href*="resume/#' + id + '"]').first();
       await follow(resume, visitor, readerUrl);
@@ -144,6 +244,10 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       await follow(visitor.locator('li:target').locator(entrySelector), visitor, caseUrl);
       await visitor.goBack();
       await visitor.waitForURL(readerUrl);
+      if (slug === 'jmsai') {
+        await follow(visitor.locator('li:target').locator(replaySelector), visitor, caseUrl + '#replay');
+        await checkReplayFallback(visitor);
+      }
     }
   } finally {
     await context.close();
@@ -153,4 +257,5 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
     await page.goto(new URL('/cases/' + slug + '/', origin).href);
     await auditRegion(page, 'html');
   }
+  await checkReplay(page, origin, auditRegion);
 }

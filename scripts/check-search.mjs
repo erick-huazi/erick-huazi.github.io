@@ -5,7 +5,10 @@ import { createQuickSearch } from '../src/quick-search.mjs';
 // Read the shipped navigation entries, so aliases and destinations cannot drift
 // away from a separate test fixture. This parser is scoped to our static buttons.
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
-const referenceHtml = await readFile(new URL('../dist/references.html', import.meta.url), 'utf8');
+const destinationPages = new Map(await Promise.all(
+  [['references.html', 'references.html'], ['cases/jmsai/', 'cases/jmsai/index.html']].map(async ([path, file]) =>
+    [path, await readFile(new URL('../dist/' + file, import.meta.url), 'utf8')])
+));
 const dialog = html.match(/<dialog\b[^>]*\bid="quick-dialog"[^>]*>([\s\S]*?)<\/dialog>/)?.[1];
 assert.ok(dialog, 'The homepage must include its quick-navigation dialog.');
 const text = value => value.replace(/<[^>]*>/g, '').replaceAll('&amp;', '&').replaceAll('&nbsp;', ' ').trim();
@@ -18,12 +21,12 @@ const records = [...dialog.matchAll(/<button\b([^>]*\bclass="quick-item"[^>]*)>(
   assert.ok(Boolean(target) !== Boolean(href), 'Each result needs exactly one destination.');
   if (target) assert.ok(html.includes(`id="${target}"`), `Missing homepage destination: ${target}`);
   else {
-    assert.ok(href.startsWith('references.html#'), `Unexpected local destination: ${href}`);
-    assert.ok(referenceHtml.includes(`id="${href.split('#')[1]}"`), `Missing reference destination: ${href}`);
+    const [path, fragment] = href.split('#');
+    assert.ok(fragment && destinationPages.get(path)?.includes(`id="${fragment}"`), `Missing search destination: ${href}`);
   }
   return { id: target || href, title: text(label[1]), description: text(label[2]), aliases: attributes['data-search-alias'] || '' };
 });
-assert.equal(records.length, 23, 'Keep all six public projects, resume sections and existing navigation destinations.');
+assert.equal(records.length, 24, 'Keep all six projects, résumé sections, learning links and the coordination replay.');
 assert.equal(new Set(records.map(record => record.id)).size, records.length, 'Quick destinations must be unique.');
 const search = createQuickSearch(records, Fuse);
 const ids = query => search(query).map(result => result.id);
@@ -36,7 +39,11 @@ for (const [query, id] of [
 ]) assert.equal(search(query)[0]?.id, id, query);
 assert.deepEqual(ids('世界杯'), ['project-worldcup']);
 assert.deepEqual(ids('Amiweave'), ['project-amiweave']);
-for (const query of ['JMSAI', '选股', '股票', '策略']) assert.deepEqual(ids(query), ['project-jmsai']);
+assert.deepEqual(ids('JMSAI'), ['project-jmsai', 'cases/jmsai/#replay']);
+for (const query of ['选股', '股票', '策略']) assert.deepEqual(ids(query), ['project-jmsai']);
+for (const query of ['超时重试', '六个智能体', '迟到响应', '快照过期', 'JMSAI replay']) {
+  assert.equal(ids(query)[0], 'cases/jmsai/#replay', query);
+}
 assert.deepEqual(ids('hyaloria'), ['project-hyaloria', 'project-hyaloria-playground']);
 for (const query of ['HYALORIA API', 'api', 'gateway', '多模型', '网关']) assert.deepEqual(ids(query), ['project-hyaloria'], `HYALORIA API query: ${query}`);
 for (const query of ['HYALORIA Playground', 'playground', '创作', '工作台', '多模态', '图片', '视频', '音乐', '素材']) assert.deepEqual(ids(query), ['project-hyaloria-playground'], `Playground query: ${query}`);

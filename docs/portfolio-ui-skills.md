@@ -193,3 +193,15 @@ WPT 的用例定位到折叠区域内部的子元素。定位到折叠控件自�
 | [Microsoft HVE Core · C4 Architecture](https://github.com/microsoft/hve-core/blob/c7a549ff68d2ad96257e36abe0e724cada063002/.github/skills/hve-core/c4-architecture/SKILL.md) | 33 | 29 | 17 | 9 | 88/100 | 采用系统上下文视图的表达方式，写清调用方、动作及目标。HYALORIA 的端点口径链接到公开接口文档，JMSAI 的数据来源及模型接入按已确认履历表述。 |
 
 [案例内容源](../src/engineering-cases.json) · [生成器](../scripts/render-engineering-case.mjs) · [浏览器回归](../scripts/check-engineering-cases.mjs)
+
+## 回放 JMSAI 六 Agent 汇总方案 · 2026-12-02
+
+这次要检验一个具体问题：六份分析中的两份需要重试时，读者能否指出哪些结果被保留，以及旧响应会不会改写新结果。评分为本站适配分，按场景匹配（40）、来源支撑（30）、静态实现适配（20）和可复验性（10）相加。
+
+| GitHub 来源 | 匹配 | 依据 | 适配 | 复验 | 得分 | 采用的方法 |
+|---|---:|---:|---:|---:|---:|---|
+| [LangChain · LangGraph Persistence skill](https://github.com/langchain-ai/skills-benchmarks/blob/4fcf03fabb806e2bfb8def5aca971e2c9ee9d33f/skills/main/langgraph-persistence/SKILL.md#L162-L181) | 39 | 29 | 18 | 10 | 96/100 | 在同一次示例任务中查看各步的状态历史。切换步骤时保留对应的快照和每个 Agent 的尝试编号。 |
+| [Google Agents CLI · Evaluation skill](https://github.com/google/agents-cli/blob/ea7a3c9003d11514c5ba5a46a7ceaffb333e5b76/skills/google-agents-cli-eval/SKILL.md#L94-L119) | 39 | 28 | 17 | 9 | 93/100 | 分别验收过程和结果。点到有效 6/6 后，仍要核对只有两个 Agent 重试、迟到响应被忽略、结论分歧得到保留。 |
+| [Temporal · Workflow Replay 测试指南](https://github.com/temporalio/documentation/blob/4910c6df8de1c24195ab85cd2d4e283e54d015a0/docs/develop/typescript/best-practices/testing-suite.mdx#L562-L574) | 35 | 28 | 18 | 10 | 91/100 | 固定输入事件，向前、后退、重置再播放，将每一步六个位置的结果和尝试编号逐项比对。 |
+
+[JMSAI 案例推演](https://erick-huazi.github.io/cases/jmsai/#replay) 仅在浏览器处理样例事件，前两项提供设计与验收方法，第三项提供回放的测试依据。生产项目的个人职责由同页“我的职责”说明。 [浏览器验收代码](../scripts/check-engineering-cases.mjs)

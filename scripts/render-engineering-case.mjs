@@ -88,6 +88,7 @@ export async function renderEngineeringCases(page, cases) {
       }
 
       const coordination = record.coordination;
+      if (coordination) doc.head.append(el('script', { src: '/coordination-replay.js', defer: '' }));
       const coordinationSection = coordination && el('section',
         { id: 'coordination', 'aria-labelledby': 'coordination-heading', 'data-byline': title + ' · ' + fullName },
         el('h2', { id: 'coordination-heading' }, coordination.heading),
@@ -96,8 +97,20 @@ export async function renderEngineeringCases(page, cases) {
           el('h3', {}, issue.problem),
           el('dl', {}, el('dt', {}, '解决方法'), el('dd', {}, issue.solution),
             el('dt', {}, '验收'), el('dd', {}, issue.check))))),
-        el('div', { class: 'coordination-example' },
-          el('h3', {}, coordination.example.title), el('p', {}, coordination.example.text)));
+        el('section', { id: 'replay', 'aria-labelledby': 'replay-title', tabindex: '-1' },
+          el('div', { class: 'coordination-example' },
+            el('h3', { id: 'replay-title' }, coordination.example.title), el('p', {}, coordination.example.text)),
+          el('div', { class: 'replay-player', 'data-replay-player': '', hidden: '' },
+            el('div', { class: 'replay-banner' },
+              el('strong', {}, '六 Agent 联调推演'), el('span', {}, '模拟数据 · 快照 02')),
+            el('div', { role: 'status', 'aria-atomic': 'true', class: 'replay-status' },
+              el('span', { 'data-replay-step': '' }), el('strong', { 'data-replay-summary': '' }),
+              el('p', { 'data-replay-notice': '' })),
+            el('div', { role: 'group', 'aria-label': '推演步骤', class: 'replay-controls' },
+              el('button', { type: 'button', 'data-action': 'previous' }, '上一步'),
+              el('button', { type: 'button', 'data-action': 'next' }, '下一步'),
+              el('button', { type: 'button', 'data-action': 'reset' }, '从头查看')),
+            el('ul', { class: 'replay-agents', 'aria-label': '本步的六份结果' }))));
 
       const evidence = el('section', { id: 'evidence', 'aria-labelledby': 'evidence-heading' },
         el('h2', { id: 'evidence-heading' }, '产品实屏'),
@@ -120,7 +133,8 @@ export async function renderEngineeringCases(page, cases) {
         el('h1', {}, title), el('p', { class: 'headline' }, headline), el('p', { class: 'scenario' }, scenario),
         el('nav', { class: 'case-nav', 'aria-label': '项目导航' },
           link('#implementation', '技术过程'),
-          ...(coordination ? [link('#coordination', '协作问题')] : []), link('#evidence', '产品实屏'),
+          ...(coordination ? [link('#coordination', '协作问题'), link('#replay', '分步推演')] : []),
+          link('#evidence', '产品实屏'),
           link(required('.case-footer a.btn', project).href, '访问产品原站')));
       doc.body.append(
         link('#main', '跳到案例正文', { class: 'skip' }),

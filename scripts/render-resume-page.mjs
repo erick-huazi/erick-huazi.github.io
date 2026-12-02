@@ -123,8 +123,9 @@ export async function renderResumePage(page) {
       const accessNote = project.querySelector('.case-access-note');
       const accessId = project.id + '-access';
       const links = [];
-      const engineeringCase = project.querySelector('.engineering-entry a');
-      if (engineeringCase) links.push(link('../' + engineeringCase.getAttribute('href'), textWithout(engineeringCase, '[aria-hidden="true"]')));
+      for (const entry of all('.engineering-entry a', project)) {
+        links.push(link('../' + entry.getAttribute('href'), textWithout(entry, '[aria-hidden="true"]')));
+      }
       if (live) {
         links.push(link(live.getAttribute('href'), textWithout(live, '.sr-only, svg'),
           accessNote ? { 'aria-describedby': accessId } : {}));
