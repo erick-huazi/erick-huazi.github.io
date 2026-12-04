@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEARateGuide 汇款比价设计 · 张建华</title>
+  <meta name="description" content="张建华的 SEARateGuide 过往实践。用一组虚构报价核对汇款费用、到账金额与时间，查看开始比价、完成比价和跳转服务商的埋点设计。">
+  <link rel="canonical" href="https://erick-huazi.github.io/archive/searateguide/">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="compare.css">
+  <link rel="stylesheet" href="./budget.css">
+</head>
+<body>
+  <a class="skip" href="#quotes">跳到报价比较</a>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a href="/?view=archive#project-searateguide-details">← 返回过往实践</a>
+      <a href="../../resume/">张建华的简历</a>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="intro">
+      <p class="byline" lang="en">SEARateGuide</p>
+      <h1>跨境汇款，怎样把两份报价放在一起比较？</h1>
+      <p class="role">我参与了比较页的信息架构设计，梳理费用、到账时间和收款方式的口径，也为比价过程设计了三个埋点。</p>
+      <nav aria-label="案例目录"><a href="#quotes">看报价与计算</a><a href="#measurement">看埋点设计</a></nav>
+    </header>
+    <section id="quotes" aria-labelledby="quotes-title" tabindex="-1">
+      <p class="section-label">虚构报价 · 产品设计演示</p>
+      <h2 id="quotes-title">同样付 1,000 美元，<br class="small-only">谁到账更多？</h2>
+      <p class="context">假设收款方在马来西亚，用同一个银行账户接收林吉特（MYR）。两份报价都从 1,000 美元（USD）预算中扣除手续费，收款端无其他扣费。</p>
+      <table id="quote-table">
+        <caption>美元汇至林吉特的两份示例报价</caption>
+        <colgroup><col class="field"><col><col></colgroup>
+        <thead>
+          <tr><th scope="col">比较项目</th><th scope="col">方案 A</th><th scope="col">方案 B</th></tr>
+        </thead>
+        <tbody>
+          <tr data-field="budget"><th scope="row">付款总额</th><td>1,000.00 <span>USD</span></td><td>1,000.00 <span>USD</span></td></tr>
+          <tr data-field="fee"><th scope="row">扣除手续费</th><td>5.00 <span>USD</span></td><td>12.00 <span>USD</span></td></tr>
+          <tr data-field="principal"><th scope="row">参与换汇</th><td>995.00 <span>USD</span></td><td>988.00 <span>USD</span></td></tr>
+          <tr data-field="rate"><th scope="row">换汇汇率</th><td>4.50 <span>MYR/USD</span></td><td>4.52 <span>MYR/USD</span></td></tr>
+          <tr data-field="received"><th scope="row">收款人到账</th><td>4,477.50 <span>MYR</span></td><td>4,465.76 <span>MYR</span></td></tr>
+          <tr data-field="arrival"><th scope="row">预计到账</th><td>2 个工作日</td><td>下一个工作日</td></tr>
+          <tr data-field="method"><th scope="row">收款方式</th><td>银行账户</td><td>银行账户</td></tr>
+        </tbody>
+      </table>
+      <div class="decision">
+        <div><h3>想多收到一点</h3><p>方案 A 少扣 7 美元手续费，有更多本金参与换汇，最终多到账 <strong id="difference">11.74 MYR</strong>。</p></div>
+        <div><h3>希望下个工作日收到</h3><p>方案 B 的预计时间早一个工作日。按这组报价，提前到账的取舍是少收 11.74 林吉特。</p></div>
+      </div>
+      <details id="calculation">
+        <summary>查看到账金额的计算过程</summary>
+        <div class="math"><p>先从付款预算扣除手续费，再用实际参与换汇的金额乘以各自的汇率。</p>
+          <dl>
+            <div><dt>方案 A</dt><dd>（1,000 − 5）USD × 4.50 MYR/USD = <strong>4,477.50 MYR</strong></dd></div>
+            <div><dt>方案 B</dt><dd>（1,000 − 12）USD × 4.52 MYR/USD = <strong>4,465.76 MYR</strong></dd></div>
+          </dl>
+        </div>
+      </details>
+      <section id="budget-explorer" aria-labelledby="budget-title" hidden>
+        <h3 id="budget-title">换个预算再比较</h3>
+        <form>
+          <label for="budget-amount">汇出总预算（USD）</label>
+          <div class="budget-controls">
+            <input id="budget-amount" type="text" inputmode="decimal" required value="2000.00" aria-describedby="budget-help">
+            <button type="submit">计算到账金额</button>
+          </div>
+          <p id="budget-help">输入大于 12 美元的金额，最多两位小数。到账金额四舍五入到分。</p>
+        </form>
+        <output for="budget-amount" aria-live="polite" aria-atomic="true"></output>
+      </section>
+    </section>
+    <section id="measurement" aria-labelledby="measurement-title" tabindex="-1">
+      <p class="section-label">比价流程 · 埋点设计</p>
+      <h2 id="measurement-title">怎样判断用户在哪一步离开？</h2>
+      <p class="context">原项目把比价分成三个可以观察的动作。下列触发时点用于说明设计，演示页不采集事件。</p>
+      <ol class="events">
+        <li><h3>开始比价</h3><code>compare_start</code><p>用户选好路线、输入预算，提交一次比价请求。</p></li>
+        <li><h3>完成比价</h3><code>compare_complete</code><p>页面已展示这次请求对应的可比结果，用户可以核对到账金额和预计时间。</p></li>
+        <li><h3>跳转服务商</h3><code>provider_outbound_click</code><p>用户从某份报价点击服务商入口。这一步能观察到站外跳转，实际汇款结果要由服务商另行确认。</p></li>
+      </ol>
+      <p class="analysis-note">复盘时，可以先看提交比价后有多少次看到结果，再看有多少次从结果页前往服务商。这样能分别排查报价获取和方案选择两个环节。</p>
+    </section>
+    <footer>
+      <a href="/?view=archive#project-searateguide-details">返回 SEARateGuide 职责与交付</a>
+      <a href="https://erick-zzz.github.io/zhangjianhua/#projects:~:text=SEARateGuide%EF%BD%9C%E4%B8%9C%E5%8D%97%E4%BA%9A%E8%B7%A8%E5%A2%83%E6%B1%87%E6%AC%BE%E6%AF%94%E4%BB%B7%E5%B7%A5%E5%85%B7">查看原简历项目记录 ↗</a>
+    </footer>
+  </main>
+  <script type="module" src="./budget.mjs"></script>
+</body>
+</html>

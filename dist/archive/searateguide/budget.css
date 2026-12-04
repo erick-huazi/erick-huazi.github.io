@@ -1,0 +1,22 @@
+#budget-explorer {
+  max-width: 42rem;
+  margin-top: 1.25rem;
+  padding: 1.15rem clamp(.85rem, 3vw, 1.6rem);
+  border-inline-start: 3px solid var(--green);
+  background: var(--wash);
+}
+#budget-explorer h3 { margin-bottom: .6rem; }
+#budget-explorer label { display: block; font-size: .93rem; font-weight: 650; }
+.budget-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .35rem; }
+.budget-controls input, .budget-controls button {
+  min-height: 44px; padding: .45rem .75rem; border: 1px solid var(--green);
+  font: inherit; border-radius: 2px;
+}
+.budget-controls input { width: 11rem; max-width: 100%; min-width: 0; color: var(--ink); background: white; }
+.budget-controls button { cursor: pointer; background: var(--green); color: white; }
+#budget-help { font-size: .875rem; color: var(--muted); }
+#budget-explorer output:not(:empty) {
+  display: block; margin-top: .8rem; padding-top: .65rem; border-top: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+@media print { #budget-explorer { display: none; } }

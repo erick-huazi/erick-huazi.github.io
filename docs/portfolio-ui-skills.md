@@ -308,3 +308,14 @@ HYALORIA 文档给出接口、完整回复的取值路径、流式数据行及�
 | [W3C WCAG · G91](https://github.com/w3c/wcag/blob/2766fae25fc8286f60181d655115cba054b797e1/techniques/general/G91.html#L18-L35) | 37 | 28 | 20 | 10 | 95/100 | 逐个检查链接文字能否说明目的地。比如招聘方可在点开之前辨认要看的内容是 HYALORIA 网关怎样返回对话，还是 Playground 断线后怎样查回视频任务。 |
 
 [模型接入与交付](https://erick-huazi.github.io/resume/#topic-model-delivery) · [智能体协作与评估](https://erick-huazi.github.io/resume/#topic-agent-evaluation) · [产品设计与增长](https://erick-huazi.github.io/resume/#topic-product-growth)
+
+## SEARateGuide · 同一笔预算，两种到账结果
+
+SEARateGuide 的原简历记录了路线页和比价流程的设计，以及三项事件埋点。本次作品演示选用虚构的 USD → MYR 报价，让读者可以复算到账金额，再看预计到账时间会怎样改变选择。适配度按任务匹配（40）、来源依据（30）、静态页适配（20）和复验成本（10）评分。[原简历的 SEARateGuide 记录](https://erick-zzz.github.io/zhangjianhua/#projects:~:text=SEARateGuide)
+
+| GitHub 项目或 skill | 匹配 | 依据 | 适配 | 复验 | 得分 | 采用的方法 |
+|---|---:|---:|---:|---:|---:|---|
+| [Wise · Payouts Guide 报价字段](https://github.com/transferwise/api-docs/blob/4f9a383423603327841c160a38d181675694e421/source/includes/_payouts.md#L554-L565) | 40 | 29 | 19 | 10 | 98/100 | 固定汇出币种和总支出，先扣除以汇出币收取的费用，再将余款换算成收款币。两份报价并列展示到账金额和预计时效。该 GitHub 文档已归档，字段含义另与 Wise 现行报价指南交叉核对。 |
+| [Marketing Skills · Analytics](https://github.com/coreyhaines31/marketingskills/blob/68882ca594fc09dccb6385118df4b06ded66a26e/skills/analytics/SKILL.md#L76-L92) | 37 | 28 | 20 | 10 | 95/100 | 沿用原简历的 `compare_start`、`compare_complete`、`provider_outbound_click`，为每个事件说明用户做了什么、何时可记录。第三步只能说明用户点击了前往服务商的链接。 |
+
+在这组示例里，寄款人总共支出 1,000 USD。A 扣 5 USD 后按 4.50 MYR/USD 换汇，收款人可得 4,477.50 MYR。B 的汇率更高，但要先扣 12 USD，因此到账 4,465.76 MYR，比 A 少 11.74 MYR。B 的预计到账时间较早。只把预算改为 2,000 USD，B 的到账金额就比 A 多 8.26 MYR。在 1,587 USD 时，二者均为 7,119.00 MYR。读者可用案例里的换算表单复算这三个金额。[对照两份虚构报价](https://erick-huazi.github.io/archive/searateguide/#quotes) · [查看三个事件的触发条件](https://erick-huazi.github.io/archive/searateguide/#measurement) · [Wise 现行报价字段](https://docs.wise.com/guides/product/send-money/quotes)

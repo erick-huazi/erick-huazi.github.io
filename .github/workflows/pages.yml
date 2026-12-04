@@ -26,6 +26,8 @@ jobs:
         run: python3 scripts/check-static.py
       - name: Test World Cup probability bins
         run: node --test scripts/check-worldcup-probability.mjs
+      - name: Test fixed-budget quote comparison
+        run: node --test scripts/check-remittance-budget.mjs
       - name: Upload static site
         id: upload
         uses: actions/upload-pages-artifact@v3

@@ -31,7 +31,7 @@ export async function checkArchiveLayout(page, origin) {
   await summary.press('Enter');
   assert.ok(await first.locator('.archive-facts').isHidden());
   await work.locator('[data-project-filter="all"]').press('Enter');
-  assert.match(await work.getByRole('heading', {level:2}).innerText(), /作品/);
+  assert.equal(await work.getByRole('heading', {level:2}).innerText(), '项目经历');
   const directory = work.locator('.project-directory');
   assert.ok(await directory.isHidden(), 'An expanded list already shows the project names');
   await archive.locator(':scope > summary').press('Enter');

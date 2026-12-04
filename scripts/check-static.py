@@ -1,5 +1,6 @@
 from pathlib import Path
 from decimal import Decimal
+from html import unescape
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote, urljoin
 from xml.etree import ElementTree
@@ -44,7 +45,8 @@ class Document(HTMLParser):
 pages = {}
 engineering_cases = json.loads((root / 'src/engineering-cases.json').read_text(encoding='utf-8'))
 case_files = [f"cases/{case['slug']}/index.html" for case in engineering_cases]
-for name in ['index.html','references.html','404.html','references/index.html','resume/index.html', *case_files]:
+archive_sample = 'archive/searateguide/index.html'
+for name in ['index.html','references.html','404.html','references/index.html','resume/index.html', archive_sample, *case_files]:
     source=(dist/name).read_text(encoding='utf-8')
     assert 'huazi-ai-studio.erickzhang09.chatgpt.site' not in source
     page=Document();page.feed(source)
@@ -65,6 +67,10 @@ case_urls = [f"https://erick-huazi.github.io/cases/{case['slug']}/" for case in 
 assert sorted(url for url in listed_urls if url and '/cases/' in url) == sorted(case_urls), 'Case sitemap and content records disagree'
 for name, url in zip(case_files, case_urls):
     assert pages[name].canonicals == [url], f'Canonical URL mismatch in {name}'
+
+sample_url = 'https://erick-huazi.github.io/archive/searateguide/'
+assert pages[archive_sample].canonicals == [sample_url] and listed_urls.count(sample_url) == 1, 'SEARateGuide canonical and sitemap must agree'
+assert 'archive/searateguide/#quotes' in pages['index.html'].links, 'Missing sample link on the portfolio'
 
 # Interview topics should cover all six projects once. The fragment checks
 # below verify each selected section against its generated case document.
@@ -172,8 +178,58 @@ probability_csv = dist / 'assets/worldcup-probability.csv'
 assert probability_csv.read_bytes() == (root / 'src/worldcup-probability.csv').read_bytes(), 'Stale probability download'
 check_probability_table((dist / 'cases/worldcup/index.html').read_text(encoding='utf-8'), probability_csv.read_text(encoding='utf-8-sig'))
 
-# Check résumé proof links against the actual published pages, including cross-page fragments.
-for name in ['resume/index.html', *case_files]:
+# Compare the figures that a reader sees, including currency and rate direction.
+def check_remittance_example(markup):
+    def visible(fragment):
+        return ' '.join(unescape(re.sub(r'<[^>]*>', '', fragment)).split())
+
+    tables = re.findall(r'<table\b[^>]*\bid="quote-table"[^>]*>(.*?)</table>', markup, re.S)
+    assert len(tables) == 1, 'Expected the published comparison table'
+    fields = {}
+    for field, row in re.findall(r'<tr\b[^>]*\bdata-field="([^"]+)"[^>]*>(.*?)</tr>', tables[0], re.S):
+        cells = [visible(cell) for cell in re.findall(r'<td\b[^>]*>(.*?)</td>', row, re.S)]
+        assert field not in fields and len(cells) == 2, f'Expected one value per offer in {field}'
+        fields[field] = cells
+
+    def amounts(field, unit):
+        values = []
+        for cell in fields[field]:
+            parts = re.fullmatch(r'([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(\.\d+)?\s*' + unit, cell)
+            assert parts, f'Expected {unit} in {field}: {cell}'
+            values.append(Decimal(parts[1].replace(',', '') + (parts[2] or '')))
+        return values
+
+    budgets = amounts('budget', 'USD')
+    fees = amounts('fee', 'USD')
+    principals = amounts('principal', 'USD')
+    rates = amounts('rate', r'MYR\s*/\s*USD')
+    received = amounts('received', 'MYR')
+    assert budgets == [Decimal(1000)] * 2, 'Compare quotes for the same total USD budget'
+    assert fields['method'][0] == fields['method'][1] and '银行' in fields['method'][0], 'Both quotes must use the same payout method'
+    assert all(fields['arrival']) and fields['arrival'][0] != fields['arrival'][1], 'Each quote must explain its delivery time'
+    for budget, fee, principal, rate, credit in zip(budgets, fees, principals, rates, received):
+        assert 0 < fee < budget and rate > 0 and budget - fee == principal, 'Check funds available after the fee'
+        assert (principal * rate).quantize(Decimal('.01')) == credit, 'Check the credited MYR against the visible exchange rate'
+    difference = re.search(r'<([a-z][a-z0-9]*)\b[^>]*\bid="difference"[^>]*>(.*?)</\1>', markup, re.S)
+    assert difference, 'Missing comparison result'
+    gap = re.findall(r'([\d,.]+)\s*MYR\b', visible(difference[2]))
+    assert len(gap) == 1 and Decimal(gap[0].replace(',', '')) == received[0] - received[1], 'Displayed MYR difference must match the two amounts'
+    calculation = re.search(r'<details\b[^>]*\bid="calculation"[^>]*>(.*?)</details>', markup, re.S)
+    assert calculation, 'Missing worked calculations for the two offers'
+    formulas = re.findall(r'<dd\b[^>]*>(.*?)</dd>', calculation[1], re.S)
+    assert len(formulas) == 2, 'Explain both quotes'
+    for index, formula in enumerate(formulas):
+        values = [Decimal(value.replace(',', '')) for value in re.findall(r'\d[\d,]*(?:\.\d+)?', visible(formula))]
+        assert values == [budgets[index], fees[index], rates[index], received[index]], 'Worked calculation differs from the quote table'
+    measurement = re.search(r'<section\b[^>]*\bid="measurement"[^>]*>(.*?)</section>', markup, re.S)
+    assert measurement and re.findall(r'<code>([^<]+)</code>', measurement[1]) == [
+        'compare_start', 'compare_complete', 'provider_outbound_click'
+    ], 'Measurement events must follow the documented comparison flow'
+
+check_remittance_example((dist / archive_sample).read_text(encoding='utf-8'))
+
+# Check proof links against the actual published pages, including cross-page fragments.
+for name in ['resume/index.html', archive_sample, *case_files]:
     for href in pages[name].links:
         url = urlsplit(urljoin('/' + name, href))
         if url.scheme or url.netloc or not url.fragment:
