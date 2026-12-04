@@ -275,3 +275,14 @@ HTML 和 Markdown 均可核对答案正文与日期。JSON-LD 可核对问题名
 | [OpenAI Python SDK · Chat Completions 流式事件](https://github.com/openai/openai-python/blob/ca8a5912e786a8b191091ed58ef7538cc1eadf24/helpers.md#L232-L255) | 38 | 29 | 18 | 10 | 95/100 | 借用 SDK 将新到的文字与已累积文字分别记录的做法。按事件顺序拼接文本，对照一次返回的整句。角色信息、停止原因与结束标记各自有用，均不应进入标语。 |
 
 HYALORIA 文档给出接口、完整回复的取值路径、流式数据行及结束标记。兼容 SDK 在收到 `choice.delta.content` 时提取新文字，案例用相同字段演示拼接。两份固定样例在本地核对，读者无需 API Key 即可查看。[公开接口文档](https://api.hyaloria.cn/docs#chat) · [SDK 读取增量的源码](https://github.com/openai/openai-python/blob/ca8a5912e786a8b191091ed58ef7538cc1eadf24/src/openai/lib/streaming/chat/_completions.py#L511-L519) · [完整与分段返回对照](https://erick-huazi.github.io/cases/hyaloria/#chat-contract)
+
+## HYALORIA Playground · 断线后找回视频任务
+
+同一段五秒咖啡短片已经生成到哪一步？读者可以拿同一个示例编号，对照任务状态和查询失败时各自的下一步。评分衡量方法对本案例的适用程度，按任务匹配（40）、来源依据（30）、静态站适配（20）和复验成本（10）相加。
+
+| GitHub 项目或 skill | 匹配 | 依据 | 适配 | 复验 | 得分 | 本案例采用的方法 |
+|---|---:|---:|---:|---:|---:|---|
+| [fal-workflow skill](https://github.com/fal-ai-community/skills/blob/e3419a0ee8942cdd178dcb3aebee9b24e5f34a3f/skills/fal-workflow/SKILL.md#L372-L377) | 39 | 28 | 19 | 10 | 96/100 | 异步生成后保留任务编号。读者从保存的编号找到查询路径，在完成分支看到带同一编号的文件路径。 |
+| [Google API Core · PollingFuture](https://github.com/googleapis/google-cloud-python/blob/63a1cfcabb51fbd8f2008effe7010883262a8450/packages/google-api-core/google/api_core/future/polling.py#L175-L194) | 38 | 29 | 18 | 10 | 95/100 | 区分两种等待。读到 `in_progress` 表示生成仍在进行；查询遇到 HTTP 429 或 5xx 时，任务结果未知，退避后再读原编号。 |
+
+案例中的状态名称、下载条件与抖动退避依据 HYALORIA 的公开约定。编号与断线情境用于演示，访客可离线阅读各条请求路径。[视频接口](https://api.hyaloria.cn/docs#video) · [错误与重试](https://api.hyaloria.cn/docs#errors) · [断线恢复示例](https://erick-huazi.github.io/cases/hyaloria-playground/#task-recovery)

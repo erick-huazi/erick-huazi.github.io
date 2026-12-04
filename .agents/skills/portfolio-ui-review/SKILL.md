@@ -149,3 +149,8 @@ description: Review the Erick Zhang portfolio’s standalone résumé evidence a
 
 1. 从案例的公开文档链接核对路径与请求参数。解析页面展示的两份请求，确认两者发往同一端点，模型与消息相同，`stream` 分别为 `false` 和 `true`。读者能找到示例的来源和适用范围。[产品对话文档](https://api.hyaloria.cn/docs#chat)
 2. 取完整示例的 `choices[0].message.content`。按顺序阅读流式示例的 `data:` 事件，拼接 `choices[0].delta.content` 中的文字，再逐字对照完整答复。检查角色事件、结束原因和 `[DONE]` 各自的位置，并验证截断或乱序的示例能被发现。复验使用案例内的样例，可离线执行。[案例](https://erick-huazi.github.io/cases/hyaloria/#chat-contract) · [选型评分](../../../docs/portfolio-ui-skills.md)
+
+## 核对断线后的视频任务
+
+1. 从已保存的示例任务编号开始。对照 `queued`、`in_progress` 与 `completed` 三种状态，核对状态查询与文件路径沿用同一编号，下载操作仅出现在完成分支。[视频接口](https://api.hyaloria.cn/docs#video)
+2. 展开 `failed` 和 HTTP 429 / 5xx 两项。前者应停止轮询，后者应延后重查原任务。核对反馈问题用的 `X-Oneapi-Request-Id` 没有被写进视频文件路径。检查未收到任务编号时的核对说明。[错误与重试](https://api.hyaloria.cn/docs#errors) · [案例](https://erick-huazi.github.io/cases/hyaloria-playground/#task-recovery)

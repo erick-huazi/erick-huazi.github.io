@@ -330,6 +330,9 @@ async function checkPlaygroundInputs(page, caseUrl, card) {
   assert.match(task, /\bid\b/);
   assert.match(task, /completed/);
   assert.match(task, /\/v1\/videos\/\{id\}\/content/);
+  await follow(videoPanel.locator('a[href="#task-recovery"]'), page, caseUrl + '#task-recovery');
+  await page.goBack();
+  await page.waitForURL(caseUrl + '#inputs');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
     'Long endpoint names and sample requests must fit the page');
   await page.emulateMedia({ media: 'print' });
@@ -340,6 +343,63 @@ async function checkPlaygroundInputs(page, caseUrl, card) {
   }
   await video.press('ArrowLeft');
   assert.ok(await image.isChecked() && await imagePanel.isVisible() && await videoPanel.isHidden());
+}
+
+async function checkVideoRecovery(page) {
+  const section = page.locator('#task-recovery:target');
+  assert.ok(await section.getByRole('heading', { level: 2 }).isVisible());
+  assert.ok(await section.evaluate(el => {
+    const { top, bottom } = el.getBoundingClientRect();
+    return top < innerHeight && bottom > 0;
+  }), 'The shared fragment must bring the receipt and decisions into view');
+  const id = (await section.locator('code[data-task-id]').innerText()).trim();
+  const poll = 'GET /v1/videos/' + id;
+  assert.equal((await section.locator('[data-poll-path]').innerText()).trim(), poll);
+  assert.match(await section.locator('.recovery-boundary').innerText(), /编号.*核对.*受理/);
+  for (const fragment of ['video', 'errors']) {
+    assert.ok(await section.locator('a[href="https://api.hyaloria.cn/docs#' + fragment + '"]').isVisible());
+  }
+  const decisions = section.locator('details[data-recovery-state]');
+  const cases = [
+    ['active', ['queued', 'in_progress'], [poll]],
+    ['completed', ['completed'], [poll + '/content']],
+    ['failed', ['failed'], []],
+    ['backoff', ['429', '5xx'], [poll]]
+  ];
+  assert.equal(await decisions.count(), cases.length);
+  for (const [state, statuses, nextRequests] of cases) {
+    const decision = section.locator('details[data-recovery-state="' + state + '"]');
+    const summary = decision.locator('summary');
+    for (const status of statuses) {
+      assert.ok((await summary.innerText()).toLowerCase().includes(status), state + ' shows ' + status);
+    }
+    assert.equal(await decision.evaluate(el => el.open), state === 'active');
+    if (state === 'active') await summary.press('Space');
+    await summary.press('Enter');
+    assert.ok(await decision.evaluate(el => el.open));
+    assert.ok(await summary.evaluate(el => el === document.activeElement));
+    const explanation = decision.locator('.recovery-action p');
+    assert.ok(await explanation.isVisible() && (await explanation.innerText()).trim());
+    const requests = decision.locator('code[data-next-request]');
+    assert.deepEqual((await requests.allInnerTexts()).map(text => text.trim()), nextRequests);
+    for (const request of await requests.all()) assert.ok(await request.isVisible());
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    await summary.press('Enter');
+    assert.ok(await decision.evaluate(el => !el.open));
+  }
+  await page.emulateMedia({ media: 'print' });
+  try {
+    for (const decision of await decisions.all()) {
+      const body = decision.locator(':scope > :not(summary)').first();
+      assert.ok(await body.isVisible() && await body.evaluate(el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return [...range.getClientRects()].some(rect => rect.width > 0 && rect.height > 0);
+      }), 'Every closed decision should expose its explanation in print');
+    }
+  } finally {
+    await page.emulateMedia({ media: 'screen' });
+  }
 }
 
 async function checkAmiweaveDelivery(page, caseUrl, responsibilities) {
@@ -576,6 +636,12 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
         rows.map(row => ['dt', 'dd'].map(tag => row.querySelector(tag).textContent.trim()))) : [];
       const seoGeoSelector = 'a[href$="cases/amiweave/#seo-geo"]';
       const chatSelector = 'a[href$="cases/hyaloria/#chat-contract"]';
+      const recoverySelector = 'a[href$="cases/hyaloria-playground/#task-recovery"]';
+      if (slug === 'hyaloria-playground') {
+        await follow(card.locator(recoverySelector), visitor, caseUrl + '#task-recovery');
+        await checkVideoRecovery(visitor);
+        await visitor.goBack();
+      }
       if (slug === 'hyaloria') {
         await follow(card.locator(chatSelector), visitor, caseUrl + '#chat-contract');
         await checkChatContract(visitor, caseUrl);
@@ -610,6 +676,10 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       await follow(visitor.locator('li:target').locator(entrySelector), visitor, caseUrl);
       await visitor.goBack();
       await visitor.waitForURL(readerUrl);
+      if (slug === 'hyaloria-playground') {
+        await follow(visitor.locator('li:target').locator(recoverySelector), visitor, caseUrl + '#task-recovery');
+        assert.ok(await visitor.locator('#task-recovery:target').isVisible());
+      }
       if (slug === 'hyaloria') {
         await follow(visitor.locator('li:target').locator(chatSelector), visitor, caseUrl + '#chat-contract');
         assert.ok(await visitor.locator('#chat-contract:target').isVisible());
@@ -630,6 +700,23 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
 
   await checkReadingPrivacy(page, origin);
   for (const slug of projects) {
+    if (slug === 'hyaloria-playground') {
+      const modelRequests = [];
+      const intercept = async route => {
+        modelRequests.push(route.request().url());
+        await route.abort();
+      };
+      await page.route('https://api.hyaloria.cn/**', intercept);
+      try {
+        await page.goto(new URL('/cases/hyaloria-playground/#task-recovery', origin).href);
+        await checkVideoRecovery(page);
+        assert.deepEqual(modelRequests, [], 'Reading the worked example must never call the live product');
+        await auditRegion(page, 'html');
+      } finally {
+        await page.unroute('https://api.hyaloria.cn/**', intercept);
+      }
+      continue;
+    }
     await page.goto(new URL('/cases/' + slug + '/', origin).href);
     await auditRegion(page, 'html');
   }

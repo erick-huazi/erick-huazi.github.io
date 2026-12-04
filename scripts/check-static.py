@@ -2,7 +2,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote, urljoin
 from xml.etree import ElementTree
-import csv, hashlib, json
+import csv, hashlib, json, re
 
 root = Path(__file__).resolve().parents[1]
 dist = root / 'dist'
@@ -50,6 +50,51 @@ case_urls = [f"https://erick-huazi.github.io/cases/{case['slug']}/" for case in 
 assert sorted(url for url in listed_urls if url and '/cases/' in url) == sorted(case_urls), 'Case sitemap and content records disagree'
 for name, url in zip(case_files, case_urls):
     assert pages[name].canonicals == [url], f'Canonical URL mismatch in {name}'
+
+class RecoveryExample(HTMLParser):
+    """Read the visible example ID and request paths rendered for each decision."""
+    def __init__(self):
+        super().__init__()
+        self.fields = {}
+        self.actions = {}
+        self.state = None
+        self.field = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'details' and 'data-recovery-state' in attrs:
+            self.state = attrs['data-recovery-state']
+            assert self.state not in self.actions, 'Duplicate video recovery decision'
+            self.actions[self.state] = []
+        if tag == 'code':
+            self.field = next((key for key in ('data-task-id', 'data-poll-path', 'data-next-request') if key in attrs), None)
+            self.value = ''
+
+    def handle_data(self, text):
+        if self.field:
+            self.value += text
+
+    def handle_endtag(self, tag):
+        if tag == 'code' and self.field:
+            if self.field == 'data-next-request':
+                assert self.state in self.actions, 'Video recovery action is missing its decision'
+                self.actions[self.state].append(self.value.strip())
+            else:
+                assert self.field not in self.fields, 'Duplicate creation receipt field'
+                self.fields[self.field] = self.value.strip()
+            self.field = None
+        if tag == 'details':
+            self.state = None
+
+recovery = RecoveryExample()
+recovery.feed((dist / 'cases/hyaloria-playground/index.html').read_text(encoding='utf-8'))
+task_id = recovery.fields.get('data-task-id', '')
+assert re.fullmatch(r'[a-zA-Z0-9_-]+', task_id), 'Missing example video task ID'
+poll = 'GET /v1/videos/' + task_id
+assert recovery.fields.get('data-poll-path') == poll, 'Status lookup must reuse the returned ID'
+assert recovery.actions == {
+    'active': [poll], 'backoff': [poll], 'completed': [poll + '/content'], 'failed': []
+}, 'Video recovery must poll the same task, download only on completion and stop after failure'
 
 # Validate the published download without requesting the original product during deployment.
 snapshot_file = 'amiweave-answer-check.json'

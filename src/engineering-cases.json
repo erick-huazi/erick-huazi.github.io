@@ -35,7 +35,8 @@
     "companion": {
       "projectId": "project-hyaloria-playground",
       "url": "/cases/hyaloria-playground/",
-      "label": "查看同一产品的 Playground 工作台"
+      "label": "查看同一产品的 Playground 工作台",
+      "example": { "url": "/cases/hyaloria-playground/#task-recovery", "label": "工作台断网后，怎样查回原视频任务？" }
     },
     "relations": [
       {
@@ -66,7 +67,7 @@
       },
       {
         "label": "跟踪视频任务直到交付",
-        "text": "视频接口返回任务编号后，调用方可以用同一个编号查看进度。状态为 completed 时才取视频文件；如果中途断线，已有编号可以继续查询。",
+        "text": "视频生成的进度独立于工作台连接。调用方保存任务编号，下次进入时可以接着查询。",
         "source": { "label": "核对视频任务状态与下载条件", "url": "https://api.hyaloria.cn/docs#video" }
       }
     ],
@@ -75,6 +76,19 @@
       "projectId": "project-hyaloria",
       "url": "/cases/hyaloria/",
       "label": "阅读同一产品的多模型 API 网关案例"
+    },
+    "recovery": {
+      "heading": "生成视频时断网了，怎样取回成片？",
+      "context": "以这段五秒咖啡短片为例。假设工作台拿到了任务编号，随后断网。重新连接时，用提交视频时的同一把 API Key 查询原任务。",
+      "taskId": "task_demo_coffee",
+      "states": [
+        { "id": "active", "signal": "queued / in_progress", "title": "稍后再查", "detail": "queued 表示排队中，in_progress 表示正在生成。保留编号，等待下一次状态查询。", "next": "poll" },
+        { "id": "completed", "signal": "completed", "title": "取回成片", "detail": "生成已完成。用原编号和同一把 API Key 访问文件端点，取回这段视频。", "next": "download" },
+        { "id": "failed", "signal": "failed", "title": "结束轮询", "detail": "任务已失败，可以停止查询。保留任务编号，查阅失败说明。若要反馈接口错误，同时附上该次响应的 X-Oneapi-Request-Id。" },
+        { "id": "backoff", "signal": "HTTP 429 / 5xx", "title": "延后重查", "detail": "本次查询遇到限流或服务异常，任务结果仍未知。逐次延长等待时间，加入随机抖动，再查询同一个编号。", "next": "poll" }
+      ],
+      "noId": "提交时若一直没收到编号，先核对任务是否已受理，再决定是否重新提交。",
+      "errors": "https://api.hyaloria.cn/docs#errors"
     },
     "inputs": {
       "heading": "同一个创作需求，两种模型请求",

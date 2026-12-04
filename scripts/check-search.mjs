@@ -29,7 +29,7 @@ const records = [...dialog.matchAll(/<button\b([^>]*\bclass="quick-item"[^>]*)>(
   }
   return { id: target || href, title: text(label[1]), description: text(label[2]), aliases: attributes['data-search-alias'] || '' };
 });
-assert.equal(records.length, 31, 'Keep all six projects, résumé sections, learning links and technical case paths.');
+assert.equal(records.length, 32, 'Keep all six projects, résumé sections, learning links and technical case paths.');
 assert.equal(new Set(records.map(record => record.id)).size, records.length, 'Quick destinations must be unique.');
 const search = createQuickSearch(records, Fuse);
 const ids = query => search(query).map(result => result.id);
@@ -66,6 +66,7 @@ for (const query of ['思维记录', '事实与猜测', '本机保存']) {
 }
 for (const query of ['GEO', '生成式引擎优化', '引用跟踪']) assert.equal(ids(query)[0], 'geo', query);
 for (const query of ['流式响应', 'SSE', 'delta']) assert.equal(ids(query)[0], 'cases/hyaloria/#chat-contract', query);
+for (const query of ['断线续查', '找回成片', '429']) assert.equal(ids(query)[0], 'cases/hyaloria-playground/#task-recovery', query);
 for (const query of ['请求对照', '任务轮询']) assert.equal(ids(query)[0], 'cases/hyaloria-playground/#inputs', query);
 assert.equal(search('astrrt')[0].id, 'project-astrrot');
 assert.equal(search('workflw')[0].id, 'service-workflow-details');

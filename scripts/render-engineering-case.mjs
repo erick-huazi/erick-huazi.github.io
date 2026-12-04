@@ -264,6 +264,30 @@ export async function renderEngineeringCases(page, cases) {
       const chat = record.chatContract && renderChatContract(record.chatContract);
 
       const inputs = record.inputs;
+      const recovery = record.recovery;
+      function renderRecovery(example, video) {
+        const task = video.endpoint.replace('POST ', 'GET ') + '/' + encodeURIComponent(example.taskId);
+        const nextRequest = { poll: task, download: task + '/content' };
+        return el('section', { id: 'task-recovery', tabindex: '-1', 'aria-labelledby': 'recovery-heading' },
+          el('h2', { id: 'recovery-heading' }, example.heading),
+          el('p', { class: 'request-brief' }, example.context),
+          el('div', { class: 'recovery-layout' },
+            el('div', { class: 'recovery-receipt' },
+              el('h3', {}, '已保存的任务编号'),
+              el('code', { 'data-task-id': '' }, example.taskId),
+              el('p', {}, '恢复连接后的第一步'), el('code', { 'data-poll-path': '' }, task),
+              el('p', { class: 'request-note' }, '编号与断线情境均为演示用例。')),
+            el('div', { class: 'recovery-outcomes' },
+              el('h3', {}, '根据查询结果选择下一步'),
+              ...example.states.map((state, index) => el('details', {
+                'data-recovery-state': state.id, ...(index === 0 ? { open: '' } : {})
+              }, el('summary', {}, el('strong', {}, state.title), ' ', el('code', {}, state.signal)),
+              el('div', { class: 'recovery-action' }, el('p', {}, state.detail),
+                ...(state.next ? [el('code', { 'data-next-request': '' }, nextRequest[state.next])] : [])))))),
+          el('p', { class: 'recovery-boundary' }, example.noId),
+          el('div', { class: 'recovery-sources' }, link(video.docs, '视频任务与文件端点'), link(example.errors, '错误码与重试说明')));
+      }
+      const recoverySection = recovery && renderRecovery(recovery, inputs.modes.find(mode => mode.id === 'video'));
       const requestExamples = inputs && el('section', { id: 'inputs', tabindex: '-1', 'aria-labelledby': 'inputs-heading' },
         el('h2', { id: 'inputs-heading' }, inputs.heading),
         el('p', { class: 'request-brief' }, inputs.brief),
@@ -280,7 +304,8 @@ export async function renderEngineeringCases(page, cases) {
                 el('h3', { id: mode.id + '-heading' }, mode.title),
                 el('p', {}, mode.choices),
                 el('h4', {}, '提交后怎样取得作品'), el('p', {}, mode.result),
-                link(mode.docs, '核对' + mode.label + '接口文档')),
+                link(mode.docs, '核对' + mode.label + '接口文档'),
+                ...(recovery && mode.id === 'video' ? [link('#task-recovery', '断线后怎样继续取片？')] : [])),
               el('div', { class: 'request-specimen' },
                 el('p', {}, el('code', {}, mode.endpoint)),
                 el('pre', {}, el('code', {}, JSON.stringify(mode.body, null, 2))))))),
@@ -348,6 +373,7 @@ export async function renderEngineeringCases(page, cases) {
         const companionShot = capture(companion);
         evidence.append(el('div', { class: 'companion' },
           link(record.companion.url, record.companion.label),
+          ...(record.companion.example ? [link(record.companion.example.url, record.companion.example.label)] : []),
           link(companionShot.path, '查看' + read('h3', companion) + '实屏原图')));
       }
 
@@ -358,6 +384,7 @@ export async function renderEngineeringCases(page, cases) {
           link('#implementation', '技术过程'),
           ...(chat ? [link('#chat-contract', '对照两种聊天返回')] : []),
           ...(inputs ? [link('#inputs', '对照图片与视频请求')] : []),
+          ...(recovery ? [link('#task-recovery', '断线后的任务恢复')] : []),
           ...(delivery ? [link('#delivery', '查看教材交付')] : []),
           ...(evaluation ? [link('#evaluation', '查看回测结果')] : []),
           ...(walkthrough ? [link('#walkthrough', '展开思维记录')] : []),
@@ -373,7 +400,7 @@ export async function renderEngineeringCases(page, cases) {
           link(resumeUrl, '返回个人简历')),
         el('main', { id: 'main', class: 'wrap', tabindex: '-1' }, intro,
           el('div', { class: ['case-body', coordination && 'has-coordination', delivery && 'has-delivery', searchEvidence && 'has-search-evidence', evaluation && 'has-evaluation', walkthrough && 'has-walkthrough', inputs && 'has-inputs', chat && 'has-chat'].filter(Boolean).join(' ') },
-            ...(searchSection ? [searchSection] : []), duties, process, ...(chat ? [chat] : []), ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), ...(evaluation ? [evaluation] : []), ...(walkthrough ? [walkthrough] : []), ...(inputs ? [requestExamples] : []), evidence)),
+            ...(searchSection ? [searchSection] : []), duties, process, ...(chat ? [chat] : []), ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), ...(evaluation ? [evaluation] : []), ...(walkthrough ? [walkthrough] : []), ...(inputs ? [requestExamples] : []), ...(recoverySection ? [recoverySection] : []), evidence)),
         el('footer', { class: 'wrap' }, link(resumeUrl, '返回简历中的' + title),
           ...(inputs ? [' · ', link('/#' + projectId, '返回作品集')] : [])));
       return { slug, html: '<!doctype html>\n' + doc.documentElement.outerHTML + '\n' };
