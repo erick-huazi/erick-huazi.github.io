@@ -7,6 +7,7 @@ import { renderResumePage } from './render-resume-page.mjs';
 import { renderEngineeringCases } from './render-engineering-case.mjs';
 import { renderResumeText } from './render-resume-text.mjs';
 import { evaluateReviews } from './worldcup-evaluation.mjs';
+import { evaluateProbabilities } from './worldcup-probability.mjs';
 import { validateSnapshot } from './check-amiweave-answer.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -24,6 +25,9 @@ searchEvidence.snapshot = answerSnapshot;
 const reviewSource = JSON.parse(await readFile(new URL('../src/worldcup-reviews.json', import.meta.url), 'utf8'));
 const reviewReport = evaluateReviews(reviewSource);
 const forecast = caseData.find(item => item.slug === 'worldcup');
+const probabilityCsv = await readFile(new URL('../src/worldcup-probability.csv', import.meta.url), 'utf8');
+forecast.evaluation.probability = evaluateProbabilities(probabilityCsv);
+if (forecast.evaluation.rawSource.url !== forecast.evaluation.probability.source) throw new Error('World Cup probability source mismatch');
 forecast.evaluation.totals = reviewReport.totals;
 forecast.evaluation.checked = reviewSource.checked;
 if (forecast.evaluation.source.url !== reviewSource.source) throw new Error('World Cup review index mismatch');
@@ -60,6 +64,7 @@ try {
     await stage(resolve(dist, 'cases', slug, 'index.html'), file => writeFile(file, caseHtml, 'utf8'));
   }
   await stage(resolve(dist, 'assets/worldcup-reviews.csv'), file => writeFile(file, reviewReport.csv, 'utf8'));
+  await stage(resolve(dist, '.' + forecast.evaluation.probability.download), file => writeFile(file, probabilityCsv, 'utf8'));
   await stage(resolve(dist, 'assets/amiweave-answer-check.json'), file => writeFile(file, answerFile, 'utf8'));
   await stage(resolve(dist, 'resume/index.html'), file => writeFile(file, html, 'utf8'));
   await stage(resolve(dist, 'assets/erick-zhang-resume.txt'), file => writeFile(file, plainText, 'utf8'));

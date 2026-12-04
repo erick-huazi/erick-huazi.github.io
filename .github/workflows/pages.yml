@@ -24,6 +24,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate published files
         run: python3 scripts/check-static.py
+      - name: Test World Cup probability bins
+        run: node --test scripts/check-worldcup-probability.mjs
       - name: Upload static site
         id: upload
         uses: actions/upload-pages-artifact@v3

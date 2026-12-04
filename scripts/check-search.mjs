@@ -29,7 +29,7 @@ const records = [...dialog.matchAll(/<button\b([^>]*\bclass="quick-item"[^>]*)>(
   }
   return { id: target || href, title: text(label[1]), description: text(label[2]), aliases: attributes['data-search-alias'] || '' };
 });
-assert.equal(records.length, 32, 'Keep all six projects, résumé sections, learning links and technical case paths.');
+assert.equal(records.length, 33, 'Keep all six projects, résumé sections, learning links and technical case paths.');
 assert.equal(new Set(records.map(record => record.id)).size, records.length, 'Quick destinations must be unique.');
 const search = createQuickSearch(records, Fuse);
 const ids = query => search(query).map(result => result.id);
@@ -41,6 +41,7 @@ for (const [query, id] of [
   ['天津渤海', 'resume-education'], ['Erick Zhang', 'about']
 ]) assert.equal(search(query)[0]?.id, id, query);
 assert.deepEqual(ids('世界杯'), ['project-worldcup', 'cases/worldcup/#evaluation']);
+for (const query of ['概率校准', '胜率分组', 'calibration']) assert.equal(ids(query)[0], 'cases/worldcup/#probability-check', query);
 for (const query of ['回测口径', '方向命中', '比分误差', 'World Cup backtest']) {
   assert.equal(ids(query)[0], 'cases/worldcup/#evaluation', query);
 }

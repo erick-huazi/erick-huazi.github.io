@@ -178,6 +178,61 @@ export async function renderEngineeringCases(page, cases) {
           return el('li', item.sample ? { class: 'delivery-sample' } : {}, entry);
         })));
 
+      function renderProbabilityCheck(evaluation) {
+        const data = evaluation.probability;
+        const percent = value => (value * 100).toFixed(1) + '%';
+        const interval = bin => Math.round(bin.lower * 100) + (bin.upper === 1 ? '–' : '–<') + Math.round(bin.upper * 100) + '%';
+        const middle = data.bins.find(bin => bin.lower === 0.4);
+        const highest = data.bins.at(-1);
+        const section = el('section', { id: 'probability-check', tabindex: '-1', 'aria-labelledby': 'probability-heading' },
+          el('h2', { id: 'probability-heading' }, evaluation.probabilityHeading),
+          el('p', { class: 'probability-intro' }, '把胜率相近的比赛分在一组，再用比分核对获胜的场数。下表看原表列在第一位的球队。即使点球晋级，表中比分为平仍算未胜。'));
+        const table = el('table', { class: 'probability-bins' },
+          el('caption', {}, '首列球队的预测胜率与实际胜率'),
+          el('thead', {}, el('tr', {}, ...['预测区间', '胜场 / 场数', '平均预测', '实际胜率'].map(label => el('th', { scope: 'col' }, label)))),
+          el('tbody', {}, ...data.bins.map(bin => el('tr', { 'data-bin-lower': bin.lower },
+            el('th', { scope: 'row' }, interval(bin)), el('td', {}, bin.wins + ' / ' + bin.count),
+            el('td', {}, bin.count ? percent(bin.meanProbability) : '—'), el('td', {}, bin.count ? percent(bin.observedRate) : '—')))));
+        const grid = el('div', { class: 'probability-layout' }, table);
+        section.append(grid);
+        if (middle?.count) {
+          function measure(label, rate, kind) {
+            return el('div', { class: 'probability-measure ' + kind },
+              el('span', {}, label), el('strong', {}, percent(rate)),
+              el('span', { class: 'probability-track', 'aria-hidden': 'true' },
+                el('span', { style: 'width:' + percent(rate) })));
+          }
+          grid.append(el('aside', { class: 'probability-reading', 'aria-labelledby': 'probability-reading-heading' },
+            el('h3', { id: 'probability-reading-heading' }, '接近五成胜率的这一组'),
+            el('p', {}, '预测胜率在 40% 到不足 60% 的 ' + middle.count + ' 场比赛里，首列球队赢了 ' + middle.wins + ' 场。'),
+            measure('模型平均预测', middle.meanProbability, 'forecast'), measure('这组实际胜率', middle.observedRate, 'observed')));
+          section.append(el('details', { class: 'probability-games' },
+            el('summary', {}, '逐场核对这 ' + middle.count + ' 场比赛'),
+            el('table', {}, el('caption', {}, '40–<60% 分组 · 按原表顺序'),
+              el('thead', {}, el('tr', {}, ...['对阵（首列球队在前）', '比分 · 结果', '预测胜率'].map(label => el('th', { scope: 'col' }, label)))),
+              el('tbody', {}, ...middle.matches.map(game => {
+                const outcome = game.score1 === game.score2 ? '平' : game.score1 > game.score2 ? '胜' : '负';
+                return el('tr', {},
+                  el('th', { scope: 'row' }, el('time', { datetime: game.date }, game.date),
+                    el('span', {}, game.team1 + ' · ' + game.team2)),
+                  el('td', {}, game.score1 + '–' + game.score2 + ' ' + outcome),
+                  el('td', { title: '原表 win = ' + game.probability }, percent(game.probability)));
+              })))));
+        }
+        if (highest.count) {
+          section.append(el('p', { class: 'probability-bin-note' }, interval(highest) + ' 这组有 ' +
+            highest.count + ' 场，一场比赛就占这组的 ' + percent(1 / highest.count) + '。'));
+        }
+        section.append(el('p', { class: 'probability-scope' },
+          el('time', { datetime: data.checked }, data.checked), ' 核对的快照共 ' + data.total + ' 行。' +
+          data.missingScore + ' 行缺少比分，另有 ' + data.missingProbability + ' 行虽有比分但缺少完整概率，最终纳入 ' +
+          data.included + ' 场。此处按赛后可读的原表统计，预测写入时间尚未核实。'),
+        el('div', { class: 'evaluation-sources' },
+          link(data.download, '下载 ' + data.total + ' 场的八项原始字段（CSV）', { download: 'worldcup-probability.csv' }),
+          link(data.source, '核对原站预测表（CSV）')));
+        return section;
+      }
+
       function renderEvaluation(evaluation) {
         const { matches, hits, misses, hitExact, hitOther, missExact, missOther, averageScoreError } = evaluation.totals;
         const percent = (100 * hits / matches).toFixed(1) + '%';
@@ -205,7 +260,9 @@ export async function renderEngineeringCases(page, cases) {
             el('article', {}, el('h4', {}, link(game.url, game.match)),
               el('p', { class: 'score-line' }, '预测 ', el('strong', {}, game.projected), ' · 赛果 ', el('strong', {}, game.actual)),
               el('p', {}, game.reading)))),
-          el('p', { class: 'evaluation-scope' }, evaluation.scope),
+          el('p', { class: 'evaluation-scope' }, '另看预测表，有比分的 ' + evaluation.probability.scored +
+            ' 场中，' + evaluation.probability.included + ' 场填有完整概率，' + evaluation.probability.missingProbability +
+            ' 场的胜平负概率为 NA。', link('#probability-check', '核对各组胜率')),
           el('div', { class: 'evaluation-sources' },
             link(evaluation.source.url, evaluation.source.label),
             link('/assets/worldcup-reviews.csv', '下载逐场复盘明细（CSV）', { download: 'worldcup-reviews.csv' }),
@@ -386,7 +443,7 @@ export async function renderEngineeringCases(page, cases) {
           ...(inputs ? [link('#inputs', '对照图片与视频请求')] : []),
           ...(recovery ? [link('#task-recovery', '断线后的任务恢复')] : []),
           ...(delivery ? [link('#delivery', '查看教材交付')] : []),
-          ...(evaluation ? [link('#evaluation', '查看回测结果')] : []),
+          ...(evaluation ? [link('#evaluation', '查看回测结果'), link('#probability-check', '核对分组胜率')] : []),
           ...(walkthrough ? [link('#walkthrough', '展开思维记录')] : []),
           ...(coordination ? [link('#coordination', '协作问题'), link('#replay', '分步推演')] : []),
           link('#evidence', evidenceTitle),
@@ -400,7 +457,7 @@ export async function renderEngineeringCases(page, cases) {
           link(resumeUrl, '返回个人简历')),
         el('main', { id: 'main', class: 'wrap', tabindex: '-1' }, intro,
           el('div', { class: ['case-body', coordination && 'has-coordination', delivery && 'has-delivery', searchEvidence && 'has-search-evidence', evaluation && 'has-evaluation', walkthrough && 'has-walkthrough', inputs && 'has-inputs', chat && 'has-chat'].filter(Boolean).join(' ') },
-            ...(searchSection ? [searchSection] : []), duties, process, ...(chat ? [chat] : []), ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), ...(evaluation ? [evaluation] : []), ...(walkthrough ? [walkthrough] : []), ...(inputs ? [requestExamples] : []), ...(recoverySection ? [recoverySection] : []), evidence)),
+            ...(searchSection ? [searchSection] : []), duties, process, ...(chat ? [chat] : []), ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), ...(evaluation ? [evaluation, renderProbabilityCheck(record.evaluation)] : []), ...(walkthrough ? [walkthrough] : []), ...(inputs ? [requestExamples] : []), ...(recoverySection ? [recoverySection] : []), evidence)),
         el('footer', { class: 'wrap' }, link(resumeUrl, '返回简历中的' + title),
           ...(inputs ? [' · ', link('/#' + projectId, '返回作品集')] : [])));
       return { slug, html: '<!doctype html>\n' + doc.documentElement.outerHTML + '\n' };

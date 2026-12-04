@@ -286,3 +286,14 @@ HYALORIA 文档给出接口、完整回复的取值路径、流式数据行及�
 | [Google API Core · PollingFuture](https://github.com/googleapis/google-cloud-python/blob/63a1cfcabb51fbd8f2008effe7010883262a8450/packages/google-api-core/google/api_core/future/polling.py#L175-L194) | 38 | 29 | 18 | 10 | 95/100 | 区分两种等待。读到 `in_progress` 表示生成仍在进行；查询遇到 HTTP 429 或 5xx 时，任务结果未知，退避后再读原编号。 |
 
 案例中的状态名称、下载条件与抖动退避依据 HYALORIA 的公开约定。编号与断线情境用于演示，访客可离线阅读各条请求路径。[视频接口](https://api.hyaloria.cn/docs#video) · [错误与重试](https://api.hyaloria.cn/docs#errors) · [断线恢复示例](https://erick-huazi.github.io/cases/hyaloria-playground/#task-recovery)
+
+## World Cup AI Forecast · 第一队获胜概率的分组核对
+
+原表列了 104 场比赛，103 场有比分，其中 85 场同时具备胜、平、负三项概率。把预测胜率相近的比赛放在一起，就可以把这组的平均预测胜率与实际赢球比例作比较。以下适配分由任务匹配（40）、来源依据（30）、静态站适配（20）和复验成本（10）相加。
+
+| GitHub 项目或 skill | 匹配 | 依据 | 适配 | 复验 | 得分 | 在本案例中的用途 |
+|---|---:|---:|---:|---:|---:|---|
+| [xskillscore · reliability](https://github.com/xarray-contrib/xskillscore/blob/b516f5cd972aa30e8beb5913da8601967a90ec72/xskillscore/core/np_probabilistic.py#L22-L41) | 40 | 29 | 19 | 10 | 98/100 | 按 20 个百分点划分区间，保留每档场数，计算第一队胜场占比。本站另从逐场数值算出每档平均预测概率，供读者与该档实胜率并排比较。 |
+| [Anthropic · Explore Data skill](https://github.com/anthropics/knowledge-work-plugins/blob/93a4bd1e3f6d2fcdb8a826e036fe4a2c2fa006c6/data/skills/explore-data/SKILL.md#L60-L73) | 38 | 29 | 19 | 10 | 96/100 | 从全表行数开始检查比分与概率的完整性，标出 1 场缺比分、18 场有比分但缺概率。各档分母均可从公开快照重新计算。 |
+
+例如，第一队预测胜率从 40% 到不足 60% 的一档有 21 场，表内比分显示第一队赢了 15 场，实胜率为 71.4%。点球晋级信息另有字段。本次比较使用原表快照。赛前锁定的预测版本仍待核实。[作品中的逐场核对](https://erick-huazi.github.io/cases/worldcup/#probability-check) · [产品预测表](https://worldcupaiforecast.com/predictions/game_predictions.csv)

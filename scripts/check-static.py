@@ -1,4 +1,5 @@
 from pathlib import Path
+from decimal import Decimal
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote, urljoin
 from xml.etree import ElementTree
@@ -111,6 +112,37 @@ for row, record in zip(published, snapshot['reviews']):
     assert row['方向判定'] == ('命中' if record['hit'] else '未命中')
     assert int(row['比分误差（球）']) == record['error'] and row['日期'] == record['match'][:10]
     assert row['单场复盘'] == urljoin(snapshot['source'], record['match'] + '.html')
+
+def check_probability_table(markup, download):
+    """Recompute the visible cells independently from the downloadable projection."""
+    groups = [[] for _ in range(5)]
+    for row in csv.DictReader(download.splitlines()):
+        if 'NA' in [row[key] for key in ('team1_score', 'team2_score', 'win', 'draw', 'loss')]:
+            continue
+        win = row['win']
+        value = Decimal(win.removesuffix('%')) / (100 if win.endswith('%') else 1)
+        index = min(4, int(value * 5))
+        groups[index].append((value, int(row['team1_score']) > int(row['team2_score'])))
+
+    # The generated table is a self-contained XML-compatible fragment. Inspect
+    # its displayed cells, not the data attributes used by browser assertions.
+    fragments = re.findall(r'<table class="probability-bins">.*?</table>', markup, flags=re.S)
+    assert len(fragments) == 1, 'Expected one published probability table'
+    rows = ElementTree.fromstring(fragments[0]).findall('./tbody/tr')
+    assert len(rows) == len(groups), 'Expected five published probability rows'
+    for i, (tr, samples) in enumerate(zip(rows, groups)):
+        wins = sum(won for _, won in samples)
+        count = len(samples)
+        separator = '–' if i == 4 else '–<'
+        expected = [f'{i * 20}{separator}{(i + 1) * 20}%', f'{wins} / {count}',
+                    f'{sum(p for p, _ in samples) / count:.1%}' if count else '—',
+                    f'{Decimal(wins) / count:.1%}' if count else '—']
+        actual = [''.join(cell.itertext()).strip() for cell in tr]
+        assert actual == expected, f'Published probability row {i + 1} differs from CSV: {actual} vs {expected}'
+
+probability_csv = dist / 'assets/worldcup-probability.csv'
+assert probability_csv.read_bytes() == (root / 'src/worldcup-probability.csv').read_bytes(), 'Stale probability download'
+check_probability_table((dist / 'cases/worldcup/index.html').read_text(encoding='utf-8'), probability_csv.read_text(encoding='utf-8-sig'))
 
 # Check résumé proof links against the actual published pages, including cross-page fragments.
 for name in ['resume/index.html', *case_files]:

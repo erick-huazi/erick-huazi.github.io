@@ -154,3 +154,9 @@ description: Review the Erick Zhang portfolio’s standalone résumé evidence a
 
 1. 从已保存的示例任务编号开始。对照 `queued`、`in_progress` 与 `completed` 三种状态，核对状态查询与文件路径沿用同一编号，下载操作仅出现在完成分支。[视频接口](https://api.hyaloria.cn/docs#video)
 2. 展开 `failed` 和 HTTP 429 / 5xx 两项。前者应停止轮询，后者应延后重查原任务。核对反馈问题用的 `X-Oneapi-Request-Id` 没有被写进视频文件路径。检查未收到任务编号时的核对说明。[错误与重试](https://api.hyaloria.cn/docs#errors) · [案例](https://erick-huazi.github.io/cases/hyaloria-playground/#task-recovery)
+
+## 核对世界杯概率分组
+
+1. 从案例下载本次快照，依次统计总场数、有双方比分的场数，以及同时具备完整三项概率的场数。检查各档场数之和等于最后一项，并保留未纳入场次的原因。
+2. 用第一队的预测胜率分档。核对区间左端点属于本档，100% 归末档。按快照中双方进球数比较计算第一队胜场，平局计入分母，点球晋级字段单独处理。逐档复算平均预测概率与胜场占比。空档只显示场数，两项比率应标为无数据。
+3. 从 40% 至不足 60% 档进入逐场记录。按行重算数量和胜场，检查窄屏、键盘和打印版均能读到指标的含义与快照口径。[概率分组案例](https://erick-huazi.github.io/cases/worldcup/#probability-check) · [选型依据](../../../docs/portfolio-ui-skills.md)

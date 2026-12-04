@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { evaluateProbabilities } from './worldcup-probability.mjs';
 
 const publicOrigin = 'https://erick-huazi.github.io';
 const projects = ['hyaloria', 'hyaloria-playground', 'amiweave', 'jmsai', 'worldcup', 'astrrot'];
@@ -216,7 +217,57 @@ async function checkForecastEvaluation(page, caseUrl) {
   assert.equal(download.suggestedFilename(), 'worldcup-reviews.csv');
   assert.equal(await download.failure(), null);
   assert.match(await section.locator('.evaluation-scope').innerText(), /85.*18.*NA/);
+  assert.equal(await section.locator('.evaluation-scope a').getAttribute('href'), '#probability-check');
   assert.ok(await section.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+}
+
+async function checkForecastProbabilities(page) {
+  const section = page.locator('#probability-check:target');
+  const raw = await readFile(new URL('../src/worldcup-probability.csv', import.meta.url));
+  const report = evaluateProbabilities(raw.toString('utf8'));
+  const percent = value => value === null ? '—' : (value * 100).toFixed(1) + '%';
+  const table = section.locator('.probability-bins');
+  assert.deepEqual(await table.locator('tbody tr').evaluateAll(rows => rows.map(row =>
+    Array.from(row.cells, cell => cell.textContent))), report.bins.map(bin => [
+    Math.round(bin.lower * 100) + (bin.upper === 1 ? '–' : '–<') + Math.round(bin.upper * 100) + '%',
+    bin.wins + ' / ' + bin.count, percent(bin.meanProbability), percent(bin.observedRate)
+  ]));
+  assert.equal(report.bins.length, 5);
+  assert.deepEqual([report.total, report.scored, report.included], [104, 103, 85]);
+  assert.match(await section.locator('.probability-scope').filter({ has: page.locator('time') }).innerText(),
+    /104.*1 行缺少比分.*18 行.*85 场/);
+
+  const middle = report.bins.find(bin => bin.lower === 0.4);
+  assert.deepEqual([middle.count, middle.wins], [21, 15]);
+  const details = section.locator('.probability-games');
+  const summary = details.locator('summary');
+  const games = details.locator('table');
+  const checkWidth = async () => assert.ok(await page.evaluate(() =>
+    document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+  'The probability comparison and its match list must fit the viewport');
+  assert.ok(await games.isHidden());
+  await checkWidth();
+  await summary.press('Enter');
+  assert.ok(await games.isVisible());
+  await checkWidth();
+  const rows = await games.locator('tbody tr').evaluateAll(items => items.map(row => {
+    const [teams, result, probability] = row.cells;
+    return [teams.querySelector('time').dateTime, teams.querySelector('span').textContent,
+      result.textContent, probability.textContent];
+  }));
+  assert.deepEqual(rows, middle.matches.map(game => {
+    const outcome = game.score1 === game.score2 ? '平' : game.score1 > game.score2 ? '胜' : '负';
+    return [game.date, game.team1 + ' · ' + game.team2, game.score1 + '–' + game.score2 + ' ' + outcome,
+      percent(game.probability)];
+  }));
+  await summary.press('Space');
+  assert.ok(await games.isHidden());
+  assert.ok(await summary.evaluate(el => el === document.activeElement));
+  const [download] = await Promise.all([page.waitForEvent('download'), section.locator('a[download]').press('Enter')]);
+  assert.equal(download.suggestedFilename(), 'worldcup-probability.csv');
+  const chunks = [];
+  for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+  assert.deepEqual(Buffer.concat(chunks), raw);
 }
 
 async function checkChatContract(page, caseUrl) {
@@ -636,6 +687,12 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
         rows.map(row => ['dt', 'dd'].map(tag => row.querySelector(tag).textContent.trim()))) : [];
       const seoGeoSelector = 'a[href$="cases/amiweave/#seo-geo"]';
       const chatSelector = 'a[href$="cases/hyaloria/#chat-contract"]';
+      const probabilitySelector = 'a[href$="cases/worldcup/#probability-check"]';
+      if (slug === 'worldcup') {
+        await follow(card.locator(probabilitySelector), visitor, caseUrl + '#probability-check');
+        await checkForecastProbabilities(visitor);
+        await visitor.goBack();
+      }
       const recoverySelector = 'a[href$="cases/hyaloria-playground/#task-recovery"]';
       if (slug === 'hyaloria-playground') {
         await follow(card.locator(recoverySelector), visitor, caseUrl + '#task-recovery');
@@ -676,6 +733,10 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       await follow(visitor.locator('li:target').locator(entrySelector), visitor, caseUrl);
       await visitor.goBack();
       await visitor.waitForURL(readerUrl);
+      if (slug === 'worldcup') {
+        await follow(visitor.locator('li:target').locator(probabilitySelector), visitor, caseUrl + '#probability-check');
+        assert.ok(await visitor.locator('#probability-check:target').isVisible());
+      }
       if (slug === 'hyaloria-playground') {
         await follow(visitor.locator('li:target').locator(recoverySelector), visitor, caseUrl + '#task-recovery');
         assert.ok(await visitor.locator('#task-recovery:target').isVisible());

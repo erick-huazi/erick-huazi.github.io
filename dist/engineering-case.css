@@ -91,7 +91,7 @@ h1 { font-size: clamp(2.65rem, 7.1vw, 5.65rem); line-height: 1.06; letter-spacin
   .print-source-summary { display: block; }
   #source-check, .title-correction { margin-top: 5pt; padding: 5pt; break-inside: avoid; }
 }
-.has-evaluation { grid-template: "duty steps" auto "evaluation evaluation" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
+.has-evaluation { grid-template: "duty steps" auto "evaluation evaluation" auto "probability probability" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
 .has-walkthrough { grid-template: "duty steps" auto "walkthrough walkthrough" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
 #walkthrough { grid-area: walkthrough; }
 .has-inputs { grid-template: "duty steps" auto "inputs inputs" auto "recovery recovery" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
@@ -221,6 +221,32 @@ h1 { font-size: clamp(2.65rem, 7.1vw, 5.65rem); line-height: 1.06; letter-spacin
 .evaluation-examples .score-line { margin-block-end: .3rem; font-variant-numeric: tabular-nums; }
 .evaluation-scope { max-width: 62em; margin-top: 1.25rem; }
 .evaluation-sources { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+#probability-check { grid-area: probability; min-width: 0; }
+#probability-check:focus-visible > h2 { text-decoration: underline 2px #ab481f; text-underline-offset: .18em; }
+.probability-intro, .probability-scope { max-width: 58em; }
+.probability-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; gap: 1rem clamp(1.2rem, 4vw, 3.5rem); margin-block: 1rem; }
+#probability-check table { width: 100%; border-collapse: collapse; text-align: end; font-variant-numeric: tabular-nums; }
+#probability-check caption { margin-bottom: .5rem; text-align: start; font-weight: 650; }
+#probability-check :is(th, td) { padding: .55rem .35rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+#probability-check th:first-child { padding-inline-start: 0; text-align: start; }
+#probability-check thead th { color: var(--muted); font-size: .89rem; }
+.probability-bins tbody tr[data-bin-lower="0.4"] { background: #e8eee5; }
+.probability-reading { padding: clamp(1rem, 2vw, 1.65rem); background: #edece2; border-block-start: 2px solid var(--green); }
+.probability-reading h3 { font: 650 1.18rem/1.4 var(--serif); }
+.probability-reading p { margin-top: .4rem; }
+.probability-measure { display: grid; grid-template-columns: 1fr auto; align-items: baseline; margin-top: .75rem; font-variant-numeric: tabular-nums; }
+.probability-measure strong { font: 600 1.3rem/1.3 Georgia, serif; }
+.probability-track { grid-column: 1 / -1; height: .35rem; margin-top: .2rem; background: #d3d8cb; }
+.probability-track > span { display: block; height: 100%; background: #82633c; }
+.observed .probability-track > span { background: var(--green); }
+.probability-games { border-block: 1px solid var(--rule); }
+.probability-games summary { padding-block: .65rem; min-height: 44px; color: var(--green); font-weight: 650; cursor: pointer; }
+.probability-games summary:focus-visible { outline: 3px solid #ab481f; outline-offset: 2px; }
+.probability-games table { margin-bottom: .8rem; }
+.probability-games th[scope="row"] { overflow-wrap: anywhere; }
+.probability-games time { display: block; color: var(--muted); font-size: .86rem; font-weight: 400; }
+.probability-games td { white-space: nowrap; }
+.probability-scope { margin-top: .85rem; font-size: .93rem; color: var(--muted); }
 .duty-list { margin: 0; }
 .duty-list > div + div { margin-top: .85rem; }
 .duty-list dt { color: var(--green); font-weight: 650; }
@@ -308,7 +334,7 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
   .case-body.has-delivery { grid-template: "duty" auto "steps" auto "delivery" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-search-evidence { grid-template: "search" auto "duty" auto "steps" auto "delivery" auto "evidence" auto / minmax(0, 1fr); }
   .search-evidence-grid, .search-releases { grid-template-columns: minmax(0, 1fr); }
-  .case-body.has-evaluation { grid-template: "duty" auto "steps" auto "evaluation" auto "evidence" auto / minmax(0, 1fr); }
+  .case-body.has-evaluation { grid-template: "duty" auto "steps" auto "evaluation" auto "probability" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-walkthrough { grid-template: "duty" auto "steps" auto "walkthrough" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-inputs { grid-template: "duty" auto "steps" auto "inputs" auto "recovery" auto "evidence" auto / minmax(0, 1fr); }
   .recovery-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
@@ -316,7 +342,8 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
   .chat-reading, .chat-code, .has-chat figure { grid-template-columns: minmax(0,1fr); }
   .request-picker article, .has-inputs figure { grid-template-columns: minmax(0, 1fr); }
   .journal-example, .has-walkthrough figure { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .evaluation-grid, .evaluation-examples { grid-template-columns: minmax(0, 1fr); }
+  .evaluation-grid, .evaluation-examples, .probability-layout { grid-template-columns: minmax(0, 1fr); }
+  #probability-check :is(th, td) { padding-inline: .2rem; }
   :is(.has-coordination, .has-delivery, .has-evaluation) figure { display: block; }
   :is(.has-coordination, .has-delivery, .has-evaluation) figcaption { margin-top: .75rem; }
   .delivery-documents { display: block; }
@@ -377,6 +404,12 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
   .duty-list dt { margin-inline-end: .6em; }
   #delivery { break-before: page; }
   .evaluation-rate { font-size: 29pt; }
+  .has-evaluation #evaluation, #probability-check { break-before: page; }
+  .probability-layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12pt; margin-block: 6pt; break-inside: avoid; }
+  .probability-reading { padding: 7pt; }
+  .probability-measure { margin-top: 3pt; }
+  .probability-games { display: none; }
+  #probability-check :is(th, td) { padding-block: 3pt; }
   .journal-example { display: block; }
   .journal-entries details::details-content { content-visibility: visible; }
   .journal-entries details { break-inside: avoid; }

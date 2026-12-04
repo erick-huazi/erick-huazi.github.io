@@ -330,7 +330,7 @@
           "reading": "原站给阿根廷胜的概率最高，为 53%。按复盘记录，阿根廷取胜且比预测多进一球，方向命中，比分误差为一球。"
         }
       ],
-      "scope": "原站预测表中有 103 场已记录赛果。85 场填有完整胜平负概率，18 场的三项概率均标为 NA。要判断模型给出的主胜概率是否可靠，还需核对赛前存档，把预测概率相近的比赛放在一起，再看主队实际赢了多少场。",
+      "probabilityHeading": "预测胜率接近五成时，球队实际赢了几场？",
       "rawSource": {
         "label": "查看原站预测表（CSV）",
         "url": "https://worldcupaiforecast.com/predictions/game_predictions.csv"
