@@ -315,19 +315,79 @@ async function checkAmiweaveSearchEvidence(page) {
   assert.ok(await section.getByRole('heading', { level: 3, name: /GEO/ }).isVisible());
   assert.match(copy, /Article/);
   assert.match(copy, /Product/);
-  assert.match(copy, /hasPart/);
-  assert.match(copy, /citation/);
-  assert.ok(await section.locator('time[datetime="2027-09-15"]').isVisible());
+  assert.match(copy, /音乐/);
+  assert.match(copy, /快乐/);
+  assert.match(copy, /105/);
+  assert.match(copy, /43/);
+  assert.ok(await section.locator('.guide-answer time[datetime="2027-09-15"]').isVisible());
   const sources = await section.getByRole('link').evaluateAll(links => links.map(link => link.href));
   for (const url of [
     'https://amiweave.com/store-sitemap.xml',
     'https://amiweave.com/shop/mid-autumn-moon-festival',
     'https://amiweave.com/guides/mid-autumn-festival-activities#mid-autumn-2027-date',
+    'https://amiweave.com/blog/characters/hanzi-4e50',
+    'https://amiweave.com/blog/editorial#pronunciation-correction',
     'https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2027e.pdf',
     'https://www.edb.gov.hk/attachment/en/curriculum-development/kla/eng-edu/Chi_Fest/Mid-AutumnFestival/TimeToThinkA.html'
   ]) assert.ok(sources.includes(url), 'The reader should be able to inspect the source: ' + url);
   assert.ok(await section.evaluate(el => el.scrollWidth <= el.clientWidth + 1),
     'The research and supporting links should fit the viewport');
+}
+
+async function checkAmiweaveSourceCheck(page, caseUrl) {
+  await page.goto(caseUrl + '#source-check');
+  await page.reload();
+  const section = page.locator('#seo-geo #source-check:target');
+  assert.ok(await section.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return rect.top >= 0 && rect.top < innerHeight;
+  }), 'The shared verification link should reopen at the format comparison');
+  const radios = section.locator('input[type="radio"][name="evidence-format"]');
+  const formats = ['html', 'markdown', 'jsonld'];
+  assert.deepEqual(await radios.evaluateAll(items => items.map(item => item.value)), formats);
+  const snapshot = JSON.parse(await readFile(new URL('../src/amiweave-answer-check.json', import.meta.url), 'utf8'));
+  assert.equal(await section.locator('.checked-on time').getAttribute('datetime'), snapshot.checkedOn);
+  await radios.first().focus();
+  for (const [index, format] of formats.entries()) {
+    if (index) await page.keyboard.press('ArrowDown');
+    const radio = radios.nth(index);
+    assert.ok(await radio.isChecked());
+    assert.ok(await radio.evaluate(el => el === document.activeElement));
+    const panel = section.locator('#format-' + format);
+    assert.ok(await panel.isVisible(), format + ' must open with JavaScript disabled');
+    for (const other of formats.filter(item => item !== format)) {
+      assert.ok(await section.locator('#format-' + other).isHidden());
+    }
+    const links = await panel.locator('.format-citations a').evaluateAll(items => items.map(a => a.href));
+    assert.deepEqual(links, snapshot.html.citations, 'Both original sources survive in ' + format);
+    if (format === 'jsonld') {
+      assert.match(await panel.innerText(), /hasPart/);
+      assert.match(await panel.innerText(), /citation/);
+      assert.ok(await panel.getByText(snapshot.jsonLd.type, { exact: true }).isVisible());
+      assert.equal(await panel.locator('.format-values a').getAttribute('href'), snapshot.jsonLd.id);
+    } else {
+      assert.ok(await panel.getByText(snapshot[format].answerDate, { exact: true }).isVisible());
+      const fingerprint = panel.locator('code[title]');
+      assert.equal(await fingerprint.getAttribute('title'), snapshot[format].answerSha256);
+      assert.ok((await fingerprint.innerText()).startsWith(snapshot[format].answerSha256.slice(0, 12)));
+      const origin = format === 'html' ? snapshot.html.answerUrl : snapshot.markdown.url;
+      assert.ok(await panel.locator('a[href="' + origin + '"]').isVisible());
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+      format + ' must fit the viewport');
+  }
+  await page.keyboard.press('ArrowUp');
+  assert.ok(await radios.nth(1).isChecked());
+  await page.keyboard.press('ArrowUp');
+  assert.ok(await radios.first().isChecked());
+  const downloadLink = section.locator('a[download][href="/assets/amiweave-answer-check.json"]');
+  const waiter = page.waitForEvent('download');
+  await downloadLink.press('Enter');
+  const download = await waiter;
+  assert.equal(download.suggestedFilename(), 'amiweave-answer-check.json');
+  const data = [];
+  for await (const chunk of await download.createReadStream()) data.push(chunk);
+  assert.deepEqual(JSON.parse(Buffer.concat(data).toString('utf8')), snapshot);
 }
 
 async function checkReplayFallback(page) {
@@ -475,6 +535,7 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       if (slug === 'amiweave') {
         await follow(visitor.locator('li:target').locator(seoGeoSelector), visitor, caseUrl + '#seo-geo');
         await checkAmiweaveSearchEvidence(visitor);
+        await checkAmiweaveSourceCheck(visitor, caseUrl);
       }
       if (slug === 'jmsai') {
         await follow(visitor.locator('li:target').locator(replaySelector), visitor, caseUrl + '#replay');

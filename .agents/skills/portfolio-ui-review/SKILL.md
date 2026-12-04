@@ -138,3 +138,9 @@ description: Review the Erick Zhang portfolio’s standalone résumé evidence a
 1. 从第二个作品和简历进入 Playground 案例，核对个人职责、带日期的工作台实屏、原站登录提示及同一产品的网关案例。接口示例应明确取自发版时的公开文档，实屏保留实际截图日期。
 2. 打开参数对照，以同一只咖啡杯为主体，分别读取两种模式的请求 JSON。图片应能找到提示词、模型、画幅和分辨率，并说明按 URL 格式读取结果的位置。视频应能找到独立的时长数值、画幅和分辨率字段。按原站文档核对提交、按编号查询状态、完成后下载的顺序。[图片文档](https://api.hyaloria.cn/docs#image) · [视频文档](https://api.hyaloria.cn/docs#video)
 3. 在手机宽度关闭 JavaScript，从可见选项开始用方向键往返切换。每次核对选中值、可见的请求、结果说明和文档链接。切换仅在本页比较示例；打印时两份请求与交付方式都应完整呈现。[评分记录](../../../docs/portfolio-ui-skills.md) · [案例源数据](../../../src/engineering-cases.json)
+
+## 复验 Amiweave 中秋短答的出处
+
+1. 以 2027 年中秋日期为题，打开指南中的回答段落，再读 Markdown 中对应小节。逐项比对问题、段落地址、答复日期与来源顺序。检查第一条来源支持农历节日规则，第二条来源支持当年的公历日期。[原站回答](https://amiweave.com/guides/mid-autumn-festival-activities#mid-autumn-2027-date) · [原站 Markdown](https://amiweave.com/guides/mid-autumn-festival-activities.md)
+2. 在页面的 JSON-LD 中按同一段落地址找到 `Article.hasPart` 条目，核对问题名及 `citation` 顺序。分别记录每种格式实际提供的字段。若另一个小节引用了相同来源，复核时仍需检查本题范围内的链接。
+3. 从在线案例切换 HTML、Markdown 与 JSON-LD 三个视图，再取其 JSON 核验记录，将记录日期、证据网址及各格式字段与页面逐项对齐。源站变化时先重新抓取并复核，离线回归使用随站记录。单题三格式核对、原项目首批 12 条的 Readability 对照和第三方平台实际引用各有独立口径。[选型评分](../../../docs/portfolio-ui-skills.md) · [案例数据](../../../src/engineering-cases.json)

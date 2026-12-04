@@ -101,18 +101,58 @@ export async function renderEngineeringCases(page, cases) {
       const searchEvidence = record.searchEvidence;
       let searchSection;
       if (searchEvidence) {
-        const { seo, geo } = searchEvidence;
+        const { seo, geo, editorialCheck, snapshot } = searchEvidence;
         const sourceList = items => el('ul', { class: 'search-sources' },
           ...items.map(item => el('li', {}, link(item.url, item.label))));
+        const formats = [
+          { id: 'html', label: '网页', url: snapshot.html.answerUrl, citations: snapshot.html.citations,
+            description: '正文把节日日期与两份原始资料放在同一个问答段落里。' },
+          { id: 'markdown', label: 'Markdown', url: snapshot.markdown.url, citations: snapshot.markdown.citations,
+            description: '纯文本版保留了相同的问题、答案和来源，还能从段落链接返回网页原文。' },
+          { id: 'jsonld', label: 'JSON-LD', citations: snapshot.jsonLd.citations,
+            description: 'Article.hasPart 中的 WebPageElement 用 @id 指向问答段落，用 citation 列出两项出处。完整答案可从该段落读取。' }
+        ];
+        const evidenceFile = '/assets/amiweave-answer-check.json';
+        function formatPanel(format) {
+          const body = format.id === 'jsonld'
+            ? el('dl', { class: 'format-values' },
+                el('dt', {}, '@type'), el('dd', {}, snapshot.jsonLd.type),
+                el('dt', {}, '@id'), el('dd', {}, link(snapshot.jsonLd.id, new URL(snapshot.jsonLd.id).hash)))
+            : el('dl', { class: 'format-values' },
+                el('dt', {}, '正文日期'), el('dd', {}, snapshot[format.id].answerDate),
+                el('dt', {}, 'SHA-256'), el('dd', {}, el('code', { title: snapshot[format.id].answerSha256 }, snapshot[format.id].answerSha256.slice(0, 12) + '…')));
+          return el('div', { id: 'format-' + format.id, class: 'format-panel' },
+            body, el('p', {}, format.description),
+            el('ul', { class: 'format-citations' }, ...format.citations.map(url => {
+              const source = geo.sources.find(item => item.url === url);
+              if (!source) throw new Error('Amiweave citation needs a matching source label: ' + url);
+              return el('li', {}, link(url, source.label), el('small', {}, source.supports));
+            })),
+            ...(format.url ? [link(format.url, '打开' + format.label + '原文 ↗')] : []));
+        }
+        const inspector = el('section', { id: 'source-check', tabindex: '-1', 'aria-labelledby': 'source-check-heading' },
+          el('h4', { id: 'source-check-heading' }, '核对 2027 年中秋日期的出处'),
+          el('p', { class: 'checked-on' }, el('time', { datetime: snapshot.checkedOn }, snapshot.checkedOn), ' 复核'),
+          el('fieldset', { class: 'format-picker' }, el('legend', {}, '对照原站的三种格式'),
+            ...formats.map((format, i) => el('label', {}, el('input', {
+              type: 'radio', name: 'evidence-format', value: format.id, 'aria-controls': 'format-' + format.id,
+              ...(i === 0 ? { checked: '' } : {})
+            }), format.label)), ...formats.map(formatPanel)),
+          el('div', { class: 'print-source-summary' }, el('p', {}, '网页与 Markdown 的答案一致，结构化数据指向同一段落和两份出处。'), sourceList(geo.sources)),
+          link(evidenceFile, '下载本次核验记录（JSON）', { class: 'snapshot-download', download: 'amiweave-answer-check.json' }));
         searchSection = el('section', { id: 'seo-geo', tabindex: '-1', 'aria-labelledby': 'seo-geo-heading' },
           el('h2', { id: 'seo-geo-heading' }, searchEvidence.heading),
           el('div', { class: 'search-evidence-grid' },
             el('article', {}, el('h3', {}, seo.title), el('p', {}, seo.pages), el('p', {}, seo.implementation), el('p', {}, seo.query),
-              sourceList(seo.sources)),
+              sourceList(seo.sources),
+              el('aside', { class: 'title-correction', 'aria-labelledby': 'correction-heading' },
+                el('h4', { id: 'correction-heading' }, editorialCheck.heading),
+                el('p', {}, editorialCheck.beforeAfter),
+                sourceList([editorialCheck.sample, editorialCheck.correction]))),
             el('article', {}, el('h3', {}, geo.title),
               el('div', { class: 'guide-answer' }, el('p', { lang: 'en' }, geo.question),
                 el('time', { datetime: geo.date }, geo.answer), el('p', {}, geo.context)),
-              el('p', {}, geo.implementation), sourceList(geo.sources))),
+              inspector)),
           el('h3', { class: 'search-delivery-heading' }, '从一条短答到整站交付'),
           el('dl', { class: 'search-releases' }, ...searchEvidence.releases.map(item =>
             el('div', {}, el('dt', {}, item.label),

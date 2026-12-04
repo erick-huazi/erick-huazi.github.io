@@ -51,6 +51,10 @@ assert sorted(url for url in listed_urls if url and '/cases/' in url) == sorted(
 for name, url in zip(case_files, case_urls):
     assert pages[name].canonicals == [url], f'Canonical URL mismatch in {name}'
 
+# Validate the published download without requesting the original product during deployment.
+snapshot_file = 'amiweave-answer-check.json'
+assert (dist / 'assets' / snapshot_file).read_bytes() == (root / 'src' / snapshot_file).read_bytes(), 'Amiweave answer download is stale'
+
 # The public download is the same set of match records used to build the evaluation table.
 snapshot = json.loads((root / 'src/worldcup-reviews.json').read_text(encoding='utf-8'))
 with (dist / 'assets/worldcup-reviews.csv').open(encoding='utf-8-sig', newline='') as stream:

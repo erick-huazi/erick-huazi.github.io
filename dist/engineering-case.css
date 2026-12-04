@@ -56,6 +56,41 @@ h1 { font-size: clamp(2.65rem, 7.1vw, 5.65rem); line-height: 1.06; letter-spacin
 .search-releases a { display: flex; width: fit-content; }
 .search-check { margin-top: .75rem; }
 .search-scope { margin-top: .25rem; color: var(--muted); font-size: .93rem; }
+.title-correction, #source-check { margin-block-start: 1.15rem; padding: clamp(1rem,2vw,1.4rem); }
+.title-correction { border-inline-start: 3px solid #a67937; background: #f3eee1; }
+.title-correction h4, #source-check h4 { margin: 0; font: 650 1.15rem/1.5 var(--serif); }
+.title-correction p { margin: .55rem 0; }
+#source-check { border: 1px solid var(--rule); background: #fffef8; }
+#source-check:focus { outline: none; }
+#source-check:focus-visible h4 { text-decoration: underline #925629; text-underline-offset: .2em; }
+.checked-on { color: var(--muted); font-size: .84rem; }
+.format-picker { border: 0; min-width: 0; padding: 0; margin: .5rem 0 0; }
+.format-picker legend { padding: 0; margin-bottom: .4rem; font-size: .94rem; }
+.format-picker label { display: inline-flex; align-items: center; min-height: 44px; gap: .3em; margin: 0 .3rem .35rem 0; padding-inline: .55rem; border: 1px solid var(--rule); cursor: pointer; }
+.format-picker label:has(input:checked) { background: #e5ede7; border-color: var(--green); }
+.format-picker label:focus-within { outline: 2px solid #925629; outline-offset: 1px; }
+.format-picker input { margin: 0; accent-color: var(--green); }
+.format-panel { border-top: 1px solid var(--rule); padding-top: .7rem; font-size: .94rem; overflow-wrap: anywhere; }
+.format-values { display: grid; grid-template-columns: max-content minmax(0,1fr); margin: 0 0 .65rem; gap: .12rem .75rem; }
+.format-values dt { color: var(--muted); }
+.format-values dd { margin: 0; font-variant-numeric: tabular-nums; }
+.format-citations { list-style: none; padding: 0; margin: .25rem 0; }
+.format-citations li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; }
+.format-citations small { color: var(--muted); }
+.format-citations a, .format-panel>a, .snapshot-download { display: inline-flex; align-items: center; min-height: 44px; }
+.snapshot-download { border-top: 1px solid var(--rule); margin-top: .45rem; width: 100%; }
+.print-source-summary { display: none; }
+@media screen {
+  .format-picker:has(input:checked) .format-panel { display: none; }
+  .format-picker:has([value="html"]:checked) #format-html,
+  .format-picker:has([value="markdown"]:checked) #format-markdown,
+  .format-picker:has([value="jsonld"]:checked) #format-jsonld { display: block; }
+}
+@media print {
+  #source-check .format-picker, #source-check .snapshot-download { display: none; }
+  .print-source-summary { display: block; }
+  #source-check, .title-correction { margin-top: 5pt; padding: 5pt; break-inside: avoid; }
+}
 .has-evaluation { grid-template: "duty steps" auto "evaluation evaluation" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
 .has-walkthrough { grid-template: "duty steps" auto "walkthrough walkthrough" auto "evidence evidence" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
 #walkthrough { grid-area: walkthrough; }
@@ -301,4 +336,18 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
   .screen { width: fit-content; max-width: 100%; }
   .screen img { width: auto; max-width: 100%; max-height: 74mm; }
   .companion { margin-top: 5pt; padding-top: 2pt; }
+  .has-search-evidence { line-height: 1.5; }
+  .has-search-evidence .search-evidence-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+  .has-search-evidence .search-evidence-grid article > p { margin-block: 4pt; }
+  .has-search-evidence .title-correction { padding: 4pt 7pt; margin-top: 6pt; }
+  .has-search-evidence .search-delivery-heading { margin-top: 7pt; }
+  .has-search-evidence .search-releases { margin-block: 4pt; }
+  .has-search-evidence .search-check, .has-search-evidence .search-scope { margin-top: 3pt; }
+  .has-search-evidence #delivery, .has-search-evidence #evidence { display: inline-block; vertical-align: top; }
+  .has-search-evidence #delivery { width: 53%; }
+  .has-search-evidence #evidence { width: 43%; margin-left: 4%; }
+  .has-search-evidence #evidence figure { display: block; }
+  .has-search-evidence #evidence figcaption { margin-top: 4pt; }
+  .has-search-evidence .delivery-documents a { padding-block: 3pt; }
+  .has-search-evidence .delivery-sample img { width: 13mm; }
 }

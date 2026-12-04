@@ -135,8 +135,8 @@
         "implementation": "我给这段短答设置了可直接分享的段落链接。在文章的结构化数据中，hasPart 指定同一个段落，citation 保留正文所列的两个来源，方便按地址核对原文。",
         "sources": [
           { "label": "查看原站这段答案", "url": "https://amiweave.com/guides/mid-autumn-festival-activities#mid-autumn-2027-date" },
-          { "label": "香港天文台年历（PDF）", "url": "https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2027e.pdf" },
-          { "label": "香港教育局节日资料", "url": "https://www.edb.gov.hk/attachment/en/curriculum-development/kla/eng-edu/Chi_Fest/Mid-AutumnFestival/TimeToThinkA.html" }
+          { "label": "香港天文台年历（PDF）", "supports": "核对 2027 年对应的公历日期", "url": "https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2027e.pdf" },
+          { "label": "香港教育局节日资料", "supports": "核对节日在农历八月十五", "url": "https://www.edb.gov.hk/attachment/en/curriculum-development/kla/eng-edu/Chi_Fest/Mid-AutumnFestival/TimeToThinkA.html" }
         ]
       },
       "releases": [
@@ -145,7 +145,19 @@
         { "label": "机器可读版本", "text": "到 v81，109 个规范网址支持按请求返回 Markdown，普通浏览器仍显示 HTML。", "url": "https://amiweave.com/shop/mid-autumn-moon-festival.md", "source": "阅读商品 Markdown" }
       ],
       "extraction": "我用 Mozilla Readability 0.6.0 检查这批指南。相同的 12 条短答，使用普通 div 时只有 1 条能连同来源链接一起保留；改用语义化 section 后，正式页面上 12 条都保留了答案与出处。",
-      "scope": "上述对照衡量阅读器提取正文的完整性。第三方 AI 在实际回答中引用 Amiweave 的次数仍待观测。"
+      "scope": "上述对照衡量阅读器提取正文的完整性。第三方 AI 在实际回答中引用 Amiweave 的次数仍待观测。",
+      "editorialCheck": {
+        "heading": "为什么「音乐」的搜索标题会把「乐」标成 lè？",
+        "beforeAfter": "旧模板把单字的默认读音填进了词语标题，给「音乐」标上了 lè。我改成按词取音，标题和分享预览都写清「音乐」读 yīn yuè、「快乐」读 kuài lè，正文在两个词旁各附词典出处。2026 年 12 月 2 日发布这次更正时，我核对了 1,000 篇汉字课，改写了 105 个标题，其中 43 个旧标题的注音与第一个词不符。",
+        "sample": {
+          "label": "看「乐」的词例与依据",
+          "url": "https://amiweave.com/blog/characters/hanzi-4e50"
+        },
+        "correction": {
+          "label": "读期刊的标题更正说明",
+          "url": "https://amiweave.com/blog/editorial#pronunciation-correction"
+        }
+      }
     },
     "steps": [
       {

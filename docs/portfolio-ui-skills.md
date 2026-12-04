@@ -252,3 +252,15 @@ WPT 的用例定位到折叠区域内部的子元素。定位到折叠控件自�
 | [PnP Copilot Prompts · API Docs Generator](https://github.com/pnp/copilot-prompts/blob/cb690b4c0358715ccea5857a78410ca02a476143/samples/skills/api-docs-generator/SKILL.md#L48-L68) | 37 | 30 | 18 | 10 | 95/100 | 把方法、路径、请求体和响应字段放在同一阅读位置。两份代码分别是可解析的 JSON，能按公开示例逐项检查参数名、嵌套层级和字段类型。 |
 
 [查看请求对照](https://erick-huazi.github.io/cases/hyaloria-playground/#inputs) · [HYALORIA 图片接口](https://api.hyaloria.cn/docs#image) · [HYALORIA 视频接口](https://api.hyaloria.cn/docs#video)
+
+## Amiweave · 一条中秋短答的来源核对
+
+读者可以用同一道问题检查英文网页、Markdown 和结构化数据如何指向原始资料。选型按任务匹配（40）、证据约束（30）、静态站适配（20）和复验成本（10）计分。分数衡量这些方法对本案例的适用程度。
+
+| GitHub 项目或 skill | 匹配 | 证据 | 适配 | 复验 | 得分 | 采用的方法与范围 |
+|---|---:|---:|---:|---:|---:|---|
+| [Mozilla Readability 0.6.0](https://github.com/mozilla/readability/blob/04fd32f72b448c12b02ba6c40928b67e510bac49/README.md#L42-L61) | 39 | 29 | 19 | 10 | 97/100 | Culture Studio 的首批指南曾用阅读器提取后的 HTML 逐条检查回答与邻近来源。这个历史批次有 12 条短答；本次单题三格式核对另行记录。 |
+| [Claims Verifier](https://github.com/SkillMedev/skills/blob/97a13607d669157a4a16d5ba79b77f208319f7b9/skills/claims-verifier/SKILL.md#L21-L37) | 38 | 30 | 19 | 9 | 96/100 | 采用逐项追溯原始资料的方法。香港教育局资料解释节日在农历八月十五，香港天文台年历用于核对 2027 年对应的公历日期。读者可以分别检查这两个判断。 |
+| [mdast-util-from-markdown](https://github.com/syntax-tree/mdast-util-from-markdown/blob/afe9516d97683e51974694f944a799a915a242c0/readme.md#L91-L109) | 36 | 26 | 19 | 10 | 91/100 | 借鉴按文档结构读取 Markdown 的方法。从问题标题定位到本题，按出现顺序提取来源链接。其他小节和页尾资料不计入这道题。 |
+
+HTML 和 Markdown 均可核对答案正文与日期。JSON-LD 可核对问题名、段落标识和有序来源。复核者可以先在本站切换这三种视图，再打开同一段原文或下载核验记录。[作品案例](https://erick-huazi.github.io/cases/amiweave/#seo-geo) · [原站问题段落](https://amiweave.com/guides/mid-autumn-festival-activities#mid-autumn-2027-date) · [原站 Markdown](https://amiweave.com/guides/mid-autumn-festival-activities.md)

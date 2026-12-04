@@ -1,0 +1,35 @@
+{
+  "checkedOn": "2026-12-04",
+  "answerText": "The Mid-Autumn Festival falls on September 15, 2027, in the Hong Kong Observatory calendar. The festival takes place on day 15 of the eighth lunar month. In the 2027 conversion table that month begins on September 1.",
+  "html": {
+    "url": "https://amiweave.com/guides/mid-autumn-festival-activities",
+    "answerUrl": "https://amiweave.com/guides/mid-autumn-festival-activities#mid-autumn-2027-date",
+    "question": "When is the Mid-Autumn Festival in 2027?",
+    "answerDate": "2027-09-15",
+    "answerSha256": "bbe0b7df26740a4f7f6fb92ff83cefc1635f5b5225e5fa9c3b98b55d68eb2bea",
+    "citations": [
+      "https://www.edb.gov.hk/attachment/en/curriculum-development/kla/eng-edu/Chi_Fest/Mid-AutumnFestival/TimeToThinkA.html",
+      "https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2027e.pdf"
+    ]
+  },
+  "markdown": {
+    "url": "https://amiweave.com/guides/mid-autumn-festival-activities.md",
+    "answerUrl": "https://amiweave.com/guides/mid-autumn-festival-activities#mid-autumn-2027-date",
+    "question": "When is the Mid-Autumn Festival in 2027?",
+    "answerDate": "2027-09-15",
+    "answerSha256": "bbe0b7df26740a4f7f6fb92ff83cefc1635f5b5225e5fa9c3b98b55d68eb2bea",
+    "citations": [
+      "https://www.edb.gov.hk/attachment/en/curriculum-development/kla/eng-edu/Chi_Fest/Mid-AutumnFestival/TimeToThinkA.html",
+      "https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2027e.pdf"
+    ]
+  },
+  "jsonLd": {
+    "type": "WebPageElement",
+    "id": "https://amiweave.com/guides/mid-autumn-festival-activities#mid-autumn-2027-date",
+    "name": "When is the Mid-Autumn Festival in 2027?",
+    "citations": [
+      "https://www.edb.gov.hk/attachment/en/curriculum-development/kla/eng-edu/Chi_Fest/Mid-AutumnFestival/TimeToThinkA.html",
+      "https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2027e.pdf"
+    ]
+  }
+}
