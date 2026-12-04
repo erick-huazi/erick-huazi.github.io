@@ -2,8 +2,17 @@
   {
     "slug": "hyaloria",
     "projectId": "project-hyaloria",
-    "headline": "从创作参数到多模型调用",
-    "scenario": "开发者通过 API 把模型接入自己的应用，创作者则在同一平台的 Playground 上传参考素材、选择创作模式并设置生成参数。",
+    "headline": "业务应用怎样从多模型网关读到一句回复？",
+    "scenario": "我负责 HYALORIA 的多模型接入、统一调用接口和用量管理。以文案工具为例，后台可以等整句生成后再存稿，聊天窗口也可以收到一段就显示一段。",
+    "chatContract": {
+      "heading": "同一句标语，两种返回方式",
+      "endpoint": "POST /v1/chat/completions",
+      "model": "deepseek-v4.1-flash-1017",
+      "prompt": "为咖啡店写一句六个字的晨间标语。",
+      "parts": ["今早", "来杯手冲"],
+      "docs": "https://api.hyaloria.cn/docs#chat",
+      "chunkDocs": "https://github.com/openai/openai-python/blob/43b6ff60b2751dcb25167d6b010e603d31b9b5b0/src/openai/types/chat/chat_completion_chunk.py#L101-L155"
+    },
     "steps": [
       {
         "label": "工作台收集什么",

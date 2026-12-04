@@ -219,6 +219,78 @@ async function checkForecastEvaluation(page, caseUrl) {
   assert.ok(await section.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
 }
 
+async function checkChatContract(page, caseUrl) {
+  await page.reload();
+  const section = page.locator('#chat-contract:target');
+  assert.ok(await section.evaluate(el => el.getBoundingClientRect().top < innerHeight));
+  assert.match(await section.innerText(), /POST \/v1\/chat\/completions/);
+  assert.ok(await section.locator('a[href="https://api.hyaloria.cn/docs#chat"]').count() > 0);
+  assert.ok(await section.locator('a[href^="https://github.com/openai/"]').count() > 0);
+  const radios = section.getByRole('radio');
+  assert.equal(await radios.count(), 2);
+  const readExamples = async mode => {
+    const panel = section.locator('#chat-' + mode);
+    assert.ok(await panel.isVisible());
+    for (const disclosure of await panel.locator('details:not([open]) > summary').all()) {
+      await disclosure.press('Enter');
+    }
+    const request = panel.locator('[data-chat-request]');
+    const response = panel.locator('[data-chat-response]');
+    assert.ok(await request.isVisible() && await response.isVisible());
+    return {
+      request: JSON.parse(await request.innerText()),
+      response: await response.innerText()
+    };
+  };
+  const selected = section.locator('input[value="complete"]');
+  assert.ok(await selected.isChecked());
+  assert.ok(await section.locator('#chat-stream').isHidden());
+  const complete = await readExamples('complete');
+  assert.equal(complete.request.stream, false);
+  assert.equal(complete.request.messages.at(-1)?.role, 'user');
+  assert.ok(complete.request.model && complete.request.messages.at(-1).content);
+  const choice = JSON.parse(complete.response).choices[0];
+  assert.ok(choice.message.content && choice.finish_reason === 'stop');
+  assert.equal(await section.locator('#chat-complete .chat-answer').textContent(), choice.message.content);
+
+  await selected.focus();
+  await page.keyboard.press('ArrowRight');
+  assert.ok(await section.locator('input[value="stream"]').isChecked());
+  assert.ok(await section.locator('#chat-complete').isHidden());
+  const streaming = await readExamples('stream');
+  assert.deepEqual(streaming.request, { ...complete.request, stream: true });
+  // This teaching fixture uses one data field per event. Blank lines delimit
+  // events, and the bare DONE marker is a terminal value rather than JSON.
+  const events = streaming.response.trim().split(/\r?\n\s*\r?\n/).map(frame => {
+    assert.match(frame, /^data: [^\r\n]+$/);
+    return frame.slice(6);
+  });
+  assert.equal(events.pop(), '[DONE]');
+  const choices = events.map(data => JSON.parse(data).choices[0]);
+  assert.equal(choices[0].delta.role, 'assistant');
+  assert.equal(choices.at(-1).finish_reason, 'stop');
+  assert.ok(choices.slice(0, -1).every(item => item.finish_reason == null));
+  const parts = choices.map(item => item.delta.content).filter(Boolean);
+  assert.ok(parts.length >= 2, 'The example must demonstrate accumulation');
+  assert.equal(parts.join(''), choice.message.content);
+  assert.deepEqual(await section.locator('#chat-stream .chat-answer span').allTextContents(), parts);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+  await page.locator('input[value="stream"]').focus();
+  await page.keyboard.press('ArrowLeft');
+  assert.ok(await selected.isChecked());
+  assert.equal(page.url(), caseUrl + '#chat-contract');
+  await page.emulateMedia({ media: 'print', reducedMotion: 'no-preference' });
+  try {
+    for (const answer of await section.locator('.chat-answer').all()) {
+      assert.ok(await answer.isVisible());
+      assert.ok(await answer.locator('span').evaluateAll(spans => spans.every(span =>
+        getComputedStyle(span).opacity === '1' && getComputedStyle(span).animationName === 'none')));
+    }
+  } finally {
+    await page.emulateMedia({ media: 'screen', reducedMotion: 'reduce' });
+  }
+}
+
 async function checkPlaygroundInputs(page, caseUrl, card) {
   assert.match(await page.getByRole('link', { name: /登录/ }).getAttribute('href'), /^https:\/\/api\.hyaloria\.cn\/playground$/);
   const gateway = page.locator('a[href="/cases/hyaloria/"]').first();
@@ -503,6 +575,12 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       const responsibilities = slug === 'amiweave' ? await card.locator('.case-facts > div').evaluateAll(rows =>
         rows.map(row => ['dt', 'dd'].map(tag => row.querySelector(tag).textContent.trim()))) : [];
       const seoGeoSelector = 'a[href$="cases/amiweave/#seo-geo"]';
+      const chatSelector = 'a[href$="cases/hyaloria/#chat-contract"]';
+      if (slug === 'hyaloria') {
+        await follow(card.locator(chatSelector), visitor, caseUrl + '#chat-contract');
+        await checkChatContract(visitor, caseUrl);
+        await visitor.goBack();
+      }
       if (slug === 'amiweave') {
         await follow(card.locator(seoGeoSelector), visitor, caseUrl + '#seo-geo');
         await visitor.reload();
@@ -532,6 +610,10 @@ export async function checkEngineeringCases(page, origin, auditRegion) {
       await follow(visitor.locator('li:target').locator(entrySelector), visitor, caseUrl);
       await visitor.goBack();
       await visitor.waitForURL(readerUrl);
+      if (slug === 'hyaloria') {
+        await follow(visitor.locator('li:target').locator(chatSelector), visitor, caseUrl + '#chat-contract');
+        assert.ok(await visitor.locator('#chat-contract:target').isVisible());
+      }
       if (slug === 'amiweave') {
         await follow(visitor.locator('li:target').locator(seoGeoSelector), visitor, caseUrl + '#seo-geo');
         await checkAmiweaveSearchEvidence(visitor);

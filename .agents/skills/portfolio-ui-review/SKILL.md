@@ -144,3 +144,8 @@ description: Review the Erick Zhang portfolio’s standalone résumé evidence a
 1. 以 2027 年中秋日期为题，打开指南中的回答段落，再读 Markdown 中对应小节。逐项比对问题、段落地址、答复日期与来源顺序。检查第一条来源支持农历节日规则，第二条来源支持当年的公历日期。[原站回答](https://amiweave.com/guides/mid-autumn-festival-activities#mid-autumn-2027-date) · [原站 Markdown](https://amiweave.com/guides/mid-autumn-festival-activities.md)
 2. 在页面的 JSON-LD 中按同一段落地址找到 `Article.hasPart` 条目，核对问题名及 `citation` 顺序。分别记录每种格式实际提供的字段。若另一个小节引用了相同来源，复核时仍需检查本题范围内的链接。
 3. 从在线案例切换 HTML、Markdown 与 JSON-LD 三个视图，再取其 JSON 核验记录，将记录日期、证据网址及各格式字段与页面逐项对齐。源站变化时先重新抓取并复核，离线回归使用随站记录。单题三格式核对、原项目首批 12 条的 Readability 对照和第三方平台实际引用各有独立口径。[选型评分](../../../docs/portfolio-ui-skills.md) · [案例数据](../../../src/engineering-cases.json)
+
+## 核对网关完整回复与流式回复
+
+1. 从案例的公开文档链接核对路径与请求参数。解析页面展示的两份请求，确认两者发往同一端点，模型与消息相同，`stream` 分别为 `false` 和 `true`。读者能找到示例的来源和适用范围。[产品对话文档](https://api.hyaloria.cn/docs#chat)
+2. 取完整示例的 `choices[0].message.content`。按顺序阅读流式示例的 `data:` 事件，拼接 `choices[0].delta.content` 中的文字，再逐字对照完整答复。检查角色事件、结束原因和 `[DONE]` 各自的位置，并验证截断或乱序的示例能被发现。复验使用案例内的样例，可离线执行。[案例](https://erick-huazi.github.io/cases/hyaloria/#chat-contract) · [选型评分](../../../docs/portfolio-ui-skills.md)

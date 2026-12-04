@@ -213,6 +213,56 @@ export async function renderEngineeringCases(page, cases) {
       }
       const evaluation = record.evaluation && renderEvaluation(record.evaluation);
 
+      function renderChatContract(contract) {
+        const { heading, endpoint, model, prompt, parts, docs, chunkDocs } = contract;
+        const answer = parts.join('');
+        const message = { role: 'assistant', content: answer };
+        const complete = { object: 'chat.completion', choices: [{ index: 0, message, finish_reason: 'stop' }] };
+        function event(delta, finishReason = null) {
+          return 'data: ' + JSON.stringify({
+            object: 'chat.completion.chunk', choices: [{ index: 0, delta, finish_reason: finishReason }]
+          });
+        }
+        const stream = [event({ role: 'assistant' }), ...parts.map(content => event({ content })),
+          event({}, 'stop'), 'data: [DONE]'].join('\n\n') + '\n\n';
+        const modes = [
+          { id: 'complete', label: '整句返回', field: 'choices[0].message.content', result: JSON.stringify(complete, null, 2),
+            reading: '收到完整响应后，应用从 message.content 取出正文，一次写入草稿。' },
+          { id: 'stream', label: '逐段返回', field: 'choices[0].delta.content', result: stream,
+            reading: '只把带有正文的增量依序追加到同一条消息。角色和结束原因不占正文，读到 [DONE] 就结束。' }
+        ];
+        function specimen(label, attr, text) {
+          return el('div', { class: 'request-specimen' }, el('p', {}, label),
+            el('pre', {}, el('code', { [attr]: '' }, text)));
+        }
+        function panel(mode) {
+          const streaming = mode.id === 'stream';
+          const request = { model, messages: [{ role: 'user', content: prompt }], stream: streaming };
+          return el('section', { id: 'chat-' + mode.id, class: 'chat-panel', 'aria-labelledby': 'heading-' + mode.id },
+            el('div', { class: 'chat-reading' },
+              el('div', {}, el('h3', { id: 'heading-' + mode.id }, streaming ? '聊天窗口逐段显示' : '运营后台一次存稿'),
+                el('p', {}, mode.reading), el('code', { class: 'chat-field' }, mode.field)),
+              el('div', { class: 'chat-output' }, el('p', {}, streaming ? '按接收顺序拼接' : '读到的整段正文'),
+                el('p', { class: 'chat-answer' }, ...(streaming ? parts : [answer]).map(piece => el('span', {}, piece))))),
+            el('details', { class: 'chat-wire' }, el('summary', {}, streaming ? '展开请求 JSON 与 SSE 事件' : '展开请求与响应 JSON'),
+              el('div', { class: 'chat-code' },
+                specimen('请求体', 'data-chat-request', JSON.stringify(request, null, 2)),
+                specimen(streaming ? '接收顺序 · SSE 字段节选' : '响应体 · JSON 字段节选', 'data-chat-response', mode.result))));
+        }
+        return el('section', { id: 'chat-contract', tabindex: '-1', 'aria-labelledby': 'chat-heading' },
+          el('h2', { id: 'chat-heading' }, heading),
+          el('p', { class: 'chat-prompt' }, '店员的请求', el('q', {}, prompt)),
+          el('p', { class: 'chat-context' }, el('code', {}, endpoint), ' · 两次请求使用同一个模型和提示词，只切换 stream 参数。'),
+          el('fieldset', { class: 'request-picker chat-picker' }, el('legend', {}, '选择应用读取回复的方式'),
+            ...modes.map((mode, i) => el('label', {}, el('input', {
+              type: 'radio', name: 'chat-mode', value: mode.id, 'aria-controls': 'chat-' + mode.id,
+              ...(i === 0 ? { checked: '' } : {})
+            }), mode.label)), ...modes.map(panel)),
+          el('p', { class: 'request-note' }, '标语和回复分段均为手写的接口示例。'),
+          el('div', { class: 'chat-sources' }, link(docs, 'HYALORIA 对话接口文档'), link(chunkDocs, 'OpenAI 兼容协议的增量字段')));
+      }
+      const chat = record.chatContract && renderChatContract(record.chatContract);
+
       const inputs = record.inputs;
       const requestExamples = inputs && el('section', { id: 'inputs', tabindex: '-1', 'aria-labelledby': 'inputs-heading' },
         el('h2', { id: 'inputs-heading' }, inputs.heading),
@@ -306,6 +356,7 @@ export async function renderEngineeringCases(page, cases) {
         el('nav', { class: 'case-nav', 'aria-label': '项目导航' },
           ...(searchEvidence ? [link('#seo-geo', 'SEO 与 GEO 实践')] : []),
           link('#implementation', '技术过程'),
+          ...(chat ? [link('#chat-contract', '对照两种聊天返回')] : []),
           ...(inputs ? [link('#inputs', '对照图片与视频请求')] : []),
           ...(delivery ? [link('#delivery', '查看教材交付')] : []),
           ...(evaluation ? [link('#evaluation', '查看回测结果')] : []),
@@ -321,8 +372,8 @@ export async function renderEngineeringCases(page, cases) {
           el('span', { class: 'identity' }, fullName),
           link(resumeUrl, '返回个人简历')),
         el('main', { id: 'main', class: 'wrap', tabindex: '-1' }, intro,
-          el('div', { class: ['case-body', coordination && 'has-coordination', delivery && 'has-delivery', searchEvidence && 'has-search-evidence', evaluation && 'has-evaluation', walkthrough && 'has-walkthrough', inputs && 'has-inputs'].filter(Boolean).join(' ') },
-            ...(searchSection ? [searchSection] : []), duties, process, ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), ...(evaluation ? [evaluation] : []), ...(walkthrough ? [walkthrough] : []), ...(inputs ? [requestExamples] : []), evidence)),
+          el('div', { class: ['case-body', coordination && 'has-coordination', delivery && 'has-delivery', searchEvidence && 'has-search-evidence', evaluation && 'has-evaluation', walkthrough && 'has-walkthrough', inputs && 'has-inputs', chat && 'has-chat'].filter(Boolean).join(' ') },
+            ...(searchSection ? [searchSection] : []), duties, process, ...(chat ? [chat] : []), ...(materials ? [materials] : []), ...(coordination ? [coordinationSection] : []), ...(evaluation ? [evaluation] : []), ...(walkthrough ? [walkthrough] : []), ...(inputs ? [requestExamples] : []), evidence)),
         el('footer', { class: 'wrap' }, link(resumeUrl, '返回简历中的' + title),
           ...(inputs ? [' · ', link('/#' + projectId, '返回作品集')] : [])));
       return { slug, html: '<!doctype html>\n' + doc.documentElement.outerHTML + '\n' };

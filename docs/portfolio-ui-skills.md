@@ -264,3 +264,14 @@ WPT 的用例定位到折叠区域内部的子元素。定位到折叠控件自�
 | [mdast-util-from-markdown](https://github.com/syntax-tree/mdast-util-from-markdown/blob/afe9516d97683e51974694f944a799a915a242c0/readme.md#L91-L109) | 36 | 26 | 19 | 10 | 91/100 | 借鉴按文档结构读取 Markdown 的方法。从问题标题定位到本题，按出现顺序提取来源链接。其他小节和页尾资料不计入这道题。 |
 
 HTML 和 Markdown 均可核对答案正文与日期。JSON-LD 可核对问题名、段落标识和有序来源。复核者可以先在本站切换这三种视图，再打开同一段原文或下载核验记录。[作品案例](https://erick-huazi.github.io/cases/amiweave/#seo-geo) · [原站问题段落](https://amiweave.com/guides/mid-autumn-festival-activities#mid-autumn-2027-date) · [原站 Markdown](https://amiweave.com/guides/mid-autumn-festival-activities.md)
+
+## HYALORIA API 网关 · 同一句标语怎样返回
+
+给咖啡店写一句标语时，应用可以等完整答复，也可以边收边显示。这次选型关注读者能否找到两种模式的取值位置，以及能否从示例逐段还原这句标语。按任务匹配（40）、证据约束（30）、静态站适配（20）和复验成本（10）评分。
+
+| GitHub 项目或 skill | 匹配 | 证据 | 适配 | 复验 | 得分 | 本案例采用的方法 |
+|---|---:|---:|---:|---:|---:|---|
+| [LambdaTest · API Documentation skill](https://github.com/LambdaTest/agent-skills/blob/f86b2ffbdcb7f74cd25c180472d74cd22ec0b480/api-skill/api-documentation/SKILL.md#L164-L171) | 39 | 29 | 19 | 9 | 96/100 | 从产品文档核对接口与字段，以同一个模型和提示词对照两份请求，指出客户端从哪里读到回答。保留网关原文入口，并标明两份响应是写给读者的示例。 |
+| [OpenAI Python SDK · Chat Completions 流式事件](https://github.com/openai/openai-python/blob/ca8a5912e786a8b191091ed58ef7538cc1eadf24/helpers.md#L232-L255) | 38 | 29 | 18 | 10 | 95/100 | 借用 SDK 将新到的文字与已累积文字分别记录的做法。按事件顺序拼接文本，对照一次返回的整句。角色信息、停止原因与结束标记各自有用，均不应进入标语。 |
+
+HYALORIA 文档给出接口、完整回复的取值路径、流式数据行及结束标记。兼容 SDK 在收到 `choice.delta.content` 时提取新文字，案例用相同字段演示拼接。两份固定样例在本地核对，读者无需 API Key 即可查看。[公开接口文档](https://api.hyaloria.cn/docs#chat) · [SDK 读取增量的源码](https://github.com/openai/openai-python/blob/ca8a5912e786a8b191091ed58ef7538cc1eadf24/src/openai/lib/streaming/chat/_completions.py#L511-L519) · [完整与分段返回对照](https://erick-huazi.github.io/cases/hyaloria/#chat-contract)

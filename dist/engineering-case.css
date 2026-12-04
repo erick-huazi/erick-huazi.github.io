@@ -117,8 +117,40 @@ h1 { font-size: clamp(2.65rem, 7.1vw, 5.65rem); line-height: 1.06; letter-spacin
 .request-specimen p { margin: 0; padding: .65rem 1rem; color: #c9ebcb; border-bottom: 1px solid #5a6d61; font-weight: 600; }
 .request-specimen pre { margin: 0; padding: .85rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; line-height: 1.5; }
 .request-note { margin-top: .8rem; color: var(--muted); font-size: .88rem; }
+.has-chat { grid-template: "duty steps" auto "chat chat" auto "evidence evidence" auto / minmax(0,.85fr) minmax(0,1.15fr); }
+#chat-contract { grid-area: chat; min-width: 0; }
+#chat-contract:focus { outline: none; }
+#chat-contract:focus-visible h2 { text-decoration: underline 2px #ab481f; text-underline-offset: .18em; }
+.chat-prompt { color: var(--muted); font-size: .9rem; }
+.chat-prompt q { margin-inline-start: .6em; color: var(--ink); font: 650 clamp(1.08rem,2vw,1.35rem)/1.55 var(--serif); quotes: "「" "」"; }
+.chat-context { margin-top: .35rem; font-size: .94rem; }
+.chat-context code, .chat-field { overflow-wrap: anywhere; }
+.chat-panel { margin-top: .85rem; border-block-start: 1px solid var(--rule); }
+.chat-reading, .chat-code, .has-chat figure { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: .8rem clamp(1.2rem,4vw,3rem); align-items: start; }
+.chat-reading { padding-block: 1rem; align-items: center; }
+.chat-reading h3 { font: 650 clamp(1.2rem,2.2vw,1.6rem)/1.4 var(--serif); }
+.chat-reading h3 + p { margin: .4rem 0; }
+.chat-field { color: var(--green); font-size: .94rem; }
+.chat-output { padding: .85rem 1.25rem 1rem; background: #e7eee6; border-inline-start: 3px solid var(--green); }
+.chat-output > p:first-child { color: var(--muted); font-size: .85rem; }
+.chat-answer { display: flex; flex-wrap: wrap; gap: .12em; margin-top: .25rem; color: #214735; font: 650 clamp(1.4rem,3vw,2rem)/1.55 var(--serif); }
+#chat-stream .chat-answer span { border-bottom: 2px solid #a07a40; }
+.chat-wire { border-block: 1px solid var(--rule); }
+.chat-wire summary { min-height: 44px; padding-block: .6rem; color: var(--green); font-weight: 650; cursor: pointer; }
+.chat-wire summary:focus-visible { outline: 3px solid #ab481f; outline-offset: 2px; }
+.chat-code { margin-bottom: .85rem; }
+.chat-sources { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.chat-sources a { display: inline-flex; align-items: center; min-height: 44px; }
+.has-chat figcaption { margin-top: 0; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  #chat-stream .chat-answer span { animation: chat-piece .25s ease-out backwards; }
+  #chat-stream .chat-answer span + span { animation-delay: .16s; }
+  @keyframes chat-piece { from { opacity: 0; transform: translateY(3px); } }
+}
 .has-inputs figcaption { margin: 0; }
 @media screen {
+  .chat-picker:has([value="complete"]:checked) #chat-stream,
+  .chat-picker:has([value="stream"]:checked) #chat-complete { display: none; }
   .request-picker:has([value="image"]:checked) #request-video,
   .request-picker:has([value="video"]:checked) #request-image { display: none; }
 }
@@ -257,6 +289,8 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
   .case-body.has-evaluation { grid-template: "duty" auto "steps" auto "evaluation" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-walkthrough { grid-template: "duty" auto "steps" auto "walkthrough" auto "evidence" auto / minmax(0, 1fr); }
   .case-body.has-inputs { grid-template: "duty" auto "steps" auto "inputs" auto "evidence" auto / minmax(0, 1fr); }
+  .case-body.has-chat { grid-template: "duty" auto "steps" auto "chat" auto "evidence" auto / minmax(0,1fr); }
+  .chat-reading, .chat-code, .has-chat figure { grid-template-columns: minmax(0,1fr); }
   .request-picker article, .has-inputs figure { grid-template-columns: minmax(0, 1fr); }
   .journal-example, .has-walkthrough figure { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .evaluation-grid, .evaluation-examples { grid-template-columns: minmax(0, 1fr); }
@@ -289,6 +323,15 @@ footer { border-top: 1px solid var(--rule); padding: .5rem 0 1.7rem; font-size: 
   .request-specimen p { color: inherit; padding: 3pt 6pt; }
   .request-specimen pre { padding: 4pt 6pt; font-size: 8pt; line-height: 1.25; }
   .request-reading a { min-height: 0; }
+  .has-chat #chat-contract { break-before: page; }
+  .chat-context { font-size: 9pt; }
+  .chat-picker .chat-panel { margin-top: 4pt; break-inside: avoid; }
+  .chat-reading { grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 8pt; padding-block: 3pt; }
+  .chat-reading h3 { font-size: 11pt; }
+  .chat-output { padding: 3pt 8pt; }
+  .chat-answer { font-size: 12pt; }
+  .chat-wire { display: none; }
+  .chat-sources a { min-height: 0; }
   .delivery-documents { display: block; }
   .duty-list > div + div { margin-top: 3pt; }
   .has-search-evidence #delivery { break-before: auto; }
