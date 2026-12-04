@@ -297,3 +297,14 @@ HYALORIA 文档给出接口、完整回复的取值路径、流式数据行及�
 | [Anthropic · Explore Data skill](https://github.com/anthropics/knowledge-work-plugins/blob/93a4bd1e3f6d2fcdb8a826e036fe4a2c2fa006c6/data/skills/explore-data/SKILL.md#L60-L73) | 38 | 29 | 19 | 10 | 96/100 | 从全表行数开始检查比分与概率的完整性，标出 1 场缺比分、18 场有比分但缺概率。各档分母均可从公开快照重新计算。 |
 
 例如，第一队预测胜率从 40% 到不足 60% 的一档有 21 场，表内比分显示第一队赢了 15 场，实胜率为 71.4%。点球晋级信息另有字段。本次比较使用原表快照。赛前锁定的预测版本仍待核实。[作品中的逐场核对](https://erick-huazi.github.io/cases/worldcup/#probability-check) · [产品预测表](https://worldcupaiforecast.com/predictions/game_predictions.csv)
+
+## 在线简历 · 按面试主题查项目
+
+准备一场技术面试时，招聘方可以先选想追问的能力，再打开对应的项目材料。三个主题各收录两个项目。以下评分衡量方法对这项阅读任务的适用程度，依据为岗位匹配（40）、证据质量（30）、静态页面适配（20）和复验成本（10）。
+
+| GitHub 项目或 skill | 匹配 | 证据 | 适配 | 复验 | 得分 | 采用的方法 |
+|---|---:|---:|---:|---:|---:|---|
+| [SkillMedev · Interview Question Kit](https://github.com/SkillMedev/skills/blob/97a13607d669157a4a16d5ba79b77f208319f7b9/skills/interview-question-kit/SKILL.md#L16-L30) | 40 | 29 | 19 | 9 | 97/100 | 从要了解的能力挑选可以追问的材料。六个入口把个人职责和具体问题放在一起，分别说明 JMSAI 的协作设计推演、世界杯项目的赛后快照和 Astrrot 的演示记录。 |
+| [W3C WCAG · G91](https://github.com/w3c/wcag/blob/2766fae25fc8286f60181d655115cba054b797e1/techniques/general/G91.html#L18-L35) | 37 | 28 | 20 | 10 | 95/100 | 逐个检查链接文字能否说明目的地。比如招聘方可在点开之前辨认要看的内容是 HYALORIA 网关怎样返回对话，还是 Playground 断线后怎样查回视频任务。 |
+
+[模型接入与交付](https://erick-huazi.github.io/resume/#topic-model-delivery) · [智能体协作与评估](https://erick-huazi.github.io/resume/#topic-agent-evaluation) · [产品设计与增长](https://erick-huazi.github.io/resume/#topic-product-growth)

@@ -151,6 +151,74 @@ async function keyboardDownload(page, link) {
   return buffer(await download.createReadStream());
 }
 
+async function checkTopicGuide(reader, url, facts) {
+  const topics = [
+    ['topic-model-delivery', ['hyaloria/#chat-contract', 'hyaloria-playground/#task-recovery']],
+    ['topic-agent-evaluation', ['jmsai/#replay', 'worldcup/#probability-check']],
+    ['topic-product-growth', ['amiweave/#source-check', 'astrrot/#walkthrough']]
+  ];
+  const guide = reader.locator('#case-guide');
+  const nav = guide.getByRole('navigation', { name: '面试主题' });
+  const panels = guide.locator('section.case-topic');
+  const visibleTopics = () => panels.filter({ visible: true }).evaluateAll(nodes => nodes.map(node => node.id));
+  await reader.locator('.directory a[href="#case-guide"]').press('Enter');
+  await reader.waitForURL(new URL('#case-guide', url).href);
+  assert.deepEqual(await visibleTopics(), [topics[0][0]]);
+  assert.deepEqual(await nav.getByRole('link').evaluateAll(links => links.map(a => a.hash)),
+    topics.map(([id]) => '#' + id));
+
+  for (const [id, paths] of topics) {
+    const permalink = new URL('#' + id, url).href;
+    await nav.locator('a[href="#' + id + '"]').press('Enter');
+    await reader.waitForURL(permalink);
+    assert.deepEqual(await visibleTopics(), [id]);
+    const topic = guide.locator('#' + id);
+    const proofs = topic.locator('a.case-proof');
+    const urls = paths.map(path => new URL('/cases/' + path, url).href);
+    assert.deepEqual(await proofs.evaluateAll(links => links.map(a => a.href)), urls);
+    await reader.keyboard.press('Tab');
+    assert.ok(await proofs.first().evaluate(a => a === document.activeElement),
+      'Following a topic should put its first proof next in the keyboard order');
+    assert.ok(await reader.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    for (const [index, destination] of urls.entries()) {
+      const proof = proofs.nth(index);
+      const slug = paths[index].split('/')[0];
+      const project = facts.projects.find(item => item.id === 'project-' + slug);
+      const label = await proof.innerText();
+      includesFacts(label, [project.title, project.role], 'Interview topic project ownership');
+      if (slug === 'jmsai') assert.match(label, /推演|设计示例/);
+      if (slug === 'worldcup') assert.match(label, /赛后|历史/);
+      if (slug === 'astrrot') assert.match(label, /历史|过往|旧版/);
+      await proof.press('Enter');
+      await reader.waitForURL(destination);
+      const target = reader.locator(':target');
+      const headingId = await target.getAttribute('aria-labelledby');
+      assert.ok(headingId, 'The evidence should have a named case section');
+      const heading = target.getByRole('heading').and(target.locator('[id="' + headingId + '"]'));
+      assert.ok(await heading.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return box.bottom > 0 && box.top < innerHeight;
+      }), 'The linked case heading should be in the viewport: ' + destination);
+      await reader.goBack();
+      await reader.waitForURL(permalink);
+      assert.deepEqual(await visibleTopics(), [id]);
+    }
+  }
+
+  const shared = await reader.context().newPage();
+  try {
+    await shared.goto(new URL('#topic-product-growth', url).href);
+    await shared.reload();
+    assert.ok(await shared.locator('#topic-product-growth:target a.case-proof').first().isVisible());
+    assert.ok(await shared.locator('#topic-model-delivery').isHidden());
+    await shared.emulateMedia({ media: 'print' });
+    assert.ok(await shared.locator('#case-guide').isHidden());
+    assert.deepEqual(await shared.locator('#projects .projects > li:visible').evaluateAll(rows => rows.map(row => row.id)), caseIds);
+  } finally {
+    await shared.close();
+  }
+}
+
 async function checkTextDownload(page, facts) {
   const link = page.getByRole('link', { name: /下载纯文本简历/ });
   assert.equal(new URL(await link.getAttribute('href'), page.url()).pathname, '/assets/erick-zhang-resume.txt');
@@ -217,6 +285,7 @@ export async function checkResumeReader(page, origin, auditRegion) {
       assert.ok(await reader.locator('#' + id).isVisible());
     }
     await checkEvidenceNavigation(reader, url, facts);
+    await checkTopicGuide(reader, url, facts);
     await checkNativeActions(reader, facts);
     await reader.locator('#projects h3 a').first().press('Enter');
     await reader.waitForURL(target => target.pathname === '/' && target.hash === '#' + caseIds[0]);

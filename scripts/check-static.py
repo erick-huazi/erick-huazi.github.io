@@ -13,8 +13,19 @@ class Document(HTMLParser):
         self.canonicals = []
         self.work_links = []
         self.work_articles = []
+        self.sections = []
+        self.guide_topics = {}
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'section':
+            section_id = attrs.get('id')
+            if 'case-guide' in self.sections and 'case-topic' in attrs.get('class', '').split():
+                self.guide_topics[section_id] = []
+            self.sections.append(section_id)
+        if tag == 'a' and 'case-proof' in attrs.get('class', '').split():
+            topic = next((section for section in reversed(self.sections) if section in self.guide_topics), None)
+            assert topic, 'A topic proof must be inside a named interview topic'
+            self.guide_topics[topic].append(attrs.get('href', ''))
         if attrs.get('id'): self.ids.append(attrs['id'])
         if tag == 'a' and attrs.get('href'): self.links.append(attrs['href'])
         if tag == 'link' and 'canonical' in attrs.get('rel', '').split():
@@ -27,6 +38,9 @@ class Document(HTMLParser):
             if attrs.get(name): self.refs.append(attrs[name])
         for item in attrs.get('srcset','').split(','):
             if item.strip(): self.refs.append(item.strip().split()[0])
+    def handle_endtag(self, tag):
+        if tag == 'section' and self.sections:
+            self.sections.pop()
 pages = {}
 engineering_cases = json.loads((root / 'src/engineering-cases.json').read_text(encoding='utf-8'))
 case_files = [f"cases/{case['slug']}/index.html" for case in engineering_cases]
@@ -51,6 +65,20 @@ case_urls = [f"https://erick-huazi.github.io/cases/{case['slug']}/" for case in 
 assert sorted(url for url in listed_urls if url and '/cases/' in url) == sorted(case_urls), 'Case sitemap and content records disagree'
 for name, url in zip(case_files, case_urls):
     assert pages[name].canonicals == [url], f'Canonical URL mismatch in {name}'
+
+# Interview topics should cover all six projects once. The fragment checks
+# below verify each selected section against its generated case document.
+reader = pages['resume/index.html']
+assert len(reader.guide_topics) == 3 and all(len(links) == 2 for links in reader.guide_topics.values()), \
+    'Expected three interview topics with two case proofs each'
+proof_paths = []
+for topic, links in reader.guide_topics.items():
+    assert '#' + topic in reader.links, 'Topic has no navigation link: ' + topic
+    for href in links:
+        url = urlsplit(urljoin('/resume/', href))
+        assert not (url.scheme or url.netloc or url.query) and url.fragment, 'Expected a local case section: ' + href
+        proof_paths.append(url.path)
+assert sorted(proof_paths) == sorted(urlsplit(url).path for url in case_urls), 'Topic guide must cover every case once'
 
 class RecoveryExample(HTMLParser):
     """Read the visible example ID and request paths rendered for each decision."""
