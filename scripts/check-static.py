@@ -46,7 +46,8 @@ pages = {}
 engineering_cases = json.loads((root / 'src/engineering-cases.json').read_text(encoding='utf-8'))
 case_files = [f"cases/{case['slug']}/index.html" for case in engineering_cases]
 archive_sample = 'archive/searateguide/index.html'
-for name in ['index.html','references.html','404.html','references/index.html','resume/index.html', archive_sample, *case_files]:
+coupon_sample = 'archive/couponmega/index.html'
+for name in ['index.html','references.html','404.html','references/index.html','resume/index.html', archive_sample, coupon_sample, *case_files]:
     source=(dist/name).read_text(encoding='utf-8')
     assert 'huazi-ai-studio.erickzhang09.chatgpt.site' not in source
     page=Document();page.feed(source)
@@ -68,9 +69,11 @@ assert sorted(url for url in listed_urls if url and '/cases/' in url) == sorted(
 for name, url in zip(case_files, case_urls):
     assert pages[name].canonicals == [url], f'Canonical URL mismatch in {name}'
 
-sample_url = 'https://erick-huazi.github.io/archive/searateguide/'
-assert pages[archive_sample].canonicals == [sample_url] and listed_urls.count(sample_url) == 1, 'SEARateGuide canonical and sitemap must agree'
-assert 'archive/searateguide/#quotes' in pages['index.html'].links, 'Missing sample link on the portfolio'
+for sample, fragment in [(archive_sample, 'quotes'), (coupon_sample, 'review')]:
+    path = sample.removesuffix('index.html')
+    sample_url = 'https://erick-huazi.github.io/' + path
+    assert pages[sample].canonicals == [sample_url] and listed_urls.count(sample_url) == 1, f'Sitemap and canonical must agree for {path}'
+    assert path + '#' + fragment in pages['index.html'].links and fragment in pages[sample].ids, f'Missing portfolio sample link: {path}'
 
 # Interview topics should cover all six projects once. The fragment checks
 # below verify each selected section against its generated case document.
@@ -228,8 +231,59 @@ def check_remittance_example(markup):
 
 check_remittance_example((dist / archive_sample).read_text(encoding='utf-8'))
 
+def check_coupon_review(markup, download):
+    """Check the displayed figures and their machine-readable values against the downloadable rows."""
+    records = list(csv.DictReader(download.splitlines()))
+    by_id = {record['query_id']: record for record in records}
+    assert len(by_id) == len(records) == 3, 'Expected three unique editorial examples'
+    tables = re.findall(r'<table\b[^>]*\bid="query-table"[^>]*>.*?</table>', markup, re.S)
+    assert len(tables) == 1, 'Expected one search review table'
+    rows = ElementTree.fromstring(tables[0]).findall('./tbody/tr')
+    assert sorted(row.get('data-query-id', '') for row in rows) == sorted(by_id), 'Review rows differ from the CSV'
+
+    def check_cell(parent, metric, expected):
+        cells = parent.findall(f'.//data[@data-metric="{metric}"]')
+        assert len(cells) == 1, f'Missing or duplicated {metric}'
+        value = cells[0].get('value')
+        visible = ''.join(cells[0].itertext()).replace(',', '').replace('−', '-').strip()
+        if expected is None:
+            assert value == '' and visible in ('—', '无前期基准'), f'{metric} needs an unavailable marker for a zero denominator'
+        else:
+            numbers = re.findall(r'[+-]?\d+(?:\.\d+)?', visible)
+            assert len(numbers) == 1 and Decimal(numbers[0]) == expected, f'Incorrect visible {metric}: {visible}'
+            assert value and Decimal(value) == expected, f'Incorrect underlying {metric}: {value}'
+            if metric == 'ctr':
+                assert '%' in visible, f'Expected a percentage for {metric}'
+            if metric == 'ctr-delta':
+                assert '百分点' in visible, 'CTR difference must use percentage points'
+
+    for row in rows:
+        record = by_id[row.attrib['data-query-id']]
+        name = row.find('.//*[@class="query-name"]')
+        path = row.find('.//*[@class="page-path"]')
+        assert name is not None and name.text == record['query'], 'Query differs from its CSV row'
+        assert path is not None and path.text == record['page'], 'Landing page differs from its CSV row'
+        rates = []
+        for period in ('previous', 'current'):
+            cell = row.find(f'td[@data-period="{period}"]')
+            assert cell is not None, f'Missing {period} counts'
+            impressions = int(record[period + '_impressions'])
+            clicks = int(record[period + '_clicks'])
+            assert 0 <= clicks <= impressions, f'Invalid {period} counts in CSV'
+            rate = Decimal(100) * clicks / impressions if impressions else None
+            rates.append(rate)
+            check_cell(cell, 'impressions', impressions)
+            check_cell(cell, 'clicks', clicks)
+            check_cell(cell, 'ctr', None if rate is None else rate.quantize(Decimal('.01')))
+        check_cell(row, 'click-delta', int(record['current_clicks']) - int(record['previous_clicks']))
+        difference = None if None in rates else (rates[1] - rates[0]).quantize(Decimal('.01'))
+        check_cell(row, 'ctr-delta', difference)
+
+coupon_csv = dist / 'archive/couponmega/search-review.csv'
+check_coupon_review((dist / coupon_sample).read_text(encoding='utf-8'), coupon_csv.read_text(encoding='utf-8-sig'))
+
 # Check proof links against the actual published pages, including cross-page fragments.
-for name in ['resume/index.html', archive_sample, *case_files]:
+for name in ['resume/index.html', archive_sample, coupon_sample, *case_files]:
     for href in pages[name].links:
         url = urlsplit(urljoin('/' + name, href))
         if url.scheme or url.netloc or not url.fragment:

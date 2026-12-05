@@ -1,4 +1,70 @@
 import assert from 'node:assert/strict';
+import { buffer } from 'node:stream/consumers';
+
+export async function checkCouponReview(page, origin, auditRegion) {
+  const archive = new URL('/?view=archive#project-couponmega-details', origin).href;
+  const review = new URL('/archive/couponmega/#review', origin).href;
+  const context = await page.context().browser().newContext({
+    viewport: page.viewportSize(), javaScriptEnabled: false, serviceWorkers: 'block'
+  });
+  try {
+    const reader = await context.newPage();
+    reader.setDefaultTimeout(7000);
+    await reader.goto(archive);
+    await reader.locator('#project-couponmega-details a[href="archive/couponmega/#review"]').press('Enter');
+    await reader.waitForURL(review);
+    const table = reader.locator('#query-table');
+    const ids = ['brand', 'seasonal', 'longtail'];
+    assert.equal(await table.locator('caption').count(), 1);
+    assert.equal(await table.locator('tbody th[scope="row"]').count(), ids.length);
+    assert.deepEqual(await table.locator('tbody tr').evaluateAll(rows => rows.map(row => row.dataset.queryId)), ids);
+    assert.ok(await reader.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    for (const id of ids) {
+      const row = table.locator('#query-' + id);
+      await row.locator('a[href="#decision-' + id + '"]').press('Enter');
+      const decision = reader.locator('#decision-' + id + ':target');
+      await decision.waitFor();
+      await reader.reload();
+      assert.ok(await decision.isVisible(), 'The shared editorial decision should survive reload');
+      await decision.locator('a[href="#query-' + id + '"]').press('Enter');
+      await reader.locator('#query-' + id + ':target').waitFor();
+      await reader.goBack();
+      await decision.waitFor();
+    }
+    const file = reader.locator('a[download][href$="search-review.csv"]').first();
+    const [download] = await Promise.all([reader.waitForEvent('download'), file.press('Enter')]);
+    assert.equal(download.suggestedFilename(), 'search-review.csv');
+    const response = await reader.request.get(new URL('search-review.csv', review).href);
+    assert.equal(response.status(), 200);
+    assert.deepEqual(await buffer(await download.createReadStream()), await response.body());
+    await reader.emulateMedia({ media: 'print' });
+    for (const id of ids) {
+      assert.ok(await table.locator('#query-' + id).isVisible());
+      assert.ok(await reader.locator('#decision-' + id).isVisible());
+    }
+    await reader.emulateMedia({ media: 'screen' });
+    await reader.locator('a[href$="#project-couponmega-details"]').first().press('Enter');
+    await reader.waitForURL(archive);
+    await reader.locator('#project-couponmega-details dl').waitFor();
+  } finally {
+    await context.close();
+  }
+  await page.goto(review);
+  const mix = page.locator('#query-mix');
+  const output = mix.locator('[data-mix-result]');
+  const selected = id => mix.locator('input[value="' + id + '"]');
+  await selected('brand').uncheck();
+  assert.deepEqual(await output.locator('strong').allTextContents(), ['4.00%', '5.02%']);
+  assert.match(await output.innerText(), /上升 1\.02 个百分点/);
+  await selected('seasonal').uncheck();
+  assert.deepEqual(await output.locator('strong').allTextContents(), ['无曝光', '6.67%']);
+  assert.match(await output.innerText(), /无法计算/);
+  await selected('longtail').uncheck();
+  assert.match(await output.innerText(), /至少一项/);
+  for (const id of ['brand', 'seasonal', 'longtail']) await selected(id).check();
+  assert.deepEqual(await output.locator('strong').allTextContents(), ['4.00%', '3.14%']);
+  await auditRegion(page, 'html');
+}
 
 export async function checkArchiveSample(page, origin, auditRegion) {
   const archive = new URL('/?view=archive#project-searateguide-details', origin).href;

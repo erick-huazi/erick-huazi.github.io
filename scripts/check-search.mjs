@@ -7,7 +7,7 @@ import { createQuickSearch } from '../src/quick-search.mjs';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const cases = JSON.parse(await readFile(new URL('../src/engineering-cases.json', import.meta.url), 'utf8'));
 const destinationPages = new Map(await Promise.all(
-  ['references.html', 'resume/', 'archive/searateguide/', ...cases.map(item => 'cases/' + item.slug + '/')].map(async path => {
+  ['references.html', 'resume/', 'archive/searateguide/', 'archive/couponmega/', ...cases.map(item => 'cases/' + item.slug + '/')].map(async path => {
     const file = path.endsWith('/') ? path + 'index.html' : path;
     return [path, await readFile(new URL('../dist/' + file, import.meta.url), 'utf8')];
   })
@@ -29,7 +29,7 @@ const records = [...dialog.matchAll(/<button\b([^>]*\bclass="quick-item"[^>]*)>(
   }
   return { id: target || href, title: text(label[1]), description: text(label[2]), aliases: attributes['data-search-alias'] || '' };
 });
-assert.equal(records.length, 35, 'Keep all six projects, résumé sections, learning links and technical case paths.');
+assert.equal(records.length, 36, 'Keep all six projects, résumé sections, learning links and technical case paths.');
 assert.equal(new Set(records.map(record => record.id)).size, records.length, 'Quick destinations must be unique.');
 const search = createQuickSearch(records, Fuse);
 const ids = query => search(query).map(result => result.id);
@@ -41,6 +41,7 @@ for (const [query, id] of [
   ['天津渤海', 'resume-education'], ['Erick Zhang', 'about']
 ]) assert.equal(search(query)[0]?.id, id, query);
 assert.deepEqual(ids('世界杯'), ['project-worldcup', 'cases/worldcup/#evaluation']);
+for (const query of ['搜索复盘', '选题复盘', 'CTR']) assert.equal(ids(query)[0], 'archive/couponmega/#review', query);
 for (const query of ['汇款比价', '到账金额', 'MYR', 'remittance']) assert.equal(ids(query)[0], 'archive/searateguide/#quotes', query);
 for (const query of ['面试导航', '招聘', 'interview']) assert.equal(ids(query)[0], 'resume/#case-guide', query);
 for (const query of ['概率校准', '胜率分组', 'calibration']) assert.equal(ids(query)[0], 'cases/worldcup/#probability-check', query);

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CouponMega 搜索复盘 · 张建华</title>
+  <meta name="description" content="从三个虚构的页面和查询组合入手，复算两个周期的点击率，查看 CouponMega 内容运营工作涉及的选题判断与编辑动作。">
+  <link rel="canonical" href="https://erick-huazi.github.io/archive/couponmega/">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="case.css">
+  <link rel="stylesheet" href="mix.css">
+</head>
+<body>
+  <a class="skip" href="#review">跳到搜索数据</a>
+  <header class="masthead"><div class="wrap navigation">
+    <a href="/?view=archive#project-couponmega-details">← 返回过往实践</a>
+    <a href="../../resume/">张建华的简历</a>
+  </div></header>
+  <main class="wrap">
+    <header class="intro">
+      <div>
+        <p class="byline"><span lang="en">CouponMega</span> · 海外优惠券内容运营</p>
+        <h1>哪篇文章值得先改？</h1>
+        <p class="lead">我为 CouponMega 规划品牌词、品类词和场景词的选题，用 AI 辅助英文内容生产，再结合 Google Search Console 和文章质量复盘。</p>
+        <nav class="section-links" aria-label="案例目录"><a href="#review">核对搜索数据</a><a href="#decisions">查看编辑判断</a></nav>
+      </div>
+      <aside class="history" aria-label="历史项目记录">
+        <p>2025 年 3 月起累计发布博客</p>
+        <strong><span>1,313</span> 篇</strong>
+        <a href="/?view=archive#project-couponmega-details">查看职责与交付 <span aria-hidden="true">↗</span></a>
+      </aside>
+    </header>
+    <section id="review" aria-labelledby="review-title" tabindex="-1">
+      <div class="section-top">
+        <div><p class="scope">虚构数据 · 编辑工作样例</p><h2 id="review-title">同一条查询，前后各看 28 天</h2></div>
+        <a class="download" href="./search-review.csv" download>下载示例 CSV <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="context">假设三个页面各有一条查询。比较连续两段时间，搜索类型、地区和设备的筛选条件相同。以下查询、路径与数值均为本次演示编制。</p>
+      <table id="query-table" role="table">
+        <caption>页面与查询的搜索表现</caption>
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">页面与搜索词</th><th role="columnheader" scope="col">前 28 天</th><th role="columnheader" scope="col">后 28 天</th><th role="columnheader" scope="col">后期减前期</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row" id="query-brand" data-query-id="brand" tabindex="-1">
+            <th role="rowheader" scope="row"><span class="page-kind">品牌优惠页</span><a href="#decision-brand"><span lang="en" class="query-name">fernvale coupon code</span></a><small class="page-path">/brands/fernvale</small></th>
+            <td role="cell" data-period="previous"><span class="period" aria-hidden="true">前 28 天</span>
+              <span class="metric"><span>曝光</span><data data-metric="impressions" value="4000">4,000</data></span>
+              <span class="metric"><span>点击</span><data data-metric="clicks" value="160">160</data></span>
+              <span class="metric"><abbr title="点击率">CTR</abbr><data data-metric="ctr" value="4.00">4.00%</data></span>
+            </td>
+            <td role="cell" data-period="current"><span class="period" aria-hidden="true">后 28 天</span>
+              <span class="metric"><span>曝光</span><data data-metric="impressions" value="6000">6,000</data></span>
+              <span class="metric"><span>点击</span><data data-metric="clicks" value="150">150</data></span>
+              <span class="metric"><abbr title="点击率">CTR</abbr><data data-metric="ctr" value="2.50">2.50%</data></span>
+            </td>
+            <td role="cell" class="delta"><span class="delta-line"><span>点击</span><data data-metric="click-delta" value="-10">-10 次</data></span><span class="delta-line"><span>CTR</span><data data-metric="ctr-delta" value="-1.50">-1.50 个百分点</data></span></td>
+          </tr>
+          <tr role="row" id="query-seasonal" data-query-id="seasonal" tabindex="-1">
+            <th role="rowheader" scope="row"><span class="page-kind">季节性指南</span><a href="#decision-seasonal"><span lang="en" class="query-name">when to buy patio furniture</span></a><small class="page-path">/guides/patio-furniture-sales</small></th>
+            <td role="cell" data-period="previous"><span class="period" aria-hidden="true">前 28 天</span>
+              <span class="metric"><span>曝光</span><data data-metric="impressions" value="1000">1,000</data></span>
+              <span class="metric"><span>点击</span><data data-metric="clicks" value="40">40</data></span>
+              <span class="metric"><abbr title="点击率">CTR</abbr><data data-metric="ctr" value="4.00">4.00%</data></span>
+            </td>
+            <td role="cell" data-period="current"><span class="period" aria-hidden="true">后 28 天</span>
+              <span class="metric"><span>曝光</span><data data-metric="impressions" value="2000">2,000</data></span>
+              <span class="metric"><span>点击</span><data data-metric="clicks" value="100">100</data></span>
+              <span class="metric"><abbr title="点击率">CTR</abbr><data data-metric="ctr" value="5.00">5.00%</data></span>
+            </td>
+            <td role="cell" class="delta"><span class="delta-line"><span>点击</span><data data-metric="click-delta" value="60">+60 次</data></span><span class="delta-line"><span>CTR</span><data data-metric="ctr-delta" value="1.00">+1.00 个百分点</data></span></td>
+          </tr>
+          <tr role="row" id="query-longtail" data-query-id="longtail" tabindex="-1">
+            <th role="rowheader" scope="row"><span class="page-kind">长尾场景指南</span><a href="#decision-longtail"><span lang="en" class="query-name">stack coupons on clearance shoes</span></a><small class="page-path">/guides/clearance-shoe-coupons</small></th>
+            <td role="cell" data-period="previous"><span class="period" aria-hidden="true">前 28 天</span>
+              <span class="metric"><span>曝光</span><data data-metric="impressions" value="0">0</data></span>
+              <span class="metric"><span>点击</span><data data-metric="clicks" value="0">0</data></span>
+              <span class="metric"><abbr title="点击率">CTR</abbr><data data-metric="ctr" value="" aria-label="无曝光，无法计算">—</data></span>
+            </td>
+            <td role="cell" data-period="current"><span class="period" aria-hidden="true">后 28 天</span>
+              <span class="metric"><span>曝光</span><data data-metric="impressions" value="30">30</data></span>
+              <span class="metric"><span>点击</span><data data-metric="clicks" value="2">2</data></span>
+              <span class="metric"><abbr title="点击率">CTR</abbr><data data-metric="ctr" value="6.67">6.67%</data></span>
+            </td>
+            <td role="cell" class="delta"><span class="delta-line"><span>点击</span><data data-metric="click-delta" value="2">+2 次</data></span><span class="delta-line"><span>CTR</span><data data-metric="ctr-delta" value="">无前期基准</data></span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="metric-note">点击率（CTR）= 点击次数 ÷ 曝光次数。两期点击率相减，差值用百分点表示。前期曝光为零时，前期点击率和差值均无法计算。</p>
+      <section id="query-mix" hidden aria-labelledby="mix-title">
+        <h3 id="mix-title">哪些查询影响了整体点击率？</h3>
+        <div data-mix-controls></div>
+        <p data-mix-result role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+    </section>
+    <section id="decisions" aria-labelledby="decisions-title" tabindex="-1">
+      <h2 id="decisions-title">下一轮编辑怎么排？</h2>
+      <div class="notes">
+        <article id="decision-brand" aria-labelledby="brand-title" tabindex="-1">
+          <p class="page-kind">品牌优惠页</p>
+          <h3 id="brand-title">先查优惠是否还有效</h3>
+          <p>品牌词多了 2,000 次曝光，点击却少了 10 次。先核对可用优惠、到期日和使用条件，再看搜索结果中的标题是否准确表达这些信息。</p>
+          <p>按设备查看点击率和平均排名，检查曝光增加来自哪里。确认页面信息过期后，才更新对应段落并记录修改日期。</p>
+          <a href="#query-brand">回看品牌词数据 ↑</a>
+        </article>
+        <article id="decision-seasonal" aria-labelledby="seasonal-title" tabindex="-1">
+          <p class="page-kind">季节性指南</p>
+          <h3 id="seasonal-title">保留选购时机的答案</h3>
+          <p>庭院家具选购词多了 60 次点击，点击率也从 4% 升至 5%。先查去年同期的搜索趋势，再核实正文中的促销月份和商品信息是否仍然适用。</p>
+          <p>若读者陆续搜索具体月份，可补充有来源的时间表。眼下这两个周期还不足以估计改稿带来了多少点击。</p>
+          <a href="#query-seasonal">回看季节词数据 ↑</a>
+        </article>
+        <article id="decision-longtail" aria-labelledby="longtail-title" tabindex="-1">
+          <p class="page-kind">长尾场景指南</p>
+          <h3 id="longtail-title">先记下问题，再积累样本</h3>
+          <p>有人想知道清仓鞋能否叠加优惠。后期 30 次曝光里有 2 次点击，单次点击就会让这组点击率变动约 3.33 个百分点。</p>
+          <p>先核实商家的叠加规则，把具体条件写入问答。等下一周期有更多曝光，再决定是否扩成独立指南。</p>
+          <a href="#query-longtail">回看长尾词数据 ↑</a>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap navigation"><a href="/?view=archive#project-couponmega-details">返回 CouponMega 项目记录</a><a href="https://erick-zzz.github.io/zhangjianhua/#projects:~:text=CouponMega%EF%BD%9C%E6%B5%B7%E5%A4%96%E4%BC%98%E6%83%A0%E5%88%B8%E5%86%85%E5%AE%B9%E7%AB%99%20SEO%20%E5%A2%9E%E9%95%BF">查看原简历中的工作职责 ↗</a></footer>
+  <script type="module" src="mix.mjs"></script>
+</body>
+</html>

@@ -17,7 +17,7 @@ import { checkMotionWork } from './check-motion-work.mjs';
 import { checkViewerZoom } from './check-viewer-zoom.mjs';
 import { checkViewerRecovery } from './check-viewer-recovery.mjs';
 import { checkViewerDetail } from './check-viewer-detail.mjs';
-import { checkArchiveReading, checkArchiveSample } from './check-archive-reading.mjs';
+import { checkArchiveReading, checkArchiveSample, checkCouponReview } from './check-archive-reading.mjs';
 import { checkArchiveLayout } from './check-archive-layout.mjs';
 import { checkServiceLinks } from './check-service-links.mjs';
 import { checkServiceSearch } from './check-service-search.mjs';
@@ -244,6 +244,7 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1280, 800]])
     ['catalog navigation', page => checkCatalogNavigation(page, origin, auditRegion)],
     ['archive reading', page => checkArchiveReading(page, origin, auditRegion)],
     ['archive route sample', page => checkArchiveSample(page, origin, auditRegion)],
+    ['CouponMega search review', page => checkCouponReview(page, origin, auditRegion)],
     ['archive layout', page => checkArchiveLayout(page, origin)],
     ['service links', page => checkServiceLinks(page, origin, auditRegion)],
     ['service search', page => checkServiceSearch(page, origin)],

@@ -319,3 +319,16 @@ SEARateGuide 的原简历记录了路线页和比价流程的设计，以及三�
 | [Marketing Skills · Analytics](https://github.com/coreyhaines31/marketingskills/blob/68882ca594fc09dccb6385118df4b06ded66a26e/skills/analytics/SKILL.md#L76-L92) | 37 | 28 | 20 | 10 | 95/100 | 沿用原简历的 `compare_start`、`compare_complete`、`provider_outbound_click`，为每个事件说明用户做了什么、何时可记录。第三步只能说明用户点击了前往服务商的链接。 |
 
 在这组示例里，寄款人总共支出 1,000 USD。A 扣 5 USD 后按 4.50 MYR/USD 换汇，收款人可得 4,477.50 MYR。B 的汇率更高，但要先扣 12 USD，因此到账 4,465.76 MYR，比 A 少 11.74 MYR。B 的预计到账时间较早。只把预算改为 2,000 USD，B 的到账金额就比 A 多 8.26 MYR。在 1,587 USD 时，二者均为 7,119.00 MYR。读者可用案例里的换算表单复算这三个金额。[对照两份虚构报价](https://erick-huazi.github.io/archive/searateguide/#quotes) · [查看三个事件的触发条件](https://erick-huazi.github.io/archive/searateguide/#measurement) · [Wise 现行报价字段](https://docs.wise.com/guides/product/send-money/quotes)
+
+## CouponMega · 用两期搜索数据安排编辑工作
+
+原简历 PDF 第 3 页记载，CouponMega 从 2025 年 3 月建立持续内容生产机制，累计发布博客 1,313 篇。旧版在线简历记录了张建华负责的选题、英文内容生产与搜索复盘工作。作品集另设三组虚构的页面和查询词，让读者在前后两个 28 天窗口里核算点击率，再决定先检查什么。[旧版在线简历的项目记录](https://erick-zzz.github.io/zhangjianhua/#projects:~:text=CouponMega) · [查看搜索复盘样例](https://erick-huazi.github.io/archive/couponmega/#review)
+
+本次适配分按任务匹配（40）、证据质量（30）、静态页面适配（20）与复验成本（10）相加。
+
+| GitHub 项目或 skill | 匹配 | 证据 | 适配 | 复验 | 得分 | 采用的方法 |
+|---|---:|---:|---:|---:|---:|---|
+| [Marketing Skills · SEO Audit](https://github.com/coreyhaines31/marketingskills/blob/ef0de127404f4c8ad34ce6210e8cc6d0bc972ec1/skills/seo-audit/references/rankings-push.md#L5-L31) | 40 | 28 | 19 | 10 | 97/100 | 以一个查询词和对应页面为单位，对照相邻的 28 天。编辑先核实用户需求、搜索结果中可见的信息和优惠条款，再决定要改什么。上游还利用排名筛选机会，样例只有曝光和点击，因此保留排名问题供后续调查。 |
+| [Google API Python Client · Search Analytics 示例](https://github.com/googleapis/google-api-python-client/blob/2f24061cb3bbb4ca1e986c28f9185983539ce36a/samples/searchconsole/search_analytics_api_sample.py#L189-L201) | 37 | 30 | 18 | 10 | 95/100 | 沿用按查询结果行展示点击、曝光和 CTR 的口径。本站给出原始计数，可用 CSV 独立计算两期 CTR 和百分点变化。官方示例查询已授权的站点，作品集使用可公开下载的演示数据。 |
+
+品牌优惠词的曝光从 4,000 增至 6,000，点击却从 160 降至 150。CTR 从 4.0% 降至 2.5%，差 1.5 个百分点，值得优先检查查询意图与页面呈现。季节指南要结合活动周期判断；长尾词本期仅 30 次曝光，上期曝光为零，无法计算两期 CTR 差值。[三条编辑决策](https://erick-huazi.github.io/archive/couponmega/#decisions) · [演示 CSV](https://erick-huazi.github.io/archive/couponmega/search-review.csv)
