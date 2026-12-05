@@ -17,6 +17,7 @@ import { checkMotionWork } from './check-motion-work.mjs';
 import { checkViewerZoom } from './check-viewer-zoom.mjs';
 import { checkViewerRecovery } from './check-viewer-recovery.mjs';
 import { checkViewerDetail } from './check-viewer-detail.mjs';
+import { checkUpscaleComparison } from './check-upscale-comparison.mjs';
 import { checkArchiveReading, checkArchiveSample, checkCouponReview } from './check-archive-reading.mjs';
 import { checkArchiveLayout } from './check-archive-layout.mjs';
 import { checkServiceLinks } from './check-service-links.mjs';
@@ -243,6 +244,7 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1280, 800]])
     ['clipboard recovery', page => checkContactCopy(page, auditRegion, origin)],
     ['catalog navigation', page => checkCatalogNavigation(page, origin, auditRegion)],
     ['archive reading', page => checkArchiveReading(page, origin, auditRegion)],
+    ['upscale comparison', page => checkUpscaleComparison(page, origin, auditRegion)],
     ['archive route sample', page => checkArchiveSample(page, origin, auditRegion)],
     ['CouponMega search review', page => checkCouponReview(page, origin, auditRegion)],
     ['archive layout', page => checkArchiveLayout(page, origin)],

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIMEGApro 图片放大评测 · 张建华</title>
+  <meta name="description" content="从 AIMEGApro 的工具分类与测评工作出发，在同一张山水画卷局部上对比双三次插值和 FSRCNN 的两倍放大结果。">
+  <link rel="canonical" href="https://erick-huazi.github.io/archive/aimegapro/">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="case.css">
+</head>
+<body>
+  <a class="skip" href="#compare">跳到图像对照</a>
+  <header class="masthead"><div class="wrap navigation">
+    <a href="/?view=archive#project-aimegapro-details">← 返回过往实践</a>
+    <a href="../../resume/">张建华的简历</a>
+  </div></header>
+  <main class="wrap">
+    <header class="intro">
+      <div>
+        <p class="byline"><span lang="en">AIMEGApro</span> · AI 工具目录与测评</p>
+        <h1>怎样评测图片放大工具？</h1>
+        <p class="lead">我参与 AIMEGApro 的工具分类、目录结构和测评内容设计。同样是「让图片变大」，补画边界外的内容属于扩图，在原构图内还原细节属于放大。这里选取后一项任务做对照。</p>
+      </div>
+      <aside class="history" aria-label="原简历记载的站点产出">
+        <p>原简历记载的站点产出</p>
+        <dl><div><dt>收录工具</dt><dd>200+ <small>个</small></dd></div><div><dt>发布测评</dt><dd>73 <small>篇</small></dd></div></dl>
+      </aside>
+    </header>
+    <section id="compare" tabindex="-1" aria-labelledby="compare-title">
+      <div class="section-intro">
+        <p class="section-label">作品集复测 · 同图两倍放大</p>
+        <h2 id="compare-title">同一幅山水，两种放大结果</h2>
+        <p>这次为作品集重新测了一块画卷截图。把 384 × 256 像素的局部缩小一半，再分别用双三次插值和开源模型 FSRCNN 放大两倍。对照山脊、树枝和画笔的边缘，看哪份更接近原图。</p>
+      </div>
+      <div class="lab">
+        <div class="comparison">
+          <div id="wipe" hidden>
+            <div class="image-labels" aria-hidden="true"><span>左 · 双三次插值</span><span>右 · FSRCNN</span></div>
+            <div class="wipe-surface">
+              <img class="wipe-after" src="assets/learned.png" width="384" height="256" alt="">
+              <img class="wipe-before" src="assets/bicubic.png" width="384" height="256" alt="">
+              <span class="divider" aria-hidden="true"><span>↔</span></span>
+              <input id="split-position" type="range" min="0" max="100" step="1" value="50" aria-describedby="wipe-help">
+            </div>
+            <div class="control-label"><label for="split-position">图像分界线</label><span id="split-readout" aria-hidden="true"></span></div>
+            <p id="wipe-help">在图像上左右拖动，或聚焦后用方向键微调。拉到最左看完整 FSRCNN 结果，最右看完整双三次结果。</p>
+          </div>
+          <div id="pair-fallback">
+            <figure><img src="assets/bicubic.png" data-method="bicubic" width="384" height="256" alt="双三次插值放大的山水画卷局部"><figcaption>双三次插值 · 384 × 256</figcaption></figure>
+            <figure><img src="assets/learned.png" data-method="learned" width="384" height="256" alt="FSRCNN 模型放大的同一画卷局部"><figcaption>FSRCNN ×2 · 384 × 256</figcaption></figure>
+          </div>
+        </div>
+        <figure class="reference">
+          <a href="assets/reference.png" aria-label="打开原尺寸参考图"><img id="reference-image" src="assets/reference.png" width="384" height="256" alt="截自 Amiweave 公开页面的山水画卷参考原图"></a>
+          <figcaption><strong>参考原图</strong> <span>384 × 256 像素</span></figcaption>
+          <p>保留缩小前的这一帧，用来逐像素核对。点图可以打开原尺寸版本。</p>
+        </figure>
+      </div>
+      <nav class="jump" aria-label="图像对照后的阅读入口"><a href="#method">核对评测数据 ↓</a><a href="#files">下载本次样本 ↓</a></nav>
+    </section>
+    <section id="method" tabindex="-1" aria-labelledby="method-title">
+      <div class="section-intro">
+        <p class="section-label">结果与评测条件</p>
+        <h2 id="method-title">哪份输出更接近参考图？</h2>
+        <p id="metric-finding">在这块画卷上，FSRCNN 的平均通道误差为 6.85，双三次插值为 7.01。模型输出的 PSNR 为 26.80 dB，略高于插值的 26.58 dB。两项结果均来自这张截图。</p>
+      </div>
+      <table id="score-table">
+        <caption>按同位置的 RGB 通道值计算，取两位小数</caption>
+        <thead><tr><th scope="col">放大方法</th><th scope="col"><abbr title="平均绝对误差">MAE</abbr><small>越低越接近</small></th><th scope="col"><abbr title="峰值信噪比">PSNR</abbr><small>越高越接近</small></th></tr></thead>
+        <tbody>
+          <tr data-method="bicubic"><th scope="row">双三次插值</th><td><data data-metric="mae" value="7.01">7.01</data></td><td><data data-metric="psnr" value="26.58">26.58</data> dB</td></tr>
+          <tr data-method="learned"><th scope="row">FSRCNN ×2</th><td><data data-metric="mae" value="6.85">6.85</data></td><td><data data-metric="psnr" value="26.80">26.80</data> dB</td></tr>
+        </tbody>
+      </table>
+      <div class="notes">
+        <div><h3>怎样控制变量</h3><p>从 Amiweave 页面截图裁出参考图，用面积重采样缩小一半。两种方法读取这同一份低分辨率输入。输出的构图、尺寸与参考图逐像素对齐。MAE 取全图所有 RGB 通道的绝对误差平均值，边缘像素一并计算。PSNR 以 255 为峰值，依据均方误差计算。</p></div>
+        <div><h3>怎样解释结果</h3><p>这个实验只覆盖一张画卷截图的两倍放大。看纹理时，把输出与参考图同时打开，留意细线是否断开、轮廓旁是否出现亮边。换成人像、文字或不同倍率时，需要另取样本复测。</p></div>
+      </div>
+    </section>
+    <section id="files" tabindex="-1" aria-labelledby="files-title">
+      <h2 id="files-title">复核用的原始文件</h2>
+      <p>输入取自 <a href="../../assets/amiweave-screen-1400.webp">Amiweave 页面截图</a>。四张 PNG 和测量记录可分别保存，用同一组像素重新计算。</p>
+      <div class="downloads">
+        <a href="assets/input.png" download>低分辨率输入</a><a href="assets/reference.png" download>参考图</a><a href="assets/bicubic.png" download>双三次输出</a><a href="assets/learned.png" download>FSRCNN 输出</a><a href="assets/metrics.json" download>测量记录（JSON）</a><a href="https://github.com/Saafke/FSRCNN_Tensorflow/blob/6a4812c4ef1c4f5947d79beafa32a05a6eb4a94d/models/FSRCNN_x2.pb">模型权重来源 ↗</a>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap navigation"><a href="/?view=archive#project-aimegapro-details">返回 AIMEGApro 项目记录</a><a href="https://erick-zzz.github.io/zhangjianhua/#projects:~:text=AIMEGApro">查看原简历中的工作职责 ↗</a></div></footer>
+  <script type="module" src="compare.mjs"></script>
+</body>
+</html>

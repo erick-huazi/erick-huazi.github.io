@@ -7,7 +7,7 @@ import { createQuickSearch } from '../src/quick-search.mjs';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const cases = JSON.parse(await readFile(new URL('../src/engineering-cases.json', import.meta.url), 'utf8'));
 const destinationPages = new Map(await Promise.all(
-  ['references.html', 'resume/', 'archive/searateguide/', 'archive/couponmega/', ...cases.map(item => 'cases/' + item.slug + '/')].map(async path => {
+  ['references.html', 'resume/', 'archive/searateguide/', 'archive/couponmega/', 'archive/aimegapro/', ...cases.map(item => 'cases/' + item.slug + '/')].map(async path => {
     const file = path.endsWith('/') ? path + 'index.html' : path;
     return [path, await readFile(new URL('../dist/' + file, import.meta.url), 'utf8')];
   })
@@ -29,7 +29,7 @@ const records = [...dialog.matchAll(/<button\b([^>]*\bclass="quick-item"[^>]*)>(
   }
   return { id: target || href, title: text(label[1]), description: text(label[2]), aliases: attributes['data-search-alias'] || '' };
 });
-assert.equal(records.length, 36, 'Keep all six projects, résumé sections, learning links and technical case paths.');
+assert.equal(records.length, 37, 'Keep all six projects, résumé sections, learning links and technical case paths.');
 assert.equal(new Set(records.map(record => record.id)).size, records.length, 'Quick destinations must be unique.');
 const search = createQuickSearch(records, Fuse);
 const ids = query => search(query).map(result => result.id);
@@ -41,6 +41,7 @@ for (const [query, id] of [
   ['天津渤海', 'resume-education'], ['Erick Zhang', 'about']
 ]) assert.equal(search(query)[0]?.id, id, query);
 assert.deepEqual(ids('世界杯'), ['project-worldcup', 'cases/worldcup/#evaluation']);
+for (const query of ['图片放大', '超分辨率', 'upscale']) assert.equal(ids(query)[0], 'archive/aimegapro/#compare', query);
 for (const query of ['搜索复盘', '选题复盘', 'CTR']) assert.equal(ids(query)[0], 'archive/couponmega/#review', query);
 for (const query of ['汇款比价', '到账金额', 'MYR', 'remittance']) assert.equal(ids(query)[0], 'archive/searateguide/#quotes', query);
 for (const query of ['面试导航', '招聘', 'interview']) assert.equal(ids(query)[0], 'resume/#case-guide', query);
@@ -60,7 +61,8 @@ for (const query of ['超时重试', '六个智能体', '迟到响应', '快照�
 }
 assert.deepEqual(ids('hyaloria'), ['project-hyaloria', 'project-hyaloria-playground']);
 for (const query of ['HYALORIA API', 'api', 'gateway', '多模型', '网关']) assert.deepEqual(ids(query), ['project-hyaloria'], `HYALORIA API query: ${query}`);
-for (const query of ['HYALORIA Playground', 'playground', '创作', '工作台', '多模态', '图片', '视频', '音乐', '素材']) assert.deepEqual(ids(query), ['project-hyaloria-playground'], `Playground query: ${query}`);
+for (const query of ['HYALORIA Playground', 'playground', '创作', '工作台', '多模态', '视频', '音乐', '素材']) assert.deepEqual(ids(query), ['project-hyaloria-playground'], `Playground query: ${query}`);
+assert.deepEqual(ids('图片'), ['project-hyaloria-playground', 'archive/aimegapro/#compare']);
 assert.deepEqual(ids('电话'), ['contact']);
 assert.deepEqual(ids(' ＡＩ  赛事 '), ['project-worldcup']);
 assert.equal(search('worlcup')[0].id, 'project-worldcup');
@@ -90,7 +92,7 @@ assert.deepEqual(ids('世'), ['project-worldcup', 'cases/worldcup/#evaluation'])
 assert.deepEqual(search('').slice(0, 6).map(item => item.id), [
   'project-hyaloria', 'project-hyaloria-playground', 'project-amiweave', 'project-jmsai', 'project-worldcup', 'project-astrrot'
 ]);
-assert.deepEqual(ids('AI'), ['project-worldcup','project-aimegapro','service-ai-details','services']);
+assert.deepEqual(ids('AI'), ['project-worldcup','project-aimegapro','archive/aimegapro/#compare','service-ai-details','services']);
 assert.deepEqual(ids('需求'), ['inquiry-details']);
 assert.deepEqual(ids('整理'), ['inquiry-details']);
 for (const query of ['email', 'phone', 'wechat', 'contact']) assert.deepEqual(ids(query), ['contact'], `Actual contact aliases: ${query}`);

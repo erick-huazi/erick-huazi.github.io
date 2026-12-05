@@ -1,0 +1,66 @@
+{
+  "source": {
+    "path": "dist/assets/amiweave-screen-1400.webp",
+    "sha256": "4cbd68fb91a2203f4cbe76e4f9c3bbe0713c9cb1b3f76cdd315dc3ed604940d8",
+    "crop_xywh": [
+      1000,
+      215,
+      384,
+      256
+    ]
+  },
+  "model": {
+    "name": "FSRCNN x2",
+    "url": "https://raw.githubusercontent.com/Saafke/FSRCNN_Tensorflow/6a4812c4ef1c4f5947d79beafa32a05a6eb4a94d/models/FSRCNN_x2.pb",
+    "sha256": "366b33f0084c7b3f2bf6724f0a2c77bca94fcec9d7b6d72389d330073b380d5c"
+  },
+  "runtime": {
+    "opencv": "4.11.0",
+    "numpy": "2.2.6",
+    "target": "CPU"
+  },
+  "protocol": {
+    "scale": 2,
+    "downsampling": "OpenCV INTER_AREA",
+    "baseline": "OpenCV INTER_CUBIC",
+    "comparison": "All pixels, all three RGB channels equally weighted, range 0–255, no border crop.",
+    "mae": "mean(abs(candidate - reference))",
+    "psnr_db": "10 * log10(255^2 / mean((candidate - reference)^2))"
+  },
+  "images": {
+    "reference": {
+      "file": "reference.png",
+      "width": 384,
+      "height": 256,
+      "sha256": "fb390dec5dc7820a79fc0578d50ee01bf7eb9527f2d6ff0f0fd252effc9c485f"
+    },
+    "input": {
+      "file": "input.png",
+      "width": 192,
+      "height": 128,
+      "sha256": "65fcd07ec2deeb1292542e2df0c264ac6b6bbcb7e40158f88d4e0f3ed0e9e481"
+    },
+    "bicubic": {
+      "file": "bicubic.png",
+      "width": 384,
+      "height": 256,
+      "sha256": "918ed9c029084a582f7a57a7b90c8e0c764f916ffd3cf6952442adeca6408a2f"
+    },
+    "learned": {
+      "file": "learned.png",
+      "width": 384,
+      "height": 256,
+      "sha256": "b5c7403436b85a4834b587fe156258737f6e913b8f6904fa99dc533e86d95b1a"
+    }
+  },
+  "results": {
+    "bicubic": {
+      "mae": 7.007859971788195,
+      "psnr_db": 26.57759523619813
+    },
+    "learned": {
+      "mae": 6.851287841796875,
+      "psnr_db": 26.803684789542125
+    }
+  }
+}

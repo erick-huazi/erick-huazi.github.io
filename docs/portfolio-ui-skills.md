@@ -332,3 +332,16 @@ SEARateGuide 的原简历记录了路线页和比价流程的设计，以及三�
 | [Google API Python Client · Search Analytics 示例](https://github.com/googleapis/google-api-python-client/blob/2f24061cb3bbb4ca1e986c28f9185983539ce36a/samples/searchconsole/search_analytics_api_sample.py#L189-L201) | 37 | 30 | 18 | 10 | 95/100 | 沿用按查询结果行展示点击、曝光和 CTR 的口径。本站给出原始计数，可用 CSV 独立计算两期 CTR 和百分点变化。官方示例查询已授权的站点，作品集使用可公开下载的演示数据。 |
 
 品牌优惠词的曝光从 4,000 增至 6,000，点击却从 160 降至 150。CTR 从 4.0% 降至 2.5%，差 1.5 个百分点，值得优先检查查询意图与页面呈现。季节指南要结合活动周期判断；长尾词本期仅 30 次曝光，上期曝光为零，无法计算两期 CTR 差值。[三条编辑决策](https://erick-huazi.github.io/archive/couponmega/#decisions) · [演示 CSV](https://erick-huazi.github.io/archive/couponmega/search-review.csv)
+
+## AIMEGApro · 同一张图的两倍放大评测
+
+原简历 PDF 第 3 页记载，AIMEGApro 收录了 200 多个工具，发布了 73 篇 AI 工具测评。旧版网页记载了张建华参与工具分类、图片扩展与目录内容结构规划，并按搜索意图组织使用指南和对比内容。本次为作品集重新制作了一个「在原画幅内放大两倍」的评测，指标来自本次样本。[旧版简历的项目职责](https://erick-zzz.github.io/zhangjianhua/#projects:~:text=AIMEGApro) · [查看放大结果](https://erick-huazi.github.io/archive/aimegapro/#compare)
+
+评分按评测任务匹配（40）、上游证据质量（30）、静态网页适配（20）和独立复验成本（10）相加。
+
+| GitHub 项目或 skill | 匹配 | 证据 | 适配 | 复验 | 得分 | 在作品中的用途 |
+|---|---:|---:|---:|---:|---:|---|
+| [OpenCV Contrib · 超分辨率质量基准](https://github.com/opencv/opencv_contrib/blob/2f5266f0489c8d32f23ce6d564a67ea7b2278a35/modules/dnn_superres/samples/dnn_superres_benchmark_quality.cpp#L125-L161) | 40 | 30 | 19 | 9 | 98/100 | 从参考图得到较小的输入，让双三次插值与学习模型使用相同输入和放大倍数，再与同尺寸参考图计算误差。源码直接给出了配对方式和插值基线。重跑推理需要准备相同的模型文件。 |
+| [NVIDIA Harmonizer · 输出验收 skill](https://github.com/NVIDIA/harmonizer/blob/0bca99b0b6536ae8e0293dd94ab59492e5e6cd25/skills/harmonizer/SKILL.md#L221-L225) | 36 | 29 | 19 | 10 | 94/100 | 借用逐帧抽查与参考图配对评估的方法。网站把输入、参考图和两种输出放在同一个案例中，读者既能检查边缘与纹理，也能查看逐像素误差。原 skill 用于渲染序列，本次取其中可以在单张图片上验证的步骤。 |
+
+MAE 表示同位置 RGB 通道的平均绝对误差，数值越低表示与参考图的像素越接近。PSNR 由均方误差计算，以 dB 表示，数值越高表示像素偏差越小。对这个样本以外的人脸、文字和其他分辨率，需要另取有参考图的样本验证。[本次方法与样本范围](https://erick-huazi.github.io/archive/aimegapro/#method) · [NVIDIA 配对评估输出说明](https://github.com/NVIDIA/harmonizer/blob/0bca99b0b6536ae8e0293dd94ab59492e5e6cd25/skills/harmonizer/references/evaluation.md#L79-L87)

@@ -47,7 +47,8 @@ engineering_cases = json.loads((root / 'src/engineering-cases.json').read_text(e
 case_files = [f"cases/{case['slug']}/index.html" for case in engineering_cases]
 archive_sample = 'archive/searateguide/index.html'
 coupon_sample = 'archive/couponmega/index.html'
-for name in ['index.html','references.html','404.html','references/index.html','resume/index.html', archive_sample, coupon_sample, *case_files]:
+upscale_sample = 'archive/aimegapro/index.html'
+for name in ['index.html','references.html','404.html','references/index.html','resume/index.html', archive_sample, coupon_sample, upscale_sample, *case_files]:
     source=(dist/name).read_text(encoding='utf-8')
     assert 'huazi-ai-studio.erickzhang09.chatgpt.site' not in source
     page=Document();page.feed(source)
@@ -69,7 +70,7 @@ assert sorted(url for url in listed_urls if url and '/cases/' in url) == sorted(
 for name, url in zip(case_files, case_urls):
     assert pages[name].canonicals == [url], f'Canonical URL mismatch in {name}'
 
-for sample, fragment in [(archive_sample, 'quotes'), (coupon_sample, 'review')]:
+for sample, fragment in [(archive_sample, 'quotes'), (coupon_sample, 'review'), (upscale_sample, 'compare')]:
     path = sample.removesuffix('index.html')
     sample_url = 'https://erick-huazi.github.io/' + path
     assert pages[sample].canonicals == [sample_url] and listed_urls.count(sample_url) == 1, f'Sitemap and canonical must agree for {path}'
@@ -282,8 +283,37 @@ def check_coupon_review(markup, download):
 coupon_csv = dist / 'archive/couponmega/search-review.csv'
 check_coupon_review((dist / coupon_sample).read_text(encoding='utf-8'), coupon_csv.read_text(encoding='utf-8-sig'))
 
+# The browser regression also recalculates both scores from decoded RGB pixels.
+upscale_assets = (dist / upscale_sample).parent / 'assets'
+upscale_report = json.loads((upscale_assets / 'metrics.json').read_text(encoding='utf-8'))
+images = upscale_report['images']
+assert set(images) == {'input', 'reference', 'bicubic', 'learned'}
+for key, record in images.items():
+    assert record['file'] == key + '.png', f'Mismatched image record: {key}'
+    raw = (upscale_assets / record['file']).read_bytes()
+    assert raw.startswith(bytes.fromhex('89504e470d0a1a0a0000000d49484452')), f'Expected PNG IHDR: {key}'
+    assert int.from_bytes(raw[16:20], 'big') == record['width'] and int.from_bytes(raw[20:24], 'big') == record['height']
+    assert hashlib.sha256(raw).hexdigest() == record['sha256'], f'Image or report changed: {key}'
+    if key != 'input':
+        assert record['width'] == 2 * images['input']['width'] and record['height'] == 2 * images['input']['height']
+assert len({item['sha256'] for item in images.values()}) == len(images), 'Comparison images must be distinct'
+source_record = upscale_report['source']
+assert source_record['path'] == 'dist/assets/amiweave-screen-1400.webp'
+assert hashlib.sha256((root / source_record['path']).read_bytes()).hexdigest() == source_record['sha256']
+table_html = re.search(r'<table id="score-table">.*?</table>', (dist / upscale_sample).read_text(encoding='utf-8'), re.S)
+assert table_html, 'Missing image quality results'
+score_rows = ElementTree.fromstring(table_html.group()).findall('tbody/tr')
+assert [row.get('data-method') for row in score_rows] == ['bicubic', 'learned']
+for row in score_rows:
+    results = upscale_report['results'][row.get('data-method')]
+    for metric, field in [('mae', 'mae'), ('psnr', 'psnr_db')]:
+        cell = row.find(f'.//data[@data-metric="{metric}"]')
+        expected = format(results[field], '.2f')
+        assert cell is not None and cell.get('value') == cell.text == expected, f'Incorrect displayed {metric} score'
+
+
 # Check proof links against the actual published pages, including cross-page fragments.
-for name in ['resume/index.html', archive_sample, coupon_sample, *case_files]:
+for name in ['resume/index.html', archive_sample, coupon_sample, upscale_sample, *case_files]:
     for href in pages[name].links:
         url = urlsplit(urljoin('/' + name, href))
         if url.scheme or url.netloc or not url.fragment:
